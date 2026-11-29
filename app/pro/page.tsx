@@ -1585,7 +1585,7 @@ export default async function ProPage({
             water_type:
               blackSeaRegionalGeology
                 .aquifer_environment
-                ? `${blackSeaRegionalGeology.aquifer_environment} ????????? ?????`
+                ? `${blackSeaRegionalGeology.aquifer_environment} \u043f\u043e\u0434\u0437\u0435\u043c\u043d\u0438 \u0432\u043e\u0434\u0438`
                 : profile.geology
                     ?.water_type,
 
@@ -1598,7 +1598,7 @@ export default async function ProPage({
             lithology:
               blackSeaRegionalGeology
                 .geological_age_label
-                ? `?????????? ???????? ???????: ${blackSeaRegionalGeology.geological_age_label}`
+                ? `\u0420\u0435\u0433\u0438\u043e\u043d\u0430\u043b\u043d\u0430 \u0433\u0435\u043e\u043b\u043e\u0436\u043a\u0430 \u0432\u044a\u0437\u0440\u0430\u0441\u0442: ${blackSeaRegionalGeology.geological_age_label}`
                 : profile.geology?.lithology,
 
             regional_geological_age:
@@ -2159,9 +2159,9 @@ export default async function ProPage({
       : (isWesternAegeanGwb
       ? (
           String(section5?.quantitative_status).toLowerCase() ===
-            "?????" &&
+            "\u0434\u043e\u0431\u0440\u043e" &&
           String(section5?.chemical_status).toLowerCase() ===
-            "?????"
+            "\u0434\u043e\u0431\u0440\u043e"
             ? "maintain_good_status"
             : String(section5?.goal_category ?? "")
         )
@@ -2824,7 +2824,7 @@ export default async function ProPage({
         ? blackSeaGis?.chemical_risk
         : undefined
     ) ??
-    "???? ?????";
+    "\u041d\u044f\u043c\u0430 \u0434\u0430\u043d\u043d\u0438";
 
   const pointPressurePercent =
     Number(
@@ -3081,7 +3081,7 @@ export default async function ProPage({
         : undefined
     ) ??
     significant?.quantitative_status ??
-    "???? ?????";
+    "\u041d\u044f\u043c\u0430 \u0434\u0430\u043d\u043d\u0438";
 
   const quantRisk =
     (
@@ -3115,7 +3115,7 @@ export default async function ProPage({
         ? blackSeaGis?.quantitative_risk
         : undefined
     ) ??
-    "???? ?????";
+    "\u041d\u044f\u043c\u0430 \u0434\u0430\u043d\u043d\u0438";
 
   const exploitation =
     waterBalance?.exploitation_index ??
@@ -4706,9 +4706,11 @@ export default async function ProPage({
             help="Официална обща оценка за качеството на цялото подземно водно тяло. Не е лабораторен резултат за конкретен имот."
             value={chemical}
             tone={
-              String(chemical).toLowerCase() === "лошо"
+              String(chemical).trim().toLowerCase() === "\u043b\u043e\u0448\u043e"
                 ? "bad"
-                : "good"
+                : String(chemical).trim().toLowerCase() === "\u0434\u043e\u0431\u0440\u043e"
+                  ? "good"
+                  : "neutral"
             }
           />
 
@@ -4734,9 +4736,11 @@ export default async function ProPage({
             help="Оценява общия баланс между наличния подземен воден ресурс и водовземането. Не показва очаквания дебит в конкретната точка."
             value={quantitativeStatus}
             tone={
-              String(quantitativeStatus).toLowerCase() === "добро"
+              String(quantitativeStatus).trim().toLowerCase() === "\u0434\u043e\u0431\u0440\u043e"
                 ? "good"
-                : "warn"
+                : String(quantitativeStatus).trim().toLowerCase() === "\u043b\u043e\u0448\u043e"
+                  ? "warn"
+                  : "neutral"
             }
           />
 
