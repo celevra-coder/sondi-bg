@@ -228,6 +228,244 @@ export default function AnalysisEnhancements() {
     );
   };
 
+
+  // SONDI_EXPERT_DIRECT_PDF_DOWNLOAD_V1
+
+  const downloadReport = async (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+
+    const report=document.querySelector<HTMLElement>(
+      ".sondi-print-report"
+    );
+
+    // Keep other report types unchanged for now.
+
+    if(!isPro || !report){
+      printReport();
+      return;
+    }
+
+    const button=event.currentTarget;
+
+    if(button.disabled) return;
+
+    const originalText=button.textContent;
+
+    button.disabled=true;
+    button.textContent=
+      "\u0413\u0435\u043d\u0435\u0440\u0438\u0440\u0430\u043d\u0435 PDF...";
+
+    try{
+
+      const parameters=new URLSearchParams(
+        window.location.search
+      );
+
+      const clone=report.cloneNode(true) as HTMLElement;
+
+      clone.querySelectorAll(
+        "script,iframe,object,embed"
+      ).forEach(node=>node.remove());
+
+      // Embed same-origin images instead of allowing
+      // the server-side renderer to fetch arbitrary URLs.
+
+      const originalImages=Array.from(
+        report.querySelectorAll("img")
+      );
+
+      const clonedImages=Array.from(
+        clone.querySelectorAll("img")
+      );
+
+      for(let i=0;i<clonedImages.length;i++){
+
+        const image=clonedImages[i];
+
+        const source=
+          originalImages[i]?.currentSrc ||
+          originalImages[i]?.src ||
+          "";
+
+        image.removeAttribute("srcset");
+        image.removeAttribute("sizes");
+        image.removeAttribute("loading");
+
+        if(source.startsWith("data:")){
+          image.src=source;
+          continue;
+        }
+
+        image.removeAttribute("src");
+
+        if(!source) continue;
+
+        const address=new URL(
+          source,
+          window.location.origin
+        );
+
+        if(address.origin!==window.location.origin){
+          continue;
+        }
+
+        const response=await fetch(address.href,{
+          credentials:"same-origin",
+          redirect:"error"
+        });
+
+        if(!response.ok){
+          throw new Error("PDF_IMAGE_LOAD_FAILED");
+        }
+
+        const blob=await response.blob();
+
+        if(!blob.type.startsWith("image/") ||
+           blob.size>3000000){
+          throw new Error("PDF_IMAGE_INVALID");
+        }
+
+        image.src=await new Promise<string>(
+          (resolve,reject)=>{
+
+            const reader=new FileReader();
+
+            reader.onload=()=>resolve(
+              String(reader.result)
+            );
+
+            reader.onerror=()=>reject(
+              new Error("PDF_IMAGE_ENCODING_FAILED")
+            );
+
+            reader.readAsDataURL(blob);
+          }
+        );
+      }
+
+      // Include the existing report CSS, not external links.
+
+      const css:string[]=[];
+
+      for(const sheet of Array.from(document.styleSheets)){
+
+        try{
+
+          if(
+            sheet.href &&
+            new URL(sheet.href,window.location.href).origin
+              !==window.location.origin
+          ){
+            continue;
+          }
+
+          for(const rule of Array.from(sheet.cssRules)){
+            css.push(rule.cssText);
+          }
+
+        }catch{
+          // Inaccessible stylesheets are not fetched by Chromium.
+        }
+      }
+
+      const html=
+        "<!DOCTYPE html><html lang='bg'><head>"+
+        "<meta charset='utf-8'>"+
+        "<meta http-equiv='Content-Security-Policy' "+
+        "content=\"default-src 'none'; "+
+        "style-src 'unsafe-inline'; "+
+        "img-src data:; font-src data:\">"+
+        "<style>"+css.join("\n")+"</style>"+
+        "<style>"+
+        "html,body{margin:0!important;padding:0!important;"+
+        "background:#fff!important;}"+
+        ".sondi-print-report{display:block!important;"+
+        "visibility:visible!important;position:static!important;"+
+        "inset:auto!important;width:100%!important;}"+
+        ".sondi-print-report *{visibility:visible!important;}"+
+        "</style></head><body>"+
+        clone.outerHTML+
+        "</body></html>";
+
+      const response=await fetch(
+        "/api/expert-pdf/render-save",
+        {
+          method:"POST",
+          headers:{
+            "Content-Type":"application/json"
+          },
+          body:JSON.stringify({
+            mode:"download",
+            kind:"expert",
+            analysis_id:
+              parameters.get("analysis_id") || "",
+            html
+          })
+        }
+      );
+
+      if(!response.ok){
+        throw new Error(
+          "PDF_DOWNLOAD_FAILED_"+response.status
+        );
+      }
+
+      const blob=await response.blob();
+
+      if(
+        !blob.type.includes("application/pdf") ||
+        blob.size<1000
+      ){
+        throw new Error("INVALID_PDF_RESPONSE");
+      }
+
+      const url=URL.createObjectURL(blob);
+
+      const latitude=
+        parameters.get("lat") || "location";
+
+      const longitude=
+        parameters.get("lng") ||
+        parameters.get("lon") ||
+        "";
+
+      const filename=(
+        "SONDI-EXPERT-"+latitude+"-"+longitude
+      ).replace(/[^a-zA-Z0-9._-]/g,"_")+".pdf";
+
+      const link=document.createElement("a");
+
+      link.href=url;
+      link.download=filename;
+
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      window.setTimeout(
+        ()=>URL.revokeObjectURL(url),
+        30000
+      );
+
+    }catch(error){
+
+      console.error("SONDI PDF download error",error);
+
+      window.alert(
+        "\u041d\u0435 \u0443\u0441\u043f\u044f\u0445\u043c\u0435 "+
+        "\u0434\u0430 \u0433\u0435\u043d\u0435\u0440\u0438\u0440\u0430\u043c\u0435 PDF. "+
+        "\u041e\u043f\u0438\u0442\u0430\u0439\u0442\u0435 \u043e\u0442\u043d\u043e\u0432\u043e."
+      );
+
+    }finally{
+
+      button.disabled=false;
+      button.textContent=originalText;
+
+    }
+  };
+
   const saveToProfile = async (
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
@@ -535,7 +773,7 @@ export default function AnalysisEnhancements() {
         <button
           type="button"
           className="sondi-analysis-pdf-button"
-          onClick={printReport}
+          onClick={downloadReport}
         >
           <span aria-hidden="true">↓</span>
           Свали PDF

@@ -1,4 +1,11 @@
+import { getSondiLunaExpertSynthesis } from "@/lib/sondi-luna-expert-synthesis";
+// SONDI_EXPERT_LUNA_DURATION_V1
+export const maxDuration = 300;
+
 import Link from "next/link";
+import { buildSondiLunaSharedContext } from "@/lib/sondi-luna-shared-context";
+import { getSondiLunaGeologicalAnalysis } from "@/lib/sondi-luna-geological-analyst";
+import { isSondiLithologyLocationRegistered } from "@/lib/sondi-regional-report";
 import fs from "node:fs";
 import path from "node:path";
 import { getGwbProfile } from "@/lib/gwb-profile";
@@ -3289,7 +3296,9 @@ export default async function ProPage({
     !quantitativeRiskText.includes("\u043d\u0435 \u0435 \u0432 \u0440\u0438\u0441\u043a");
 
   const exploitationNumber =
-    Number(exploitation);
+    (exploitation == null || String(exploitation).trim() === ""
+      ? Number.NaN
+      : Number(exploitation));
 
   const exploitationIsHigh =
     Number.isFinite(exploitationNumber) &&
@@ -3375,6 +3384,23 @@ export default async function ProPage({
       title: "#476168",
     },
   }[quantitySummaryTone];
+  // SONDI_CONCLUSION_NEUTRAL_V1
+
+  const conclusionExplicitNoRisk = (value: unknown) =>
+    [
+      "\u043d\u0435 \u0432 \u0440\u0438\u0441\u043a",
+      "\u043d\u0435 \u0435 \u0432 \u0440\u0438\u0441\u043a",
+      "\u043d\u0435"
+    ].includes(String(value ?? "").trim().toLowerCase());
+
+  const conclusionHasPositiveEvidence =
+    String(chemical).trim().toLowerCase() ===
+      "\u0434\u043e\u0431\u0440\u043e" &&
+    String(quantitativeStatus).trim().toLowerCase() ===
+      "\u0434\u043e\u0431\u0440\u043e" &&
+    conclusionExplicitNoRisk(chemicalRisk) &&
+    conclusionExplicitNoRisk(quantRisk);
+
   const proConclusionTone =
     chemicalIsBad ||
     chemicalIsAtRisk ||
@@ -3386,16 +3412,25 @@ export default async function ProPage({
           exploitationIsHigh ||
           hasUpwardTrend
         ? "warn"
-        : "good";
+        : conclusionHasPositiveEvidence
+          ? "good"
+          : "neutral";
 
+
+
+  
   const proConclusionTitle =
     chemicalIsMixed
-      ? "\u0421\u043c\u0435\u0441\u0435\u043d\u043e \u0445\u0438\u043c\u0438\u0447\u043d\u043e \u0441\u044a\u0441\u0442\u043e\u044f\u043d\u0438\u0435 \u043d\u0430 \u043f\u0440\u0435\u0441\u0438\u0447\u0430\u0449\u0438\u0442\u0435 \u041f\u0412\u0422"
+      ? "\u0421\u043c\u0435\u0441\u0435\u043d\u043e \u0445\u0438\u043c\u0438\u0447\u043d\u043e \u0441\u044a\u0441\u0442\u043e\u044f\u043d\u0438\u0435"
       : proConclusionTone === "bad"
         ? "\u041d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u043e \u0435 \u043f\u043e\u0432\u0438\u0448\u0435\u043d\u043e \u0432\u043d\u0438\u043c\u0430\u043d\u0438\u0435 \u043a\u044a\u043c \u043a\u0430\u0447\u0435\u0441\u0442\u0432\u043e\u0442\u043e"
         : proConclusionTone === "warn"
           ? "\u0418\u043c\u0430 \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u0438, \u043a\u043e\u0438\u0442\u043e \u0442\u0440\u044f\u0431\u0432\u0430 \u0434\u0430 \u0441\u0435 \u043f\u0440\u043e\u0441\u043b\u0435\u0434\u044f\u0432\u0430\u0442"
-          : "\u041e\u0444\u0438\u0446\u0438\u0430\u043b\u043d\u0438\u0442\u0435 \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u0438 \u0441\u0430 \u0431\u043b\u0430\u0433\u043e\u043f\u0440\u0438\u044f\u0442\u043d\u0438";
+          : proConclusionTone === "good"
+            ? "\u041e\u0444\u0438\u0446\u0438\u0430\u043b\u043d\u0438\u0442\u0435 \u043f\u043e\u043a\u0430\u0437\u0430\u0442\u0435\u043b\u0438 \u0441\u0430 \u0431\u043b\u0430\u0433\u043e\u043f\u0440\u0438\u044f\u0442\u043d\u0438"
+            : "\u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u044a\u0447\u043d\u043e \u043e\u0444\u0438\u0446\u0438\u0430\u043b\u043d\u0438 \u0434\u0430\u043d\u043d\u0438";
+
+
 
 
   const conclusionParts: string[] = [];
@@ -3465,6 +3500,11 @@ export default async function ProPage({
       : "Няма достатъчно официални данни за общо заключение.";
 
   const proConclusionColors = {
+    neutral: {
+      background: "#f1f5f6",
+      border: "#d7e1e3",
+      title: "#476168",
+    },
     good: {
       background: "#eaf7ef",
       border: "#bfe1cc",
@@ -4355,6 +4395,249 @@ export default async function ProPage({
     );
   }
 
+
+  // SONDI_EXPERT_LUNA_CONCLUSION_V1
+
+  let expertLunaConclusion: string | null = null;
+  console.info("[SONDI_EXPERT_WATER] ROUTE_ENTERED_V2");
+
+  if (
+    process.env.SONDI_CLIENT_AI_ENABLED === "true" &&
+    process.env.OPENAI_API_KEY &&
+    hasExpertAccess &&
+    !isPublicMineralAccess &&
+    !isMineralAnalysis &&
+    !isMineralAreaAnalysis &&
+    hasValidCoordinates &&
+    Math.abs(Number(lat)) <= 90 &&
+    Math.abs(Number(lng)) <= 180
+  ) {
+    try {
+
+      const lunaStartedAt = performance.now();
+
+      if (
+        isSondiLithologyLocationRegistered(
+          Number(lat),
+          Number(lng)
+        )
+      ) {
+
+        const shared = await buildSondiLunaSharedContext(
+          Number(lat),
+          Number(lng)
+        );
+
+        const luna =
+          shared.exactDocumentedIntervals.length > 0
+            ? null
+            : await getSondiLunaGeologicalAnalysis(
+                shared.context
+              );
+
+        const geologicalParagraphs =
+          luna?.regionalParagraphs ?? [];
+
+        const geologicalDepths =
+          luna?.depthInterpretations ?? [];
+
+        console.info("[SONDI_EXPERT_WATER] GEOLOGY_READY", geologicalParagraphs.length, geologicalDepths.length);
+
+        // Preserve the deterministic and geological fallback.
+        // Leave time for the remainder of the EXPERT response.
+
+        if(performance.now()-lunaStartedAt < 200000){
+
+          const synthesis =
+            await getSondiLunaExpertSynthesis({
+
+              latitude: Number(lat),
+              longitude: Number(lng),
+
+              official: {
+
+                chemicalStatus: chemical,
+                chemicalRisk,
+
+                quantitativeStatus,
+                quantitativeRisk: quantRisk,
+
+                exploitationPercent:
+                  Number.isFinite(exploitationPercent)
+                    ? exploitationPercent
+                    : null,
+
+                monitoringSummary,
+
+                groundwaterBodies:
+                  activeGroundwaterAssessments.map(item=>({
+
+                    code: item.code,
+                    name: item.name,
+
+                    chemicalStatus: item.chemicalStatus,
+                    quantitativeStatus: item.quantitativeStatus,
+
+                    chemicalRisk: item.chemicalRisk,
+                    quantitativeRisk: item.quantitativeRisk,
+
+                    problemIndicators: item.problemIndicators,
+                    upwardTrend: item.upwardTrend,
+
+                    chemicalMonitoringCount:
+                      item.chemicalMonitoring.length,
+
+                    quantitativeMonitoringCount:
+                      item.quantitativeMonitoring.length,
+
+                    exceedanceStationCount:
+                      item.exceedanceStationCount,
+
+                    exceedanceIndicators:
+                      item.exceedanceIndicators
+
+                  })),
+
+                aquifer: {
+                  type: geologyAquiferType,
+                  waterType: geologyWaterType,
+                  horizon: geologyHorizon,
+                  pressureType: geologyPressureType,
+                  lithology: geologyLithology
+                },
+
+                
+nearbyFacilities: spatial ? {
+  ordinaryWaterFacilities: {
+    count1Km: nearbyOrdinaryWellCount1Km,
+    count3Km: nearbyOrdinaryWellCount3Km,
+    count5Km: nearbyOrdinaryWellCount5Km,
+    nearestDistanceKm: nearestOrdinaryWellDistanceKm,
+    nearestGroundwaterBody: nearestOrdinaryFacilityGwb || null,
+    selectedGroundwaterBody: profile.gwbCode || null,
+    statistics: ordinaryStatistics
+  },
+  mineralWaterFacilities: {
+    wellCount5Km: nearbyWellCount5Km,
+    springCount5Km: nearbySpringCount5Km,
+    nearestWellDistanceKm,
+    nearestWellDepthM: nearestWellDepth,
+    nearestSpringDistanceKm
+  }
+} : null,
+
+structuralEvidence: {
+  nearestFaultDistanceKm
+},
+
+
+                
+evidenceAvailability: {
+  geologicalProfileAvailable: geologyAvailable,
+  documentedOrdinaryWellDepths: waterReliabilityHasDepthEvidence,
+  documentedStaticWaterLevels: waterReliabilityHasStaticEvidence
+},
+
+
+                chemicalSummary: chemicalSummaryText,
+                quantitySummary: quantitySummaryText,
+
+                drillingPerspective: drillingPerspectiveText,
+                drillingRecommendations: drillingRecommendationParts,
+
+                officialConclusion: professionalConclusionText,
+
+                officialAssessmentTone: proConclusionTone
+
+              },
+
+              geological: {
+
+                regionalParagraphs: geologicalParagraphs,
+
+                conditionalDepthInterpretations:
+                  geologicalDepths,
+
+                exactBoreholeId:
+                  shared.exactNationalBoreholeId,
+
+                exactDocumentedIntervals:
+                  shared.exactDocumentedIntervals.map(interval=>({
+                    from_m: interval.from_m,
+                    to_m: interval.to_m,
+                    material: interval.material_bg,
+                    source_ids: interval.source_ids
+                  })),
+
+                exactIntervalsHaveOverlap:
+                  shared.exactIntervalsHaveOverlap,
+
+                mappedGeology: {
+                  status: shared.context.mapStatus,
+                  unit: shared.context.mapUnit
+                },
+
+                regionalEvidence:
+                  shared.context.regionalParagraphs,
+
+                additionalRegionalEvidence:
+                  shared.context.extraRegionalParagraphs,
+
+                existingConditionalRows:
+                  shared.context.existingConditionalRows,
+
+                boreholeAnalogues:
+                  shared.context.analogueContext,
+
+                
+spatialDescriptions: shared.context.spatialDescriptions,
+nearbyDocumentaryResearch: shared.context.nearbyResearch,
+geologicalSheetCandidates: shared.context.sheetCandidates,
+
+
+              }
+
+            });
+
+          if(synthesis && synthesis.length > 0){
+
+            expertLunaConclusion =
+              synthesis.join("\n\n");
+
+            console.info(
+              "[SONDI_EXPERT_SYNTHESIS] SUCCESS"
+            );
+
+          }
+
+        } else {
+
+          console.warn(
+            "[SONDI_EXPERT_SYNTHESIS] TIME_BUDGET_FALLBACK"
+          );
+
+        }
+
+      }
+
+    } catch (error) {
+
+      console.warn(
+        "[SONDI_EXPERT_LUNA] FALLBACK",
+        error instanceof Error
+          ? error.name
+          : "UNKNOWN"
+      );
+
+    }
+  }
+
+  const expertFinalConclusionText =
+    expertLunaConclusion?.trim() ||
+    professionalConclusionText;
+
+  // SONDI_EXPERT_LUNA_CONCLUSION_END
+
   const drillingPerspectiveColors =
     finalCardColors[drillingPerspectiveTone];
 
@@ -4384,7 +4667,7 @@ export default async function ProPage({
         drillingPerspectiveText={drillingPerspectiveText}
         drillingRecommendationTitle={drillingRecommendationTitle}
         drillingRecommendationParts={drillingRecommendationParts}
-        professionalConclusionText={professionalConclusionText}
+        professionalConclusionText={expertFinalConclusionText}
       />
 
       <main className="sondi-pro-screen" style={{
@@ -8719,75 +9002,10 @@ export default async function ProPage({
                 {proConclusionTitle}
               </div>
 
-                            <div style={{
-                marginBottom: 16,
-                padding: "14px 15px",
-                borderRadius: 12,
-                background:
-                  waterReliabilityLabel === "Висока"
-                    ? "#eef7f5"
-                    : waterReliabilityLabel === "Средна"
-                      ? "#fff7e5"
-                      : "#f1f5f6",
-                border:
-                  waterReliabilityLabel === "Висока"
-                    ? "1px solid #cfe5de"
-                    : waterReliabilityLabel === "Средна"
-                      ? "1px solid #ecd7a6"
-                      : "1px solid #d7e1e3",
-              }}>
-                <div style={{
-                  fontSize: 12,
-                  fontWeight: 800,
-                  color: "#64767b",
-                  marginBottom: 5,
-                }}>
-                  Надеждност на оценката за наличие на подземна вода
-                </div>
-
-                <div style={{
-                  fontSize: 20,
-                  fontWeight: 900,
-                  color:
-                    waterReliabilityLabel === "Висока"
-                      ? "#27644f"
-                      : waterReliabilityLabel === "Средна"
-                        ? "#876018"
-                        : "#476168",
-                  marginBottom: 7,
-                }}>
-                  {waterReliabilityLabel}
-                </div>
-
-                <div style={{
-                  color: "#38535b",
-                  lineHeight: 1.6,
-                }}>
-                  {waterReliabilityText}
-                </div>
-
-                {waterReliabilityReasonText ? (
-                  <div style={{
-                    marginTop: 8,
-                    color: "#64767b",
-                    fontSize: 12,
-                    lineHeight: 1.55,
-                  }}>
-                    {waterReliabilityReasonText}
-                  </div>
-                ) : null}
-
-                <div style={{
-                  marginTop: 9,
-                  color: "#708187",
-                  fontSize: 11,
-                  lineHeight: 1.5,
-                }}>
-                  Оценката показва надеждността на наличните данни и не е
-                  гаранция за вода, точна дълбочина или дебит в конкретния имот.
-                </div>
+                            {/* SONDI_EXPERT_LEGACY_RELIABILITY_CARD_REMOVED */}
+<div style={{whiteSpace:"pre-line"}}>
+                {expertFinalConclusionText}
               </div>
-{professionalConclusionText}
             </div>
 
             <details style={{

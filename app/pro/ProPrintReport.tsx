@@ -704,7 +704,7 @@ export default function ProPrintReport({
             {"8. \u0417\u0430\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435"}
           </h2>
 
-          <p>{professionalConclusionText}</p>
+          <p style={{ whiteSpace: "pre-line" }}>{professionalConclusionText}</p>
         </section>
 
         <div className="sondi-print-footer-note">

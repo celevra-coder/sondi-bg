@@ -49,6 +49,8 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
+    const downloadOnly = body?.mode === "download";
+
     const analysisId =
       String(body?.analysis_id || "").trim();
 
@@ -61,7 +63,7 @@ export async function POST(request: Request) {
       String(body?.html || "");
 
     if (
-      !analysisId ||
+      (!analysisId && !downloadOnly) ||
       !html ||
       html.length < 100
     ) {
@@ -85,6 +87,28 @@ export async function POST(request: Request) {
         .eq("user_id", user.id)
         .maybeSingle();
 
+    if(downloadOnly && kind !== "expert"){
+      return NextResponse.json(
+        {error:"unsupported_download_kind"},
+        {status:400}
+      );
+    }
+
+    let analysis: {
+      id: string;
+      user_id: string;
+    } | null = null;
+
+    if(!analysisId){
+
+      if(!downloadOnly || !adminRow){
+        return NextResponse.json(
+          {error:"analysis_id_required"},
+          {status:403}
+        );
+      }
+
+    }else{
     let query = supabase
       .from("expert_analyses")
       .select("id, user_id")
@@ -98,7 +122,7 @@ export async function POST(request: Request) {
     }
 
     const {
-      data: analysis,
+      data: foundAnalysis,
       error: analysisError,
     } = await query.maybeSingle();
 
@@ -106,11 +130,15 @@ export async function POST(request: Request) {
       throw analysisError;
     }
 
-    if (!analysis) {
+    if (!foundAnalysis) {
       return NextResponse.json(
         { error: "analysis_not_found" },
         { status: 404 }
       );
+    }
+
+
+      analysis=foundAnalysis;
     }
 
     const localExecutable =
@@ -136,6 +164,26 @@ export async function POST(request: Request) {
     });
 
     await page.emulateMediaType("print");
+
+    if(downloadOnly){
+
+      await page.setJavaScriptEnabled(false);
+      await page.setRequestInterception(true);
+
+      page.on("request", intercepted => {
+
+        const address=intercepted.url();
+
+        if(
+          address.startsWith("data:") ||
+          address === "about:blank"
+        ){
+          void intercepted.continue().catch(()=>{});
+        }else{
+          void intercepted.abort().catch(()=>{});
+        }
+      });
+    }
 
     await page.setContent(
       html,
@@ -166,6 +214,27 @@ export async function POST(request: Request) {
       throw new Error(
         "Generated PDF is unexpectedly small."
       );
+    }
+
+    if(downloadOnly){
+
+      return new Response(
+        Buffer.from(pdf),
+        {
+          status:200,
+          headers:{
+            "Content-Type":"application/pdf",
+            "Content-Disposition":
+              'attachment; filename="SONDI-EXPERT.pdf"',
+            "Cache-Control":"private, no-store",
+            "X-Content-Type-Options":"nosniff"
+          }
+        }
+      );
+    }
+
+    if(!analysis){
+      throw new Error("ANALYSIS_REQUIRED_FOR_STORAGE");
     }
 
     const storagePath =
