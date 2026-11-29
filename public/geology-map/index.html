@@ -608,6 +608,64 @@ button{background:#202020;color:#fff;border:0;cursor:pointer}
 /* SONDI_RIGHT_LAYER_CONTROL_CLOSE_END */
 
 </style>
+
+<style id="sondi-map-ui-cleanup">
+/* SONDI_MAP_UI_CLEANUP_V1 */
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.panel {
+  box-sizing: border-box;
+}
+
+.leaflet-control-layers input[type="checkbox"],
+.leaflet-control-layers input[type="radio"] {
+  width: auto !important;
+  min-width: 14px;
+  min-height: 14px;
+  height: 14px;
+  padding: 0 !important;
+  margin: 0 7px 0 0 !important;
+  vertical-align: middle;
+}
+
+.leaflet-control-layers label > span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.leaflet-control-layers label {
+  margin: 7px 0;
+  line-height: 1.4;
+}
+
+.leaflet-control-layers-expanded {
+  padding: 12px 14px;
+  border-radius: 10px;
+  max-width: 280px;
+  box-sizing: border-box;
+}
+
+@media (min-width: 701px) {
+  .leaflet-top.leaflet-right
+  .leaflet-control-zoom {
+    margin-top: 52px;
+    margin-right: 14px;
+  }
+
+  .panel {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+}
+</style>
+
 </head>
 <body>
 
@@ -1036,6 +1094,33 @@ function esc(value){
 }
 
 const map=L.map('map').setView([42.72,25.35],7);
+
+/* SONDI_DESKTOP_ZOOM_POSITION_V1 */
+(function () {
+  const desktop = window.matchMedia(
+    "(min-width: 701px)"
+  );
+
+  function updateZoomPosition() {
+    if (!map.zoomControl) return;
+
+    const position = desktop.matches
+      ? "topright"
+      : "topleft";
+
+    if (map.zoomControl.getPosition() !== position) {
+      map.zoomControl.setPosition(position);
+    }
+  }
+
+  updateZoomPosition();
+
+  desktop.addEventListener(
+    "change",
+    updateZoomPosition
+  );
+})();
+
 (async function initAdminMapTools(){
   try {
     const response = await fetch(
