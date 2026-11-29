@@ -4820,7 +4820,7 @@
               "documented_measurements": {
                 "temperature_c": 47.5,
                 "sample_temperature_c": 48.5,
-                "technical_discharge_lps": 1.0,
+                "technical_discharge_lps": 1,
                 "mineralization_mg_l": 669,
                 "artesian_flow": true,
                 "temperature_observations": null,
@@ -4868,7 +4868,7 @@
             "mineral_water": true,
             "temperature_c": 47.5,
             "sample_temperature_c": 48.5,
-            "technical_discharge_lps": 1.0,
+            "technical_discharge_lps": 1,
             "mineralization_mg_l": 669,
             "artesian_flow": true,
             "lithological_intervals": [
@@ -5208,7 +5208,7 @@
               "gem_fault_id": "EUR_BGCS015",
               "gem_distance_m": 7487.7,
               "mrrb_fault_id": "FLT-KARLOVO-KALOFER-REC40",
-              "mrrb_distance_m": 8170.0,
+              "mrrb_distance_m": 8170,
               "inside_mrrb_corridor": false,
               "hydraulic_connection_proven": false
             },
@@ -45520,7 +45520,7 @@
               "gem_fault_id": "EUR_BGCS015",
               "gem_distance_m": 1927.6,
               "mrrb_fault_id": "FLT-KAZANLAK-NIKOLAEVO-REC41",
-              "mrrb_distance_m": 3159.0,
+              "mrrb_distance_m": 3159,
               "inside_mrrb_corridor": false,
               "hydraulic_connection_proven": false
             },
@@ -51726,10 +51726,17 @@
         "settlement": "Панагюрище"
       },
       "location": {
-        "lat": null,
-        "lon": null,
-        "status": "",
-        "origin": null
+        "lat": 42.4970929,
+        "lon": 24.1721863,
+        "status": "USER_FIELD_EXACT",
+        "origin": "operator_field_coordinates",
+        "coordinate_provenance": "Лично теренно установени координати, предоставени от оператора",
+        "previous_location": {
+          "lat": null,
+          "lon": null,
+          "status": "",
+          "origin": null
+        }
       },
       "free": {
         "temperature_c": 55.3,
@@ -51773,7 +51780,10 @@
         "duplicate_mh_records": []
       },
       "sources": [],
-      "origin": "mh_confirmed_missing"
+      "origin": "mh_confirmed_missing",
+      "identity_aliases": [
+        "mw_panagyurishte_9hg_field"
+      ]
     },
     {
       "mineral_id": "mw_a8e0518e4a94129e",

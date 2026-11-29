@@ -1,4 +1,6 @@
 import Link from "next/link";
+import fs from "node:fs";
+import path from "node:path";
 import { getGwbProfile } from "@/lib/gwb-profile";
 import { getSpatialProfile } from "@/lib/spatial-profile";
 import { getFaultSpatialProfile } from "@/lib/fault-spatial-profile";
@@ -241,7 +243,80 @@ export default async function ProPage({
 }: {
   searchParams: SearchParams;
 }) {
-  const params = await searchParams;
+  let params = await searchParams;
+
+  /* SONDI_PUBLIC_MINERAL_ACCESS_V1 */
+
+  let publicMineralProfile:
+    ReturnType<typeof getMineralWaterProfile> = null;
+
+  if (
+    params.analysis === "mineral" &&
+    typeof params.mineral_id === "string" &&
+    params.mineral_id.trim()
+  ) {
+    try {
+      const publicMinerals = JSON.parse(
+        fs.readFileSync(
+          path.join(
+            process.cwd(),
+            "public/geology-map/data/mineral_water_free.geojson"
+          ),
+          "utf8"
+        )
+      );
+
+      const requestedId = params.mineral_id.trim();
+
+      const matches = publicMinerals.features.filter(
+        (feature: any) =>
+          feature?.properties?.mineral_id === requestedId ||
+          feature?.properties?.previous_mineral_id === requestedId
+      );
+
+      const facility =
+        matches.length === 1 ? matches[0] : null;
+
+      const coords = facility?.geometry?.coordinates;
+
+      const canonicalId =
+        facility?.properties?.mineral_id;
+
+      if (
+        typeof canonicalId === "string" &&
+        canonicalId.length > 0 &&
+        Array.isArray(coords) &&
+        Number.isFinite(coords[0]) &&
+        Number.isFinite(coords[1]) &&
+        Math.abs(coords[0]) <= 180 &&
+        Math.abs(coords[1]) <= 90
+      ) {
+        publicMineralProfile =
+          getMineralWaterProfile(canonicalId);
+
+        if (publicMineralProfile) {
+          params = {
+            analysis: "mineral",
+            mineral_id: canonicalId,
+            lat: String(coords[1]),
+            lng: String(coords[0])
+          };
+        }
+      }
+    } catch (error) {
+      publicMineralProfile = null;
+
+      console.error(
+        "Public mineral facility validation failed",
+        error
+      );
+    }
+  }
+
+  const isPublicMineralAccess =
+    publicMineralProfile !== null;
+
+  /* SONDI_PUBLIC_MINERAL_ACCESS_END */
 
   const mineralId =
     params.mineral_id?.trim() || "";
@@ -339,7 +414,7 @@ export default async function ProPage({
     }
   }
 
-  if (!hasExpertAccess) {
+  if (!hasExpertAccess && !isPublicMineralAccess) {
     const accessParams =
       new URLSearchParams();
 
@@ -466,9 +541,10 @@ export default async function ProPage({
       : null;
 
   const mineralWaterProfile =
-    isMineralAnalysis
+    publicMineralProfile ??
+    (isMineralAnalysis
       ? getMineralWaterProfile(mineralId)
-      : null;
+      : null);
 
   const isMineralAreaAnalysis =
     params.analysis === "mineral-area" &&
@@ -4198,13 +4274,11 @@ export default async function ProPage({
           faultSpatial={faultSpatial}
         />
 
-        <ProClarityTracker
-          userState={
-            isAdmin
-              ? "admin"
-              : "registered"
-          }
-        />
+        {!isPublicMineralAccess && (
+          <ProClarityTracker
+            userState={isAdmin ? "admin" : "registered"}
+          />
+        )}
 
         <main
           className="sondi-pro-screen"
@@ -4241,9 +4315,7 @@ export default async function ProPage({
                     letterSpacing: ".12em",
                     color: "#16825c",
                   }}
-                >
-                  SONDI EXPERT
-                </div>
+                >{isPublicMineralAccess ? "SONDI FREE" : "SONDI EXPERT"}</div>
 
                 <h1
                   style={{
