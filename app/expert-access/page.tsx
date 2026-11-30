@@ -5,7 +5,11 @@ import {
   clarityTag,
 } from "@/lib/clarity-client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
+
+import ExpertPricingPlans, {
+  type ExpertPricingPlan,
+} from "@/components/ExpertPricingPlans";
 
 type PreviousAnalysis = {
   id: string;
@@ -18,6 +22,7 @@ type PreviousAnalysis = {
 
 type AccessStatus = {
   authenticated: boolean;
+  payment_v2_enabled?: boolean;
   admin?: boolean;
   unlimited?: boolean;
   time_access_expires_at?: string | null;
@@ -89,6 +94,17 @@ export default function ExpertAccessPage() {
 
   const [checkoutTier, setCheckoutTier] =
     useState<string | null>(null);
+
+  const [paymentPlan, setPaymentPlan] =
+    useState<ExpertPricingPlan | null>(null);
+
+  const [paymentConflict, setPaymentConflict] =
+    useState(false);
+
+  const [cancellingCheckout, setCancellingCheckout] =
+    useState(false);
+
+  const paymentLock = useRef(false);
 
   const [error, setError] =
     useState("");
@@ -199,7 +215,7 @@ export default function ExpertAccessPage() {
   }
 
   async function startAnalysis() {
-    if (starting) {
+    if (starting || paymentLock.current) {
       return;
     }
 
@@ -397,6 +413,231 @@ export default function ExpertAccessPage() {
     }
   }
 
+  async function startNewCheckout(plan: ExpertPricingPlan) {
+
+    if (
+      paymentLock.current ||
+      starting ||
+      !status?.authenticated ||
+      !status.payment_v2_enabled ||
+      status.admin ||
+      status.unlimited
+    ) {
+      return;
+    }
+
+    paymentLock.current = true;
+    setPaymentPlan(plan);
+    setPaymentConflict(false);
+    setError("");
+
+    try {
+
+      const target =
+        params.get("target") === "driller"
+          ? "driller"
+          : params.get("target") === "depth-structure"
+            ? "depth-structure"
+            : "pro";
+
+      const response = await fetch(
+        "/api/stripe/expert-checkout",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            plan,
+            target,
+            lat,
+            lng,
+            gwb,
+            gwbs,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (
+        response.ok &&
+        data.already_purchased === true &&
+        typeof data.analysis_id === "string"
+      ) {
+
+        const reportParams =
+          new URLSearchParams();
+
+        for (const key of ["lat", "lng", "gwb", "gwbs"]) {
+
+          const value = params.get(key);
+
+          if (value) {
+            reportParams.set(key, value);
+          }
+        }
+
+        reportParams.set(
+          "analysis_id",
+          data.analysis_id
+        );
+
+        const path =
+          target === "driller"
+            ? "/geology/report"
+            : target === "depth-structure"
+              ? "/depth-structure"
+              : "/pro";
+
+        window.location.replace(
+          `${path}?${reportParams.toString()}`
+        );
+
+        return;
+      }
+
+      if (
+        response.ok &&
+        data.processing === true &&
+        typeof data.session_id === "string" &&
+        /^cs_live_[a-zA-Z0-9]+$/.test(data.session_id)
+      ) {
+
+        window.location.replace(
+          `/expert-payment-return?session_id=${encodeURIComponent(data.session_id)}`
+        );
+
+        return;
+      }
+
+      if (!response.ok) {
+
+        if (
+          data.error === "OTHER_CHECKOUT_ALREADY_OPEN" ||
+          data.error === "CHECKOUT_STATE_UNRESOLVED"
+        ) {
+
+          setPaymentConflict(true);
+
+          throw new Error(
+            "Имате незавършено плащане. Можете да го прекратите, преди да изберете нов план."
+          );
+        }
+
+        if (
+          data.error === "EXISTING_SUBSCRIPTION" ||
+          data.error === "UNLIMITED_ACCESS_ALREADY_ACTIVE"
+        ) {
+
+          throw new Error(
+            "Вече имате абонамент. Проверете състоянието му в личния си профил."
+          );
+        }
+
+        throw new Error(
+          "Плащането не можа да бъде стартирано. Опитайте отново."
+        );
+      }
+
+      if (typeof data.url !== "string") {
+        throw new Error("Липсва адрес за плащане.");
+      }
+
+      const checkoutUrl = new URL(data.url);
+
+      if (
+        checkoutUrl.protocol !== "https:" ||
+        checkoutUrl.hostname !== "checkout.stripe.com"
+      ) {
+        throw new Error("Невалиден адрес за плащане.");
+      }
+
+      clarityTag("funnel_stage", "checkout_redirected");
+      clarityTag("checkout_tier", plan);
+      clarityEvent("expert_checkout_redirected");
+
+      window.location.assign(checkoutUrl.href);
+
+    } catch (err) {
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Възникна грешка при плащането."
+      );
+
+      paymentLock.current = false;
+      setPaymentPlan(null);
+    }
+  }
+
+  async function cancelPendingCheckout() {
+
+    if (paymentLock.current) return;
+
+    paymentLock.current = true;
+    setCancellingCheckout(true);
+    setError("");
+
+    try {
+
+      const response = await fetch(
+        "/api/stripe/expert-checkout-cancel",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({}),
+        }
+      );
+
+      const data = await response.json();
+
+      if (
+        data.processing === true &&
+        typeof data.session_id === "string" &&
+        /^cs_live_[a-zA-Z0-9]+$/.test(data.session_id)
+      ) {
+
+        window.location.replace(
+          `/expert-payment-return?session_id=${encodeURIComponent(data.session_id)}`
+        );
+
+        return;
+      }
+
+      if (
+        !response.ok ||
+        data.success !== true
+      ) {
+        throw new Error(
+          "Незавършеното плащане не може да бъде прекратено в момента. Не плащайте повторно."
+        );
+      }
+
+      setPaymentConflict(false);
+
+    } catch (err) {
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Неуспешно прекратяване."
+      );
+
+    } finally {
+
+      paymentLock.current = false;
+      setCancellingCheckout(false);
+    }
+  }
+
   const freeRemaining =
     status?.free_analyses_remaining ??
     0;
@@ -550,7 +791,7 @@ export default function ExpertAccessPage() {
                 onClick={() =>
                   void startAnalysis()
                 }
-                disabled={starting}
+                disabled={starting || Boolean(paymentPlan) || cancellingCheckout}
                 className="mt-5 rounded-xl bg-[#173f48] px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
               >
                 {starting
@@ -730,7 +971,7 @@ export default function ExpertAccessPage() {
                     onClick={() =>
                       void startAnalysis()
                     }
-                    disabled={starting}
+                    disabled={starting || Boolean(paymentPlan) || cancellingCheckout}
                     className="mt-5 rounded-xl bg-[#173f48] px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
                   >
                     {starting
@@ -742,7 +983,47 @@ export default function ExpertAccessPage() {
                 </div>
               )}
 
-              {!canStart && (
+              {status.payment_v2_enabled &&
+                !status.unlimited && (
+                  <div className="mt-8 border-t border-[#e1ecee] pt-8">
+
+                    <h2 className="text-2xl font-bold text-[#173f48]">
+                      Изберете SONDI EXPERT достъп
+                    </h2>
+
+                    <ExpertPricingPlans
+                      onSelect={startNewCheckout}
+                      busyPlan={paymentPlan}
+                      disabled={
+                        starting ||
+                        cancellingCheckout ||
+                        paymentConflict
+                      }
+                    />
+
+                    {paymentConflict && (
+                      <div className="mt-4 rounded-xl border border-[#ead7a3] bg-[#fff8e5] p-4">
+
+                        <button
+                          type="button"
+                          disabled={cancellingCheckout}
+                          onClick={() =>
+                            void cancelPendingCheckout()
+                          }
+                          className="rounded-xl bg-[#173f48] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
+                        >
+                          {cancellingCheckout
+                            ? "Прекратяване..."
+                            : "Прекрати незавършеното плащане"}
+                        </button>
+
+                      </div>
+                    )}
+
+                  </div>
+              )}
+
+              {!status.payment_v2_enabled && !canStart && (
                 <div className="mt-8 border-t border-[#e1ecee] pt-8">
                   <h2 className="text-2xl font-bold text-[#173f48]">
                     Заредете EXPERT баланс

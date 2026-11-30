@@ -1,3 +1,15 @@
+import {
+  handleExpertRevocationEvent,
+} from "@/lib/sondi-expert-revocation-events";
+
+import {
+  handleExpertSubscriptionEvent,
+} from "@/lib/sondi-expert-subscription-events";
+
+import {
+  fulfillExpertCheckout,
+} from "@/lib/sondi-expert-checkout-fulfillment";
+
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
@@ -64,9 +76,93 @@ export async function POST(request: Request) {
   }
 
   try {
+
+    // SONDI EXPERT PAYMENT V2
+
     if (
-      event.type ===
-      "checkout.session.completed"
+      await handleExpertRevocationEvent(
+        stripe,
+        event
+      )
+    ) {
+      return NextResponse.json({
+        received: true,
+        payment_version: 2,
+      });
+    }
+
+    if (
+      await handleExpertSubscriptionEvent(
+        stripe,
+        event
+      )
+    ) {
+      return NextResponse.json({
+        received: true,
+        payment_version: 2,
+      });
+    }
+
+    if (
+      event.type === "checkout.session.completed" ||
+      event.type === "checkout.session.async_payment_succeeded"
+    ) {
+
+      const session =
+        event.data.object as Stripe.Checkout.Session;
+
+      if (
+        session.metadata?.sondi_purchase_type ===
+        "expert_payment_v2"
+      ) {
+
+        if (
+          !event.livemode ||
+          !session.livemode
+        ) {
+          return NextResponse.json({
+            received: true,
+            ignored: "non_live_payment",
+          });
+        }
+
+        if (
+          session.payment_status !== "paid"
+        ) {
+          return NextResponse.json({
+            received: true,
+            ignored: "payment_not_paid",
+          });
+        }
+
+        const result =
+          await fulfillExpertCheckout(
+            stripe,
+            session.id
+          );
+
+        if (!result.success) {
+          return NextResponse.json(
+            {
+              received: false,
+              processing: true,
+            },
+            { status: 503 }
+          );
+        }
+
+        return NextResponse.json({
+          received: true,
+          payment_version: 2,
+          plan: result.plan,
+        });
+      }
+    }
+
+    // LEGACY PAYMENT PROCESSING
+
+    if (
+      event.type === "checkout.session.completed"
     ) {
       const session =
         event.data

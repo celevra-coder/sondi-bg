@@ -18,6 +18,21 @@ type TierConfig = {
 };
 
 export async function POST(request: Request) {
+
+  if (process.env.SONDI_PAYMENT_V2_ENABLED === "1") {
+    return NextResponse.json(
+      {
+        error: "LEGACY_CHECKOUT_DISABLED",
+        message: "Use the new SONDI EXPERT payment plans.",
+      },
+      {
+        status: 410,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
+  }
   try {
     const supabase = await createClient();
 

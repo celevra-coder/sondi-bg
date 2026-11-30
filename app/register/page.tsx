@@ -1,5 +1,7 @@
 "use client";
 
+import { isSafeSondiAuthReturn } from "@/lib/sondi-safe-auth-return";
+
 import {
   useEffect,
   useState,
@@ -102,8 +104,7 @@ export default function RegisterPage() {
     }
 
     if (
-      !target.startsWith("/") ||
-      target.startsWith("//") ||
+      !isSafeSondiAuthReturn(target) ||
       target === "/login" ||
       target === "/register" ||
       target.startsWith("/auth/callback")

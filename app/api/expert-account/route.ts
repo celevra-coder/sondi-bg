@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase-server";
+import { createAdminClient } from "@/lib/supabase-admin";
 
 export const runtime = "nodejs";
 
@@ -33,6 +34,10 @@ export async function GET() {
     if (adminRow) {
       return NextResponse.json({
         admin: true,
+        subscription: null,
+        billing_customer_available: false,
+        payment_v2_enabled:
+          process.env.SONDI_PAYMENT_V2_ENABLED === "1",
         unlimited: true,
         time_access_expires_at: null,
         free_analyses_remaining: 0,
@@ -112,6 +117,65 @@ export async function GET() {
       throw timeAccessResult.error;
     }
 
+    const admin = createAdminClient();
+
+    const [
+      subscriptionResult,
+      billingCustomerResult,
+    ] = await Promise.all([
+
+      supabase
+        .from("expert_subscriptions")
+        .select(
+          "plan, status, current_period_start, current_period_end, cancel_at_period_end, created_at, updated_at"
+        )
+        .eq("user_id", user.id)
+        .order("created_at", {
+          ascending: false,
+        }),
+
+      admin
+        .from("expert_stripe_customers")
+        .select("stripe_customer_id")
+        .eq("user_id", user.id)
+        .maybeSingle(),
+
+    ]);
+
+    if (subscriptionResult.error) {
+      throw subscriptionResult.error;
+    }
+
+    if (billingCustomerResult.error) {
+      throw billingCustomerResult.error;
+    }
+
+    const subscriptions =
+      subscriptionResult.data || [];
+
+    const subscription =
+      subscriptions.find(
+        item => item.status === "active"
+      ) ||
+      subscriptions.find(
+        item =>
+          [
+            "past_due",
+            "unpaid",
+            "incomplete",
+            "paused",
+            "trialing",
+          ].includes(item.status)
+      ) ||
+      subscriptions[0] ||
+      null;
+
+    const billingCustomerAvailable =
+      Boolean(
+        billingCustomerResult.data
+          ?.stripe_customer_id
+      );
+
     const activeTimeAccess =
       timeAccessResult.data || null;
 
@@ -142,6 +206,28 @@ export async function GET() {
 
     return NextResponse.json({
       admin: false,
+
+      subscription: subscription
+        ? {
+            plan: subscription.plan,
+            status: subscription.status,
+            current_period_start:
+              subscription.current_period_start,
+            current_period_end:
+              subscription.current_period_end,
+            cancel_at_period_end:
+              subscription.cancel_at_period_end,
+            auto_renew:
+              subscription.status === "active" &&
+              !subscription.cancel_at_period_end,
+          }
+        : null,
+
+      billing_customer_available:
+        billingCustomerAvailable,
+
+      payment_v2_enabled:
+        process.env.SONDI_PAYMENT_V2_ENABLED === "1",
       unlimited:
         activeTimeAccess !== null,
       time_access_expires_at:

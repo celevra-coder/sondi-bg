@@ -1,3 +1,5 @@
+import { isSafeSondiAuthReturn } from "@/lib/sondi-safe-auth-return";
+
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -25,8 +27,7 @@ export async function GET(request: NextRequest) {
     "/explore";
 
   const safeNext =
-    next.startsWith("/") &&
-    !next.startsWith("//")
+    isSafeSondiAuthReturn(next)
       ? next
       : "/explore";
 

@@ -24,20 +24,32 @@ export async function GET(request: Request) {
     if (!user) {
       return NextResponse.json({
         authenticated: false,
+        payment_v2_enabled:
+          process.env.SONDI_PAYMENT_V2_ENABLED === "1",
       });
     }
 
     const url = new URL(request.url);
-    const lat = Number(
-      url.searchParams.get("lat")
-    );
-    const lng = Number(
-      url.searchParams.get("lng")
-    );
+    const rawLat = url.searchParams.get("lat");
+    const rawLng = url.searchParams.get("lng");
+
+    const lat =
+      rawLat === null || rawLat.trim() === ""
+        ? NaN
+        : Number(rawLat);
+
+    const lng =
+      rawLng === null || rawLng.trim() === ""
+        ? NaN
+        : Number(rawLng);
 
     if (
       !Number.isFinite(lat) ||
-      !Number.isFinite(lng)
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
     ) {
       return NextResponse.json(
         {
@@ -57,6 +69,8 @@ export async function GET(request: Request) {
     if (adminRow) {
       return NextResponse.json({
         authenticated: true,
+        payment_v2_enabled:
+          process.env.SONDI_PAYMENT_V2_ENABLED === "1",
         admin: true,
         unlimited: true,
         current_version:
@@ -182,6 +196,8 @@ export async function GET(request: Request) {
 
     return NextResponse.json({
       authenticated: true,
+        payment_v2_enabled:
+          process.env.SONDI_PAYMENT_V2_ENABLED === "1",
       admin: false,
       unlimited:
         activeTimeAccess !== null,

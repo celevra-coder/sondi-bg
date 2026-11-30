@@ -7,6 +7,11 @@ import {
 } from "react";
 
 import { createClient } from "@/lib/supabase-browser";
+import { useRef } from "react";
+
+import ExpertPricingPlans, {
+  type ExpertPricingPlan,
+} from "@/components/ExpertPricingPlans";
 import { clarityEvent, clarityTag } from "@/lib/clarity-client";
 
 type ExpertAnalysis = {
@@ -29,6 +34,18 @@ type ExpertAnalysis = {
 };
 
 type ExpertAccountData = {
+  payment_v2_enabled?: boolean;
+
+  billing_customer_available?: boolean;
+
+  subscription?: {
+    plan: "monthly" | "yearly";
+    status: string;
+    current_period_start: string | null;
+    current_period_end: string | null;
+    cancel_at_period_end: boolean;
+    auto_renew: boolean;
+  } | null;
   admin: boolean;
   unlimited: boolean;
   time_access_expires_at: string | null;
@@ -270,6 +287,23 @@ export default function AccountPage() {
 
   const [expertCheckoutTier, setExpertCheckoutTier] =
     useState<string | null>(null);
+
+  const [newPaymentPlan, setNewPaymentPlan] =
+    useState<ExpertPricingPlan | null>(null);
+
+  const [portalLoading, setPortalLoading] =
+    useState(false);
+
+  const [billingError, setBillingError] =
+    useState("");
+
+  const [pendingConflict, setPendingConflict] =
+    useState(false);
+
+  const [cancelLoading, setCancelLoading] =
+    useState(false);
+
+  const billingLock = useRef(false);
 
   const [expertTopupOpen, setExpertTopupOpen] =
     useState(false);
@@ -1226,6 +1260,248 @@ export default function AccountPage() {
     setProviderProfile(null);
   }
 
+  async function openBillingPortal() {
+
+    if (
+      billingLock.current ||
+      !expertData?.billing_customer_available
+    ) return;
+
+    billingLock.current = true;
+    setPortalLoading(true);
+    setBillingError("");
+
+    try {
+
+      const response = await fetch(
+        "/api/stripe/expert-portal",
+        {
+          method: "POST",
+          cache: "no-store",
+          credentials: "same-origin",
+        }
+      );
+
+      const data = await response.json();
+
+      if (
+        !response.ok ||
+        typeof data.url !== "string"
+      ) {
+        throw new Error(
+          "Порталът за управление на плащанията временно не е достъпен."
+        );
+      }
+
+      const url = new URL(data.url);
+
+      if (
+        url.protocol !== "https:" ||
+        url.hostname !== "billing.stripe.com"
+      ) {
+        throw new Error("Невалиден адрес на портала.");
+      }
+
+      window.location.assign(url.href);
+
+    } catch (error) {
+
+      setBillingError(
+        error instanceof Error
+          ? error.message
+          : "Неуспешно отваряне на портала."
+      );
+
+      billingLock.current = false;
+      setPortalLoading(false);
+    }
+  }
+
+  async function startAccountSubscription(
+    plan: ExpertPricingPlan
+  ) {
+
+    if (
+      plan === "single" ||
+      billingLock.current ||
+      !expertData?.payment_v2_enabled ||
+      expertData.admin ||
+      expertData.unlimited
+    ) return;
+
+    billingLock.current = true;
+    setNewPaymentPlan(plan);
+    setBillingError("");
+    setPendingConflict(false);
+
+    try {
+
+      const response = await fetch(
+        "/api/stripe/expert-checkout",
+        {
+          method: "POST",
+          cache: "no-store",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            plan,
+            target: "account",
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (
+        response.ok &&
+        data.processing === true &&
+        typeof data.session_id === "string" &&
+        /^cs_live_[a-zA-Z0-9]+$/.test(data.session_id)
+      ) {
+
+        window.location.replace(
+          `/expert-payment-return?session_id=${encodeURIComponent(data.session_id)}`
+        );
+
+        return;
+      }
+
+      if (!response.ok) {
+
+        if (
+          data.error === "OTHER_CHECKOUT_ALREADY_OPEN" ||
+          data.error === "CHECKOUT_STATE_UNRESOLVED"
+        ) {
+
+          setPendingConflict(true);
+
+          throw new Error(
+            "Имате незавършено плащане."
+          );
+        }
+
+        if (data.error === "EXISTING_SUBSCRIPTION") {
+          throw new Error(
+            "Вече имате абонамент. Използвайте управлението на плащанията."
+          );
+        }
+
+        throw new Error(
+          "Плащането не можа да бъде стартирано."
+        );
+      }
+
+      if (typeof data.url !== "string") {
+        throw new Error("Липсва адрес за плащане.");
+      }
+
+      const url = new URL(data.url);
+
+      if (
+        url.protocol !== "https:" ||
+        url.hostname !== "checkout.stripe.com"
+      ) {
+        throw new Error("Невалиден адрес за плащане.");
+      }
+
+      clarityTag("checkout_tier", plan);
+      clarityEvent("expert_checkout_redirected");
+
+      window.location.assign(url.href);
+
+    } catch (error) {
+
+      setBillingError(
+        error instanceof Error
+          ? error.message
+          : "Възникна грешка при плащането."
+      );
+
+      billingLock.current = false;
+      setNewPaymentPlan(null);
+    }
+  }
+
+  async function cancelAccountCheckout() {
+
+    if (billingLock.current) return;
+
+    billingLock.current = true;
+    setCancelLoading(true);
+    setBillingError("");
+
+    try {
+
+      const response = await fetch(
+        "/api/stripe/expert-checkout-cancel",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({}),
+        }
+      );
+
+      const data = await response.json();
+
+      if (
+        data.processing === true &&
+        typeof data.session_id === "string" &&
+        /^cs_live_[a-zA-Z0-9]+$/.test(data.session_id)
+      ) {
+
+        window.location.replace(
+          `/expert-payment-return?session_id=${encodeURIComponent(data.session_id)}`
+        );
+
+        return;
+      }
+
+      if (!response.ok || data.success !== true) {
+
+        throw new Error(
+          "Плащането не може да бъде прекратено. Не плащайте повторно."
+        );
+      }
+
+      setPendingConflict(false);
+
+    } catch (error) {
+
+      setBillingError(
+        error instanceof Error
+          ? error.message
+          : "Неуспешно прекратяване."
+      );
+
+    } finally {
+
+      billingLock.current = false;
+      setCancelLoading(false);
+    }
+  }
+
+  const subscription =
+    expertData?.subscription || null;
+
+  const subscriptionRequiresManagement =
+    Boolean(
+      subscription &&
+      [
+        "active",
+        "trialing",
+        "past_due",
+        "unpaid",
+        "incomplete",
+        "paused",
+      ].includes(subscription.status)
+    );
+
   const typeLabel =
     "\u0422\u044a\u0440\u0441\u044f \u0438 \u043f\u0440\u0435\u0434\u043b\u0430\u0433\u0430\u043c \u0443\u0441\u043b\u0443\u0433\u0438";
 
@@ -1241,7 +1517,7 @@ export default function AccountPage() {
             {"\u041c\u043e\u044f\u0442 \u043f\u0440\u043e\u0444\u0438\u043b"}
           </h1>
 
-          {!loading && expertData && !expertData.admin && (
+          {!loading && expertData && !expertData.admin && !expertData.payment_v2_enabled && (
             <div className="w-full rounded-2xl border border-[#d6e6e8] bg-[#f7fbfb] p-4 shadow-[0_8px_24px_rgba(20,63,73,.06)] sm:w-auto sm:min-w-[310px]">
               <div className="flex items-center justify-between gap-5">
                 <div>
@@ -1321,6 +1597,253 @@ export default function AccountPage() {
             </div>
           )}
         </div>
+
+        {!loading &&
+          expertData &&
+          !expertData.admin &&
+          expertData.payment_v2_enabled && (
+
+          <section className="mt-8 rounded-[24px] border border-[#d9e7e9] bg-[#f7fbfb] p-5 sm:p-6">
+
+            <div className="text-xs font-extrabold uppercase tracking-[0.18em] text-[#56858e]">
+              SONDI EXPERT
+            </div>
+
+            <h2 className="mt-2 text-2xl font-bold text-[#173f48]">
+
+              {expertData.unlimited
+                ? "Активен EXPERT достъп"
+                : "Вашият EXPERT достъп"}
+
+            </h2>
+
+            {subscription && (
+
+              <div className="mt-4 rounded-xl border border-[#d9e7e9] bg-white p-4 text-sm leading-7 text-[#365c65]">
+
+                <div className="text-lg font-bold text-[#173f48]">
+
+                  {subscription.plan === "yearly"
+                    ? "Годишен абонамент"
+                    : "Месечен абонамент"}
+
+                </div>
+
+                <div>
+
+                  {subscription.plan === "yearly"
+                    ? "35 EUR / година"
+                    : "5 EUR / месец"}
+
+                </div>
+
+                <div>
+
+                  Състояние:{" "}
+
+                  <strong>
+
+                    {subscription.status === "active"
+                      ? "Активен"
+                      : subscription.status === "canceled"
+                        ? "Прекратен"
+                        : subscription.status === "past_due"
+                          ? "Просрочено плащане"
+                          : subscription.status === "incomplete_expired"
+                            ? "Незавършен и изтекъл"
+                            : "Необходима е проверка на плащането"}
+
+                  </strong>
+
+                </div>
+
+                {subscription.current_period_end && (
+
+                  <div>
+
+                    Край на отчетения период:{" "}
+
+                    {new Intl.DateTimeFormat(
+                      "bg-BG"
+                    ).format(
+                      new Date(
+                        subscription.current_period_end
+                      )
+                    )}
+
+                  </div>
+
+                )}
+
+                <div>
+
+                  Автоматично подновяване:{" "}
+
+                  <strong>
+
+                    {subscription.auto_renew
+                      ? "Включено"
+                      : subscription.cancel_at_period_end
+                        ? "Изключено"
+                        : "Не е активно"}
+
+                  </strong>
+
+                </div>
+
+                {subscription.cancel_at_period_end &&
+                  expertData.unlimited && (
+
+                  <p className="mt-2 text-xs font-semibold text-[#87661c]">
+                    Абонаментът е заявен за прекратяване в края на платения период.
+                  </p>
+
+                )}
+
+              </div>
+
+            )}
+
+            {expertData.unlimited && (
+
+              <div className="mt-4 rounded-xl border border-[#b9dfd4] bg-[#eaf8f3] p-4 text-sm font-bold text-[#17634f]">
+
+                Неограничени SONDI EXPERT анализи
+
+                {expertData.time_access_expires_at && (
+
+                  <div className="mt-1 text-xs">
+
+                    Валиден достъп до{" "}
+
+                    {new Intl.DateTimeFormat(
+                      "bg-BG"
+                    ).format(
+                      new Date(
+                        expertData.time_access_expires_at
+                      )
+                    )}
+
+                  </div>
+
+                )}
+
+              </div>
+
+            )}
+
+            {expertData.free_analyses_remaining > 0 && (
+
+              <p className="mt-4 text-sm font-semibold text-[#17634f]">
+
+                Запазени безплатни анализи:{" "}
+                {expertData.free_analyses_remaining}
+
+              </p>
+
+            )}
+
+            {expertData.paid_balance_cents > 0 && (
+
+              <p className="mt-2 text-sm text-[#526e75]">
+
+                Запазен стар баланс:{" "}
+
+                {(expertData.paid_balance_cents / 100)
+                  .toFixed(2)
+                  .replace(".", ",")} EUR
+
+              </p>
+
+            )}
+
+            <div className="mt-5 flex flex-wrap gap-3">
+
+              <a
+                href="/map"
+                className="rounded-xl bg-[#173f48] px-5 py-3 text-sm font-bold text-white"
+              >
+
+                Нов анализ
+
+              </a>
+
+              {expertData.billing_customer_available && (
+
+                <button
+                  type="button"
+                  disabled={
+                    portalLoading ||
+                    Boolean(newPaymentPlan) ||
+                    cancelLoading
+                  }
+                  onClick={() =>
+                    void openBillingPortal()
+                  }
+                  className="rounded-xl border border-[#b9d7dc] bg-white px-5 py-3 text-sm font-bold text-[#245d68] disabled:opacity-50"
+                >
+
+                  {portalLoading
+                    ? "Отваряне..."
+                    : "Управление на абонамента и плащанията"}
+
+                </button>
+
+              )}
+
+            </div>
+
+            {billingError && (
+
+              <div
+                role="alert"
+                className="mt-4 rounded-xl border border-[#efb5b5] bg-[#fff1f1] p-4 text-sm text-[#a12626]"
+              >
+
+                {billingError}
+
+              </div>
+
+            )}
+
+            {!expertData.unlimited &&
+              !subscriptionRequiresManagement && (
+
+                <ExpertPricingPlans
+                  includeSingle={false}
+                  onSelect={startAccountSubscription}
+                  busyPlan={newPaymentPlan}
+                  disabled={
+                    portalLoading ||
+                    cancelLoading ||
+                    pendingConflict
+                  }
+                />
+
+            )}
+
+            {pendingConflict && (
+
+              <button
+                type="button"
+                disabled={cancelLoading || portalLoading}
+                onClick={() =>
+                  void cancelAccountCheckout()
+                }
+                className="mt-4 rounded-xl border border-[#ead7a3] bg-[#fff8e5] px-4 py-3 text-sm font-bold text-[#87661c] disabled:opacity-50"
+              >
+
+                {cancelLoading
+                  ? "Прекратяване..."
+                  : "Прекрати незавършеното плащане"}
+
+              </button>
+
+            )}
+
+          </section>
+
+        )}
 
         {loading ? (
           <div className="mt-8 text-sm text-[#6b8187]">
@@ -1493,6 +2016,33 @@ export default function AccountPage() {
                           </div>
                         </div>
                         <div className="flex shrink-0 flex-wrap gap-2">
+
+                          {expertData.payment_v2_enabled && (
+
+                            <>
+                              <a
+                                href={`/pro?${params.toString()}`}
+                                className="rounded-xl bg-[#173f48] px-4 py-2 text-sm font-bold text-white"
+                              >
+                                EXPERT
+                              </a>
+
+                              <a
+                                href={`/depth-structure?${params.toString()}`}
+                                className="rounded-xl border border-[#b9d7dc] bg-white px-4 py-2 text-sm font-bold text-[#245d68]"
+                              >
+                                Дълбочинна структура
+                              </a>
+
+                              <a
+                                href={`/geology/report?${params.toString()}`}
+                                className="rounded-xl border border-[#b9d7dc] bg-white px-4 py-2 text-sm font-bold text-[#245d68]"
+                              >
+                                DRILLER
+                              </a>
+                            </>
+
+                          )}
                           {item.pdf_storage_path ? (
                             <button
                               type="button"
@@ -2248,7 +2798,7 @@ export default function AccountPage() {
         )}
       </section>
 
-      {expertTopupOpen && expertData && !expertData.admin && (
+      {expertTopupOpen && expertData && !expertData.admin && !expertData.payment_v2_enabled && (
         <div
           className="fixed inset-0 z-[230] flex items-center justify-center bg-[#0b2630]/55 px-4 backdrop-blur-[2px]"
           onClick={() => {

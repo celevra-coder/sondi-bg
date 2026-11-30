@@ -1,0 +1,2 @@
+SONDI PAYMENT V2 schema-only reference snapshot, 2026-11-30.
+JSON contains exported columns, constraints, indexes, policies, triggers, ACLs and functions. SQL contains function definitions and captured execute grants only. Not a complete migration or data backup. The auth.users wallet trigger was outside the export scope. No restore was executed or tested. Existing broad legacy table privileges are recorded, not endorsed.

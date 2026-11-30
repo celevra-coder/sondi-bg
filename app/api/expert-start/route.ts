@@ -50,12 +50,31 @@ export async function POST(request: Request) {
       );
     }
 
-    const lat = Number(body.lat);
-    const lng = Number(body.lng);
+    function parseCoordinate(value: unknown): number {
+      if (typeof value === "number") {
+        return value;
+      }
+
+      if (
+        typeof value === "string" &&
+        value.trim() !== ""
+      ) {
+        return Number(value);
+      }
+
+      return NaN;
+    }
+
+    const lat = parseCoordinate(body.lat);
+    const lng = parseCoordinate(body.lng);
 
     if (
       !Number.isFinite(lat) ||
-      !Number.isFinite(lng)
+      !Number.isFinite(lng) ||
+      lat < -90 ||
+      lat > 90 ||
+      lng < -180 ||
+      lng > 180
     ) {
       return NextResponse.json(
         {
