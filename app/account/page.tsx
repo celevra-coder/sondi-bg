@@ -1601,7 +1601,7 @@ export default function AccountPage() {
         {!loading &&
           expertData &&
           !expertData.admin &&
-          expertData.payment_v2_enabled && (
+          (expertData.payment_v2_enabled || expertData.billing_customer_available || subscription !== null) && (
 
           <section className="mt-8 rounded-[24px] border border-[#d9e7e9] bg-[#f7fbfb] p-5 sm:p-6">
 
@@ -1806,7 +1806,8 @@ export default function AccountPage() {
 
             )}
 
-            {!expertData.unlimited &&
+            {expertData.payment_v2_enabled &&
+              !expertData.unlimited &&
               !subscriptionRequiresManagement && (
 
                 <ExpertPricingPlans
@@ -1822,7 +1823,7 @@ export default function AccountPage() {
 
             )}
 
-            {pendingConflict && (
+            {expertData.payment_v2_enabled && pendingConflict && (
 
               <button
                 type="button"
@@ -2017,7 +2018,7 @@ export default function AccountPage() {
                         </div>
                         <div className="flex shrink-0 flex-wrap gap-2">
 
-                          {expertData.payment_v2_enabled && (
+                          {(
 
                             <>
                               <a

@@ -412,6 +412,10 @@ export async function POST(request: Request) {
 
       allow_promotion_codes: false,
 
+      consent_collection: {
+        terms_of_service: "required",
+      },
+
       success_url:
         `${ORIGIN}/expert-payment-return?session_id={CHECKOUT_SESSION_ID}`,
 
