@@ -1435,8 +1435,18 @@ const montanaGeorefLayer = L.imageOverlay('/geology/montana/K-34-023-georef.jpg'
 
 
 
+
+/* SONDI_MOBILE_LIVE_GPS_V1_START */
+
 let userLocationMarker = null;
 let userLocationAccuracyCircle = null;
+let userLocationHeadingMarker = null;
+let sondiGpsWatchId = null;
+let sondiGpsFollow = false;
+let sondiGpsLastFix = null;
+let sondiGpsGeneration = 0;
+let sondiGpsFirstFix = true;
+let sondiGpsLastError = "";
 
 function setUserLocationUiState(state) {
   const panelButton =
@@ -1496,6 +1506,372 @@ function setUserLocationUiState(state) {
   }
 }
 
+
+
+function sondiGpsStatus(text) {
+  const panel = document.getElementById("use-my-location");
+  const button = document.getElementById("user-location-trigger");
+
+  if (panel) {
+    panel.textContent = text;
+    panel.title = text;
+  }
+
+  if (button) {
+    button.title = text;
+    button.setAttribute("aria-label", text);
+    button.style.color = sondiGpsWatchId !== null
+      ? "#2563eb"
+      : "#1f2937";
+  }
+}
+
+function sondiGpsUpdateUi() {
+  setUserLocationUiState("active");
+
+  sondiGpsStatus(
+    sondiGpsFollow
+      ? "\u25C9 GPS \u0430\u043a\u0442\u0438\u0432\u0435\u043d - \u0421\u043f\u0440\u0438"
+      : "\u25C9 GPS - \u0421\u043b\u0435\u0434\u0432\u0430\u0439 \u043c\u0435"
+  );
+}
+
+function sondiGpsRemoveHeading() {
+  if (userLocationHeadingMarker) {
+    map.removeLayer(userLocationHeadingMarker);
+    userLocationHeadingMarker = null;
+  }
+}
+
+function sondiGpsStop() {
+  sondiGpsGeneration++;
+
+  if (sondiGpsWatchId !== null) {
+    navigator.geolocation.clearWatch(sondiGpsWatchId);
+    sondiGpsWatchId = null;
+  }
+
+  sondiGpsFollow = false;
+  sondiGpsLastFix = null;
+  sondiGpsFirstFix = true;
+
+  if (userLocationMarker) {
+    map.removeLayer(userLocationMarker);
+    userLocationMarker = null;
+  }
+
+  if (userLocationAccuracyCircle) {
+    map.removeLayer(userLocationAccuracyCircle);
+    userLocationAccuracyCircle = null;
+  }
+
+  sondiGpsRemoveHeading();
+  setUserLocationUiState("idle");
+
+  const button = document.getElementById("user-location-trigger");
+
+  if (button) {
+    button.style.color = "#1f2937";
+    button.title = "\u041c\u043e\u044f\u0442\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f";
+    button.setAttribute("aria-label", button.title);
+  }
+}
+
+function sondiGpsBearing(previous, current) {
+  const rad = Math.PI / 180;
+  const a = previous.lat * rad;
+  const b = current.lat * rad;
+  const delta = (current.lng - previous.lng) * rad;
+
+  const y = Math.sin(delta) * Math.cos(b);
+  const x = Math.cos(a) * Math.sin(b) -
+    Math.sin(a) * Math.cos(b) * Math.cos(delta);
+
+  return (Math.atan2(y, x) / rad + 360) % 360;
+}
+
+function sondiGpsDrawHeading(latlng, heading) {
+  if (!Number.isFinite(heading)) {
+    sondiGpsRemoveHeading();
+    return;
+  }
+
+  const icon = L.divIcon({
+    className: "sondi-live-gps-heading",
+    iconSize: [46, 46],
+    iconAnchor: [23, 23],
+    html:
+      '<div style="width:46px;height:46px;pointer-events:none;' +
+      'transform:rotate(' + heading + 'deg)">' +
+      '<svg viewBox="0 0 46 46" width="46" height="46">' +
+      '<path d="M23 1 L16 14 L23 11 L30 14 Z" ' +
+      'fill="#2563eb" stroke="#fff" stroke-width="1.5"/>' +
+      '</svg></div>'
+  });
+
+  if (!userLocationHeadingMarker) {
+    userLocationHeadingMarker = L.marker(latlng, {
+      icon: icon,
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 1500
+    }).addTo(map);
+  } else {
+    userLocationHeadingMarker.setLatLng(latlng);
+    userLocationHeadingMarker.setIcon(icon);
+  }
+}
+
+function sondiGpsAcceptPosition(position) {
+  const latitude = position.coords.latitude;
+  const longitude = position.coords.longitude;
+  const accuracy = position.coords.accuracy;
+
+  if (!Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      Math.abs(latitude) > 90 ||
+      Math.abs(longitude) > 180 ||
+      !Number.isFinite(accuracy) ||
+      accuracy <= 0 ||
+      accuracy > 100) {
+
+    sondiGpsLastFix = null;
+    sondiGpsRemoveHeading();
+
+    if (userLocationMarker) {
+      map.removeLayer(userLocationMarker);
+      userLocationMarker = null;
+    }
+
+    if (userLocationAccuracyCircle) {
+      map.removeLayer(userLocationAccuracyCircle);
+      userLocationAccuracyCircle = null;
+    }
+
+    sondiGpsStatus(
+      "\u25C9 GPS: \u0438\u0437\u0447\u0430\u043a\u0432\u0430\u043c \u0442\u043e\u0447\u043d\u0430 \u043f\u043e\u0437\u0438\u0446\u0438\u044f"
+    );
+
+    return;
+  }
+
+  const latlng = L.latLng(latitude, longitude);
+  const previous = sondiGpsLastFix;
+
+  let heading = null;
+
+  if (Number.isFinite(position.coords.heading) &&
+      Number.isFinite(position.coords.speed) &&
+      position.coords.speed >= 0.5) {
+
+    heading = position.coords.heading;
+
+  } else if (previous) {
+
+    const distance = map.distance(
+      previous.latlng,
+      latlng
+    );
+
+    const minimumMovement = Math.max(
+      5,
+      (accuracy + previous.accuracy) / 2
+    );
+
+    if (distance >= minimumMovement) {
+      heading = sondiGpsBearing(previous.latlng, latlng);
+    }
+  }
+
+  sondiGpsLastFix = {
+    latlng: latlng,
+    accuracy: accuracy,
+    timestamp: position.timestamp
+  };
+
+  if (!userLocationAccuracyCircle) {
+    userLocationAccuracyCircle = L.circle(latlng, {
+      radius: accuracy,
+      color: "#2563eb",
+      weight: 1,
+      opacity: 0.55,
+      fillColor: "#60a5fa",
+      fillOpacity: 0.10,
+      interactive: false
+    }).addTo(map);
+  } else {
+    userLocationAccuracyCircle.setLatLng(latlng);
+    userLocationAccuracyCircle.setRadius(accuracy);
+  }
+
+  const popupContent =
+    '<strong>\u041c\u043e\u044f\u0442\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f</strong>' +
+    '<br><span style="font-size:11px">GPS: ' +
+    Math.round(accuracy) + ' m</span>' +
+    '<br><button type="button" class="analysis-btn" ' +
+    'style="margin-top:8px;width:100%" ' +
+    'onclick="sondiAnalyzeLiveGps()">' +
+    '\u0410\u043d\u0430\u043b\u0438\u0437\u0438\u0440\u0430\u0439 \u0442\u043e\u0447\u043a\u0430' +
+    '</button>';
+
+  if (!userLocationMarker) {
+    userLocationMarker = L.circleMarker(latlng, {
+      radius: 8,
+      color: "#ffffff",
+      weight: 3,
+      fillColor: "#2563eb",
+      fillOpacity: 1,
+      bubblingMouseEvents: false
+    }).addTo(map);
+
+    userLocationMarker.bindPopup(popupContent, {
+      autoPan: false
+    });
+  } else {
+    userLocationMarker.setLatLng(latlng);
+    userLocationMarker.setPopupContent(popupContent);
+  }
+
+  sondiGpsDrawHeading(latlng, heading);
+  sondiGpsLastError = "";
+  sondiGpsUpdateUi();
+
+  if (sondiGpsFirstFix) {
+    sondiGpsFirstFix = false;
+
+    if (window.innerWidth <= 700 &&
+        typeof closeMobilePanel === "function") {
+      closeMobilePanel();
+    }
+
+    if (sondiGpsFollow) {
+      map.invalidateSize();
+      map.setView(
+        latlng,
+        Math.max(map.getZoom(), window.innerWidth <= 700 ? 17 : 15),
+        { animate: false }
+      );
+    }
+  } else if (sondiGpsFollow) {
+    map.panTo(latlng, { animate: false });
+  }
+}
+
+window.sondiAnalyzeLiveGps = function() {
+  const fix = sondiGpsLastFix;
+
+  if (!fix ||
+      Date.now() - fix.timestamp > 30000) {
+
+    sondiGpsStatus("GPS: \u043d\u044f\u043c\u0430 \u0430\u043a\u0442\u0443\u0430\u043b\u043d\u0430 \u043f\u043e\u0437\u0438\u0446\u0438\u044f");
+    return;
+  }
+
+  sondiGpsFollow = false;
+  sondiGpsUpdateUi();
+
+  startLocationAnalysis(
+    fix.latlng.lat,
+    fix.latlng.lng,
+    "\u041c\u043e\u044f\u0442\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f"
+  );
+};
+
+function sondiGpsToggle() {
+  if (sondiGpsWatchId !== null) {
+    if (sondiGpsFollow) {
+      sondiGpsStop();
+    } else {
+      sondiGpsFollow = true;
+      sondiGpsUpdateUi();
+
+      if (sondiGpsLastFix &&
+          Date.now() - sondiGpsLastFix.timestamp <= 30000) {
+        map.panTo(
+          sondiGpsLastFix.latlng,
+          { animate: false }
+        );
+      }
+    }
+
+    return;
+  }
+
+  if (!navigator.geolocation ||
+      typeof navigator.geolocation.watchPosition !== "function") {
+
+    sondiGpsStatus("GPS \u043d\u0435 \u0435 \u043d\u0430\u043b\u0438\u0447\u0435\u043d");
+    return;
+  }
+
+  sondiGpsFollow = true;
+  sondiGpsFirstFix = true;
+  setUserLocationUiState("loading");
+
+  const generation = ++sondiGpsGeneration;
+
+  try {
+    sondiGpsWatchId = navigator.geolocation.watchPosition(
+      function(position) {
+        if (generation !== sondiGpsGeneration) return;
+        sondiGpsAcceptPosition(position);
+      },
+      function(error) {
+        if (generation !== sondiGpsGeneration) return;
+
+        if (error.code === 1) {
+          sondiGpsStop();
+          sondiGpsStatus("GPS: \u043d\u044f\u043c\u0430 \u0440\u0430\u0437\u0440\u0435\u0448\u0435\u043d\u0438\u0435");
+          return;
+        }
+
+        sondiGpsLastFix = null;
+        sondiGpsRemoveHeading();
+
+        if (userLocationMarker) {
+          map.removeLayer(userLocationMarker);
+          userLocationMarker = null;
+        }
+
+        if (userLocationAccuracyCircle) {
+          map.removeLayer(userLocationAccuracyCircle);
+          userLocationAccuracyCircle = null;
+        }
+
+        sondiGpsLastError = String(error.code);
+
+        sondiGpsStatus(
+          "GPS: \u0438\u0437\u0447\u0430\u043a\u0432\u0430\u043c \u0441\u0438\u0433\u043d\u0430\u043b"
+        );
+      },
+      {
+        enableHighAccuracy: true,
+        maximumAge: 0,
+        timeout: 15000
+      }
+    );
+  } catch (error) {
+    sondiGpsStop();
+    sondiGpsStatus("GPS \u043d\u0435 \u0435 \u0434\u043e\u0441\u0442\u044a\u043f\u0435\u043d");
+  }
+}
+
+map.on("dragstart", function() {
+  if (sondiGpsWatchId !== null) {
+    sondiGpsFollow = false;
+    sondiGpsUpdateUi();
+  }
+});
+
+map.on("click", function() {
+  if (sondiGpsWatchId !== null && sondiGpsFollow) {
+    sondiGpsFollow = false;
+    sondiGpsUpdateUi();
+  }
+});
+
+window.addEventListener("pagehide", sondiGpsStop);
+
 const userLocationControl = L.control({
   position: 'bottomleft'
 });
@@ -1544,233 +1920,7 @@ userLocationControl.onAdd = function() {
     'click',
     function(event) {
       L.DomEvent.stop(event);
-
-      if (
-        !navigator.geolocation ||
-        typeof navigator.geolocation.getCurrentPosition !== 'function'
-      ) {
-        setUserLocationUiState("idle");
-
-        L.popup({
-          maxWidth: 300
-        })
-          .setLatLng(map.getCenter())
-          .setContent(
-            '<strong>\u041c\u043e\u044f\u0442\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f</strong><br>' +
-            '\u0422\u043e\u0437\u0438 \u0431\u0440\u0430\u0443\u0437\u044a\u0440 \u043d\u0435 \u043f\u043e\u0434\u0434\u044a\u0440\u0436\u0430 \u043e\u043f\u0440\u0435\u0434\u0435\u043b\u044f\u043d\u0435 \u043d\u0430 \u043c\u0435\u0441\u0442\u043e\u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u0435.'
-          )
-          .openOn(map);
-
-        return;
-      }
-
-      button.disabled = true;
-      button.style.opacity = '0.55';
-
-      setUserLocationUiState("loading");
-
-      navigator.geolocation.getCurrentPosition(
-        function(position) {
-          button.disabled = false;
-          button.style.opacity = '1';
-
-          const latitude =
-            position.coords.latitude;
-
-          const longitude =
-            position.coords.longitude;
-
-          const accuracy =
-            Number(position.coords.accuracy) || 0;
-
-          /*
-            SONDI requires a reasonably precise location.
-            Desktop/IP/Wi-Fi fallback can sometimes return
-            a completely wrong city, so do not silently accept
-            a coarse position as an exact selected point.
-          */
-          if (
-            !Number.isFinite(latitude) ||
-            !Number.isFinite(longitude) ||
-            (
-              accuracy > 0 &&
-              accuracy > 100
-            )
-          ) {
-            setUserLocationUiState("idle");
-
-            L.popup({
-              maxWidth: 340
-            })
-              .setLatLng(map.getCenter())
-              .setContent(
-                '<strong>Локацията не е достатъчно точна</strong><br>' +
-                'Браузърът върна приблизителна позиция' +
-                (
-                  accuracy > 0
-                    ? ' с точност около ' +
-                      Math.round(accuracy) +
-                      ' m.'
-                    : '.'
-                ) +
-                '<br><br>' +
-                'За анализ на сондажна точка използвайте търсачката, координати или изберете точката директно от картата.'
-              )
-              .openOn(map);
-
-            return;
-          }
-
-          setUserLocationUiState("active");
-
-          const latlng = [
-            latitude,
-            longitude
-          ];
-
-          if (userLocationMarker) {
-            map.removeLayer(
-              userLocationMarker
-            );
-          }
-
-          if (userLocationAccuracyCircle) {
-            map.removeLayer(
-              userLocationAccuracyCircle
-            );
-          }
-
-          userLocationAccuracyCircle =
-            L.circle(
-              latlng,
-              {
-                radius: accuracy,
-                color: '#2563eb',
-                weight: 1,
-                opacity: 0.55,
-                fillColor: '#60a5fa',
-                fillOpacity: 0.10,
-                interactive: false
-              }
-            ).addTo(map);
-
-          userLocationMarker =
-            L.circleMarker(
-              latlng,
-              {
-                radius: 7,
-                color: '#ffffff',
-                weight: 3,
-                fillColor: '#2563eb',
-                fillOpacity: 1
-              }
-            ).addTo(map);
-
-          const accuracyText =
-            accuracy > 0
-              ? (
-                  '<br><span style="font-size:11px">' +
-                  '\u041f\u0440\u0438\u0431\u043b\u0438\u0437\u0438\u0442\u0435\u043b\u043d\u0430 \u0442\u043e\u0447\u043d\u043e\u0441\u0442: ' +
-                  Math.round(accuracy) +
-                  ' m</span>'
-                )
-              : '';
-
-          userLocationMarker
-            .bindPopup(
-              '<strong>\u041c\u043e\u044f\u0442\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f</strong>' +
-              accuracyText +
-              '<br><button type="button" class="analysis-btn" ' +
-              'style="margin-top:8px;width:100%" ' +
-              'onclick="startLocationAnalysis(' +
-              latitude +
-              ',' +
-              longitude +
-              ',\'\u041c\u043e\u044f\u0442\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f\')">' +
-              '\u0410\u043d\u0430\u043b\u0438\u0437\u0438\u0440\u0430\u0439 \u0442\u043e\u0447\u043a\u0430' +
-              '</button>'
-            )
-            .openPopup();
-
-          if (
-            window.innerWidth <= 700 &&
-            typeof closeMobilePanel === 'function'
-          ) {
-            closeMobilePanel();
-
-            setTimeout(function() {
-              map.invalidateSize();
-
-              map.setView(
-                latlng,
-                17,
-                {
-                  animate: true
-                }
-              );
-            }, 180);
-          } else {
-            map.setView(
-              latlng,
-              Math.max(
-                map.getZoom(),
-                15
-              ),
-              {
-                animate: true
-              }
-            );
-          }
-        },
-        function(error) {
-          button.disabled = false;
-          button.style.opacity = '1';
-
-          setUserLocationUiState("idle");
-
-          let message =
-            '\u041c\u0435\u0441\u0442\u043e\u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u0435\u0442\u043e \u043d\u0435 \u043c\u043e\u0436\u0435 \u0434\u0430 \u0431\u044a\u0434\u0435 \u043e\u043f\u0440\u0435\u0434\u0435\u043b\u0435\u043d\u043e.';
-
-          if (error && error.code === 1) {
-            message =
-              '\u0414\u043e\u0441\u0442\u044a\u043f\u044a\u0442 \u0434\u043e \u043c\u0435\u0441\u0442\u043e\u043f\u043e\u043b\u043e\u0436\u0435\u043d\u0438\u0435\u0442\u043e \u0435 \u043e\u0442\u043a\u0430\u0437\u0430\u043d. \u0420\u0430\u0437\u0440\u0435\u0448\u0435\u0442\u0435 \u0434\u043e\u0441\u0442\u044a\u043f \u0434\u043e \u043b\u043e\u043a\u0430\u0446\u0438\u044f\u0442\u0430 \u0437\u0430 Sondi.bg \u043e\u0442 \u043d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438\u0442\u0435 \u043d\u0430 \u0431\u0440\u0430\u0443\u0437\u044a\u0440\u0430.';
-          } else if (
-            error &&
-            error.code === 2
-          ) {
-            message =
-              '\u0412 \u043c\u043e\u043c\u0435\u043d\u0442\u0430 \u0443\u0441\u0442\u0440\u043e\u0439\u0441\u0442\u0432\u043e\u0442\u043e \u043d\u0435 \u043c\u043e\u0436\u0435 \u0434\u0430 \u043e\u043f\u0440\u0435\u0434\u0435\u043b\u0438 \u0442\u0435\u043a\u0443\u0449\u0430\u0442\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f.';
-          } else if (
-            error &&
-            error.code === 3
-          ) {
-            message =
-              '\u041e\u043f\u0440\u0435\u0434\u0435\u043b\u044f\u043d\u0435\u0442\u043e \u043d\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f\u0442\u0430 \u043e\u0442\u043d\u0435 \u0442\u0432\u044a\u0440\u0434\u0435 \u043c\u043d\u043e\u0433\u043e \u0432\u0440\u0435\u043c\u0435. \u041e\u043f\u0438\u0442\u0430\u0439\u0442\u0435 \u043e\u0442\u043d\u043e\u0432\u043e.';
-          }
-
-          L.popup({
-            maxWidth: 320
-          })
-            .setLatLng(
-              map.getCenter()
-            )
-            .setContent(
-              '<strong>\u041c\u043e\u044f\u0442\u0430 \u043b\u043e\u043a\u0430\u0446\u0438\u044f</strong><br>' +
-              message
-            )
-            .openOn(map);
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 12000,
-          maximumAge: 15000
-        },
-        {
-          enableHighAccuracy: true,
-          timeout: 15000,
-          maximumAge: 0
-        }
-      );
+      sondiGpsToggle();
     }
   );
 
@@ -1778,6 +1928,7 @@ userLocationControl.onAdd = function() {
 };
 
 userLocationControl.addTo(map);
+/* SONDI_MOBILE_LIVE_GPS_V1_END */
 
 
 async function loadBlackSeaThematicPressureData() {
