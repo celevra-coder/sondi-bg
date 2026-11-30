@@ -1509,6 +1509,7 @@ function setUserLocationUiState(state) {
 
 
 function sondiGpsStatus(text) {
+  sondiGpsSyncCenterControl();
   const panel = document.getElementById("use-my-location");
   const button = document.getElementById("user-location-trigger");
 
@@ -1530,9 +1531,7 @@ function sondiGpsUpdateUi() {
   setUserLocationUiState("active");
 
   sondiGpsStatus(
-    sondiGpsFollow
-      ? "\u25C9 GPS \u0430\u043a\u0442\u0438\u0432\u0435\u043d - \u0421\u043f\u0440\u0438"
-      : "\u25C9 GPS - \u0421\u043b\u0435\u0434\u0432\u0430\u0439 \u043c\u0435"
+    "\u25C9 GPS \u0430\u043a\u0442\u0438\u0432\u0435\u043d - \u0421\u043f\u0440\u0438"
   );
 }
 
@@ -1567,6 +1566,7 @@ function sondiGpsStop() {
 
   sondiGpsRemoveHeading();
   setUserLocationUiState("idle");
+  sondiGpsSyncCenterControl();
 
   const button = document.getElementById("user-location-trigger");
 
@@ -1779,21 +1779,7 @@ window.sondiAnalyzeLiveGps = function() {
 
 function sondiGpsToggle() {
   if (sondiGpsWatchId !== null) {
-    if (sondiGpsFollow) {
-      sondiGpsStop();
-    } else {
-      sondiGpsFollow = true;
-      sondiGpsUpdateUi();
-
-      if (sondiGpsLastFix &&
-          Date.now() - sondiGpsLastFix.timestamp <= 30000) {
-        map.panTo(
-          sondiGpsLastFix.latlng,
-          { animate: false }
-        );
-      }
-    }
-
+    sondiGpsStop();
     return;
   }
 
@@ -1850,6 +1836,8 @@ function sondiGpsToggle() {
         timeout: 15000
       }
     );
+
+    sondiGpsSyncCenterControl();
   } catch (error) {
     sondiGpsStop();
     sondiGpsStatus("GPS \u043d\u0435 \u0435 \u0434\u043e\u0441\u0442\u044a\u043f\u0435\u043d");
@@ -1928,6 +1916,132 @@ userLocationControl.onAdd = function() {
 };
 
 userLocationControl.addTo(map);
+
+/* SONDI_GPS_CENTER_CONTROL_V2 */
+
+function sondiGpsSyncCenterControl() {
+  const control = document.getElementById(
+    "sondi-gps-center-control"
+  );
+
+  const button = document.getElementById(
+    "sondi-gps-center-button"
+  );
+
+  if (!control || !button) return;
+
+  const active = sondiGpsWatchId !== null;
+
+  control.style.display = active ? "block" : "none";
+
+  button.style.color = sondiGpsFollow
+    ? "#ffffff"
+    : "#2563eb";
+
+  button.style.background = sondiGpsFollow
+    ? "#2563eb"
+    : "#ffffff";
+
+  button.setAttribute(
+    "aria-pressed",
+    String(active && sondiGpsFollow)
+  );
+}
+
+function sondiGpsCenter() {
+  if (sondiGpsWatchId === null) return;
+
+  sondiGpsFollow = true;
+  sondiGpsSyncCenterControl();
+
+  if (!sondiGpsLastFix ||
+      Date.now() - sondiGpsLastFix.timestamp > 30000) {
+
+    sondiGpsStatus(
+      "GPS: \u0438\u0437\u0447\u0430\u043a\u0432\u0430\u043c \u0441\u0438\u0433\u043d\u0430\u043b"
+    );
+
+    return;
+  }
+
+  map.invalidateSize({ pan: false });
+
+  map.panTo(
+    sondiGpsLastFix.latlng,
+    { animate: false }
+  );
+
+  sondiGpsUpdateUi();
+}
+
+const sondiGpsCenterControl = L.control({
+  position: "bottomleft"
+});
+
+sondiGpsCenterControl.onAdd = function() {
+  const container = L.DomUtil.create(
+    "div",
+    "leaflet-bar sondi-gps-center-control"
+  );
+
+  container.id = "sondi-gps-center-control";
+  container.style.display = "none";
+
+  const button = L.DomUtil.create(
+    "button",
+    "",
+    container
+  );
+
+  button.id = "sondi-gps-center-button";
+  button.type = "button";
+
+  const label =
+    "\u0426\u0435\u043d\u0442\u0440\u0438\u0440\u0430\u043d\u0435";
+
+  button.title = label;
+  button.setAttribute("aria-label", label);
+  button.setAttribute("aria-pressed", "false");
+
+  button.style.cssText =
+    "display:flex;" +
+    "align-items:center;" +
+    "justify-content:center;" +
+    "gap:6px;" +
+    "height:42px;" +
+    "padding:0 10px;" +
+    "border:0;" +
+    "border-radius:4px;" +
+    "background:#ffffff;" +
+    "color:#2563eb;" +
+    "font-size:12px;" +
+    "font-weight:700;" +
+    "cursor:pointer;" +
+    "white-space:nowrap;";
+
+  button.innerHTML =
+    '<svg width="22" height="22" viewBox="0 0 24 24" ' +
+    'fill="none" stroke="currentColor" stroke-width="2">' +
+    '<circle cx="12" cy="12" r="7"/>' +
+    '<circle cx="12" cy="12" r="2" fill="currentColor"/>' +
+    '<path d="M12 1V5 M12 19V23 M1 12H5 M19 12H23"/>' +
+    '</svg><span>' + label + '</span>';
+
+  L.DomEvent.disableClickPropagation(container);
+  L.DomEvent.disableScrollPropagation(container);
+
+  L.DomEvent.on(button, "click", function(event) {
+    L.DomEvent.stop(event);
+    sondiGpsCenter();
+  });
+
+  return container;
+};
+
+sondiGpsCenterControl.addTo(map);
+sondiGpsSyncCenterControl();
+
+/* SONDI_GPS_CENTER_CONTROL_V2_END */
 /* SONDI_MOBILE_LIVE_GPS_V1_END */
 
 
