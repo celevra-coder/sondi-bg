@@ -13604,6 +13604,46 @@ function returnLegalLocationPick(
 }
 /* LEGAL_LOCATION_PICK_END */
 
+/* SONDI_LUNA_MAP_BRIDGE_V1_BEGIN */
+
+function sondiLunaPublishSelectedPoint(lat, lng) {
+  const latitude = Number(lat);
+  const longitude = Number(lng);
+
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    latitude < 40 ||
+    latitude > 45 ||
+    longitude < 20 ||
+    longitude > 30 ||
+    window.parent === window
+  ) {
+    return;
+  }
+
+  window.parent.postMessage({
+    type: "SONDI_LUNA_MAP_POINT_V1",
+    latitude: Number(latitude.toFixed(7)),
+    longitude: Number(longitude.toFixed(7))
+  }, window.location.origin);
+}
+
+map.on("click", function(event) {
+  if (
+    !event ||
+    !event.latlng
+  ) return;
+
+  sondiLunaPublishSelectedPoint(
+    event.latlng.lat,
+    event.latlng.lng
+  );
+});
+
+/* SONDI_LUNA_MAP_BRIDGE_V1_END */
+
+
 map.on('click', function(e) {
   if (
     !e ||

@@ -5,6 +5,7 @@ import SiteShell from "@/components/SiteShell";
 import AnalysisEnhancements from "@/components/AnalysisEnhancements";
 import AnalyticsConsent from "@/components/AnalyticsConsent";
 import AdSenseGate from "@/components/AdSenseGate";
+import LunaAssistantHost from "@/components/luna/LunaAssistantHost";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -103,6 +104,7 @@ export default function RootLayout({
         <AnalysisEnhancements />
         <AnalyticsConsent />
         <AdSenseGate />
+        {process.env.SONDI_LUNA_ASSISTANT_ENABLED === "1" && <LunaAssistantHost /> }
       </body>
     </html>
   );

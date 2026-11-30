@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "review_date": "2026-11-30",
+  "review_scope": "VERSION_CORROBORATION",
+  "documents": {
+    "BG-WATER-ACT": {
+      "stored_version": "2026-06-16",
+      "latest_identified_amendment": "2026-06-16",
+      "gazette_issue": 55,
+      "status": "VERSION_CORROBORATED",
+      "runtime_approval_pending": true,
+      "verification_sources": [
+        "https://lex.caselaw.bg/akt/zv/",
+        "https://www.parliament.bg/bg/bills/ID/167576"
+      ],
+      "pending_legislation": {
+        "status": "FIRST_READING",
+        "date": "2026-11-19",
+        "source_url": "https://www.parliament.bg/bg/bills/ID/167576",
+        "treat_as_current_law": false
+      }
+    },
+    "BG-GROUNDWATER-ORDINANCE-1": {
+      "stored_version": "2016-12-23",
+      "status": "OFFICIAL_PUBLISHED_VERSION_MATCH",
+      "runtime_approval_pending": true,
+      "verification_sources": [
+        "https://www.moew.government.bg/static/media/ups/tiny/Vodi/zakonodatelstvo/Naredba%201%20podzemni%20vodi%202007.pdf"
+      ]
+    },
+    "BG-RENEWABLE-ENERGY-ACT": {
+      "stored_version": "2026-06-16",
+      "latest_identified_amendment": "2026-11-17",
+      "gazette_issue": 104,
+      "status": "AMENDMENTS_AVAILABLE_CONSOLIDATION_PENDING",
+      "amendment_source_id": "BG-RENEWABLE-ENERGY-AMENDMENT-2026",
+      "runtime_approval_pending": true,
+      "verification_sources": [
+        "https://dv.parliament.bg/DVWeb/showMaterialDV.jsp?idMat=247373",
+        "https://www.parliament.bg/bg/bills/ID/167181",
+        "https://lex.caselaw.bg/akt/zevi/"
+      ],
+      "amendment_source_ids": [
+        "BG-RENEWABLE-ENERGY-AMENDMENT-AUGUST-2026",
+        "BG-RENEWABLE-ENERGY-AMENDMENT-2026"
+      ]
+    },
+    "BG-WELL-REGISTRATION-BASE-2018": {
+      "status": "KNOWN_AMENDMENT_CHAIN_AVAILABLE",
+      "runtime_approval_pending": true
+    }
+  },
+  "policy": {
+    "version_corroboration_is_not_full_text_validation": true,
+    "draft_laws_are_not_current_law": true,
+    "publication_and_effective_dates_are_distinct": true
+  }
+}

@@ -1,4 +1,8 @@
 import { getSondiLunaExpertSynthesis } from "@/lib/sondi-luna-expert-synthesis";
+
+import {
+  signLunaOfficialContext
+} from "@/lib/sondi-luna-assistant-official-context";
 // SONDI_EXPERT_LUNA_DURATION_V1
 export const maxDuration = 300;
 
@@ -4638,11 +4642,33 @@ geologicalSheetCandidates: shared.context.sheetCandidates,
 
   // SONDI_EXPERT_LUNA_CONCLUSION_END
 
+  const lunaAssistantOfficialToken =
+    process.env.SONDI_LUNA_ASSISTANT_ENABLED === "1" &&
+    user &&
+    hasExpertAccess &&
+    hasValidCoordinates
+      ? signLunaOfficialContext({
+          userId: user.id,
+          analysisId: analysisId || null,
+          latitude: Number(lat),
+          longitude: Number(lng),
+          conclusion: expertFinalConclusionText
+        })
+      : null;
+
   const drillingPerspectiveColors =
     finalCardColors[drillingPerspectiveTone];
 
   return (
     <>
+      {lunaAssistantOfficialToken && (
+        <span
+          id="sondi-luna-official-context"
+          data-token={lunaAssistantOfficialToken}
+          hidden
+          aria-hidden="true"
+        />
+      )}
       <ProClarityTracker
         userState={
           isAdmin ? "admin" : "registered"
