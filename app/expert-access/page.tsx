@@ -740,7 +740,7 @@ export default function ExpertAccessPage() {
                 SONDI EXPERT анализите се
                 запазват в личния ви профил.
                 Новата регистрация включва
-                2 безплатни EXPERT анализа.
+                1 безплатен EXPERT анализ.
               </p>
 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">

@@ -234,7 +234,7 @@ export async function GET() {
         activeTimeAccess?.expires_at ?? null,
       free_analyses_remaining:
         walletResult.data
-          ?.free_analyses_remaining ?? 2,
+          ?.free_analyses_remaining ?? 1,
       paid_balance_cents:
         paidBalanceCents,
       analysis_price_cents:

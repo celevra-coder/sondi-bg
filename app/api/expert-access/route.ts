@@ -162,7 +162,7 @@ export async function GET(request: Request) {
 
     const freeRemaining =
       walletResult.data
-        ?.free_analyses_remaining ?? 2;
+        ?.free_analyses_remaining ?? 1;
 
     const lots =
       lotsResult.data || [];

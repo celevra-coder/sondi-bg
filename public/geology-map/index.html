@@ -3909,107 +3909,16 @@ function sondiProTeaserHtml(url, items){
   `;
 }
 
-const sondiDepthStructureAdmin =
-  new URLSearchParams(
-    window.location.search
-  ).get("admin") === "1";
-
-function applyDepthStructureAvailability(
-  root = document
-) {
-  if (
-    sondiDepthStructureAdmin ||
-    !root ||
-    typeof root.querySelectorAll !== "function"
-  ) {
-    return;
-  }
-
-  const elements =
-    root.querySelectorAll(
-      'a[href*="target=depth-structure"],' +
-      '[onclick*="openDepthStructureForLastGroundwaterPoint"]'
-    );
-
-  elements.forEach(function(element) {
-    if (
-      element.dataset.depthStructureDisabled === "1"
-    ) {
-      return;
-    }
-
-    element.dataset.depthStructureDisabled = "1";
-
-    element.removeAttribute("href");
-    element.removeAttribute("onclick");
-    element.removeAttribute("target");
-
-    element.setAttribute(
-      "aria-disabled",
-      "true"
-    );
-
-    element.setAttribute(
-      "title",
-      "Очаквайте скоро"
-    );
-
-    element.style.cursor = "not-allowed";
-    element.style.opacity = "0.62";
-    element.style.userSelect = "none";
-
-    if ("disabled" in element) {
-      element.disabled = true;
-    }
-
-    element.innerHTML =
-      '<span style="' +
-        'display:flex;' +
-        'flex-direction:column;' +
-        'align-items:center;' +
-        'justify-content:center;' +
-        'gap:2px;' +
-      '">' +
-        '<span>Структура в дълбочина</span>' +
-        '<span style="' +
-          'font-size:10.5px;' +
-          'font-weight:600;' +
-          'opacity:.78;' +
-        '">' +
-          'Очаквайте скоро' +
-        '</span>' +
-      '</span>';
-  });
+/* SONDI_DEPTH_STRUCTURE_RELEASE_V1
+ * Depth navigation is available.
+ * Authentication, ownership and billing remain server-side.
+ */
+function applyDepthStructureAvailability(root = document) {
+  return;
 }
 
 function startDepthStructureAvailabilityObserver() {
-  applyDepthStructureAvailability(document);
-
-  if (!document.body) {
-    return;
-  }
-
-  const observer =
-    new MutationObserver(function() {
-      applyDepthStructureAvailability(document);
-    });
-
-  observer.observe(
-    document.body,
-    {
-      childList: true,
-      subtree: true
-    }
-  );
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener(
-    "DOMContentLoaded",
-    startDepthStructureAvailabilityObserver
-  );
-} else {
-  startDepthStructureAvailabilityObserver();
+  return;
 }
 
 function openDepthStructureForLastGroundwaterPoint(){
