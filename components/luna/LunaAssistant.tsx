@@ -5,7 +5,10 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type FormEvent
+  type FormEvent,
+  type PointerEvent as ReactPointerEvent,
+  type MouseEvent as ReactMouseEvent,
+  type CSSProperties
 } from "react";
 
 import styles from "./LunaAssistant.module.css";
@@ -431,6 +434,247 @@ export default function LunaAssistant(props: Props) {
   const welcomeDismissed = useRef(false);
   const [available, setAvailable] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  // SONDI_LUNA_DRAG_V1
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const bubbleRef = useRef<HTMLButtonElement>(null);
+
+  const [launcherPosition, setLauncherPosition] =
+    useState<{ x: number; y: number } | null>(null);
+
+  const [dragging, setDragging] = useState(false);
+
+  const [bubblePosition, setBubblePosition] =
+    useState<CSSProperties | undefined>(undefined);
+
+  const [bubbleBelow, setBubbleBelow] = useState(false);
+
+  const launcherPositionRef =
+    useRef<{ x: number; y: number } | null>(null);
+
+  const suppressLauncherClick = useRef(false);
+
+  const dragState = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
+
+  const launcherStorageKey = "sondi_luna_position_v1";
+
+  function clampLauncherPosition(x: number, y: number) {
+    const element = launcherRef.current;
+    const width = element?.offsetWidth || 82;
+    const height = element?.offsetHeight || 108;
+
+    return {
+      x: Math.max(8, Math.min(
+        x, Math.max(8, window.innerWidth - width - 8)
+      )),
+      y: Math.max(8, Math.min(
+        y, Math.max(8, window.innerHeight - height - 8)
+      ))
+    };
+  }
+
+  function updateLauncherPosition(x: number, y: number) {
+    const next = clampLauncherPosition(x, y);
+    launcherPositionRef.current = next;
+    setLauncherPosition(next);
+  }
+
+  function saveLauncherPosition() {
+    try {
+      if (launcherPositionRef.current) {
+        localStorage.setItem(
+          launcherStorageKey,
+          JSON.stringify(launcherPositionRef.current)
+        );
+      }
+    } catch {
+      // Storage may be unavailable in private browsing.
+    }
+  }
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(launcherStorageKey);
+      if (!raw) return;
+
+      const saved = JSON.parse(raw);
+
+      if (
+        typeof saved?.x === "number" &&
+        typeof saved?.y === "number" &&
+        Number.isFinite(saved.x) &&
+        Number.isFinite(saved.y)
+      ) {
+        launcherPositionRef.current = saved;
+        setLauncherPosition(saved);
+      }
+    } catch {
+      // Keep the original default position.
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!loaded || !available || open) return;
+
+    function keepLauncherVisible() {
+      const current = launcherPositionRef.current;
+      if (current) {
+        updateLauncherPosition(current.x, current.y);
+      }
+    }
+
+    keepLauncherVisible();
+
+    window.addEventListener("resize", keepLauncherVisible);
+
+    return () => {
+      window.removeEventListener(
+        "resize", keepLauncherVisible
+      );
+    };
+  }, [loaded, available, open]);
+
+  useLayoutEffect(() => {
+    if (!welcomeVisible || open || !launcherPosition) return;
+
+    function placeWelcomeBubble() {
+      const launcher = launcherRef.current;
+      const bubble = bubbleRef.current;
+
+      if (!launcher || !bubble) return;
+
+      const rect = launcher.getBoundingClientRect();
+      const width = bubble.offsetWidth;
+      const height = bubble.offsetHeight;
+
+      const center = rect.left + rect.width / 2;
+
+      const left = Math.max(8, Math.min(
+        center - width / 2,
+        window.innerWidth - width - 8
+      ));
+
+      const below = rect.top < height + 24;
+
+      const preferredTop = below
+        ? rect.bottom + 16
+        : rect.top - height - 16;
+
+      const top = Math.max(8, Math.min(
+        preferredTop,
+        window.innerHeight - height - 8
+      ));
+
+      const arrowLeft = Math.max(18, Math.min(
+        center - left - 11,
+        width - 40
+      ));
+
+      setBubbleBelow(below);
+      setBubblePosition({
+        left,
+        top,
+        right: "auto",
+        bottom: "auto",
+        "--luna-arrow-left": arrowLeft + "px"
+      } as CSSProperties);
+    }
+
+    placeWelcomeBubble();
+
+    window.addEventListener("resize", placeWelcomeBubble);
+
+    return () => {
+      window.removeEventListener(
+        "resize", placeWelcomeBubble
+      );
+    };
+  }, [launcherPosition, welcomeVisible, open]);
+
+  function handleLauncherPointerDown(
+    event: ReactPointerEvent<HTMLButtonElement>
+  ) {
+    if (!event.isPrimary || event.button !== 0) return;
+
+    suppressLauncherClick.current = false;
+
+    const rect = event.currentTarget.getBoundingClientRect();
+
+    dragState.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: rect.left,
+      originY: rect.top,
+      moved: false
+    };
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function handleLauncherPointerMove(
+    event: ReactPointerEvent<HTMLButtonElement>
+  ) {
+    const state = dragState.current;
+
+    if (!state || state.pointerId !== event.pointerId) return;
+
+    const dx = event.clientX - state.startX;
+    const dy = event.clientY - state.startY;
+
+    if (!state.moved && Math.hypot(dx, dy) < 6) return;
+
+    state.moved = true;
+    suppressLauncherClick.current = true;
+    setDragging(true);
+
+    updateLauncherPosition(
+      state.originX + dx,
+      state.originY + dy
+    );
+  }
+
+  function finishLauncherDrag(
+    event: ReactPointerEvent<HTMLButtonElement>
+  ) {
+    const state = dragState.current;
+
+    if (!state || state.pointerId !== event.pointerId) return;
+
+    if (state.moved) {
+      suppressLauncherClick.current = true;
+      saveLauncherPosition();
+    }
+
+    dragState.current = null;
+    setDragging(false);
+
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  }
+
+  function handleLauncherClick(
+    event: ReactMouseEvent<HTMLButtonElement>
+  ) {
+    if (suppressLauncherClick.current && event.detail !== 0) {
+      suppressLauncherClick.current = false;
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+
+    suppressLauncherClick.current = false;
+    openLunaChat();
+  }
+
   const [access, setAccess] = useState<Access | null>(null);
   const [conversations, setConversations] =
     useState<Conversation[]>([]);
@@ -953,7 +1197,11 @@ export default function LunaAssistant(props: Props) {
       {!open && welcomeVisible && (
         <button
           type="button"
+          ref={bubbleRef}
           className={styles.welcomeBubble}
+          style={launcherPosition ? bubblePosition : undefined}
+          data-positioned={launcherPosition ? "1" : undefined}
+          data-below={bubbleBelow ? "1" : undefined}
           onClick={openLunaChat}
         >
           Имаш въпроси или нещо не разбираш? Тук съм, за да ти помогна!
@@ -963,12 +1211,26 @@ export default function LunaAssistant(props: Props) {
       {!open && (
         <button
           type="button"
+          ref={launcherRef}
           className={styles.launcher}
+          style={launcherPosition ? {
+            left: launcherPosition.x,
+            top: launcherPosition.y,
+            right: "auto",
+            bottom: "auto"
+          } : undefined}
+          data-dragging={dragging ? "1" : undefined}
           aria-label={BG.name + " - " + BG.subtitle}
-          onClick={openLunaChat}
+          onPointerDown={handleLauncherPointerDown}
+          onPointerMove={handleLauncherPointerMove}
+          onPointerUp={finishLauncherDrag}
+          onPointerCancel={finishLauncherDrag}
+          onLostPointerCapture={finishLauncherDrag}
+          onClick={handleLauncherClick}
         >
           <img
             src="/luna/avatar.webp"
+            draggable={false}
             alt={BG.name}
           />
           <span>{BG.name}</span>

@@ -574,3 +574,40 @@
     transition: none;
   }
 }
+
+/* SONDI_LUNA_DRAG_V1 */
+
+.launcher {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+
+.launcher:hover {
+  transform: none;
+}
+
+.launcher[data-dragging="1"] {
+  cursor: grabbing;
+  transition: none;
+  transform: none;
+}
+
+.launcher img {
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.welcomeBubble[data-positioned="1"]::after {
+  left: var(--luna-arrow-left, 50%);
+  right: auto;
+}
+
+.welcomeBubble[data-positioned="1"][data-below="1"]::after {
+  top: -12px;
+  bottom: auto;
+  transform: rotate(225deg);
+}
