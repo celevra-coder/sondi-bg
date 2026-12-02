@@ -21,6 +21,7 @@ type Analysis = {
 };
 
 type Account = {
+  public_free_access?: boolean;
   admin: boolean;
   unlimited: boolean;
   free_analyses_remaining: number;
@@ -207,7 +208,11 @@ export default function MobileProfile({
                 Моят достъп
               </h2>
 
-              {account.unlimited ? (
+              {account.public_free_access ? (
+                <p className="mt-3 text-sm font-semibold text-[#177f98]">
+                  Безплатен достъп до всички геоложки анализи
+                </p>
+              ) : account.unlimited ? (
                 <p className="mt-3 text-sm text-[#177f98]">
                   Неограничен достъп
                 </p>
@@ -247,7 +252,7 @@ export default function MobileProfile({
               </div>
             )}
 
-            {!account.admin && (
+            {!account.admin && !account.public_free_access && (
               <MobileBilling
                 point={point}
                 unlimited={account.unlimited}

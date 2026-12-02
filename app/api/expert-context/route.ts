@@ -1,3 +1,4 @@
+import { createClient as createSondiAuthClient } from "@/lib/supabase-server";
 import { NextResponse } from "next/server";
 import { getGwbProfile } from "@/lib/gwb-profile";
 import { getSpatialProfile } from "@/lib/spatial-profile";
@@ -5,6 +6,29 @@ import { resolveGroundwaterBodiesAtPoint } from "@/lib/gwb-spatial-resolver";
 
 export async function GET(request: Request) {
   try {
+    // SONDI_REGISTERED_API_ACCESS_V1
+    const authClient = await createSondiAuthClient();
+
+    const {
+      data: { user: sondiUser },
+      error: sondiAuthError
+    } = await authClient.auth.getUser();
+
+    if (sondiAuthError || !sondiUser) {
+      return Response.json(
+        {
+          success: false,
+          error: "authentication_required"
+        },
+        {
+          status: 401,
+          headers: {
+            "Cache-Control": "private, no-store"
+          }
+        }
+      );
+    }
+
     const url = new URL(request.url);
 
     const lat =

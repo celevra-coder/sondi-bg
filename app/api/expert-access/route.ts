@@ -1,3 +1,4 @@
+import { isSondiFreeAccessEnabled } from "@/lib/sondi-free-access";
 import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase-server";
@@ -20,6 +21,7 @@ function buildAnalysisKey(
 
 export async function GET(request: Request) {
   try {
+    const publicFreeAccess = await isSondiFreeAccessEnabled();
     const supabase = await createClient();
 
     const {
@@ -29,8 +31,9 @@ export async function GET(request: Request) {
     if (!user) {
       return NextResponse.json({
         authenticated: false,
+        public_free_access: publicFreeAccess,
         payment_v2_enabled:
-          process.env.SONDI_PAYMENT_V2_ENABLED === "1",
+          !publicFreeAccess && process.env.SONDI_PAYMENT_V2_ENABLED === "1",
       });
     }
 
@@ -75,7 +78,7 @@ export async function GET(request: Request) {
       return NextResponse.json({
         authenticated: true,
         payment_v2_enabled:
-          process.env.SONDI_PAYMENT_V2_ENABLED === "1",
+          !publicFreeAccess && process.env.SONDI_PAYMENT_V2_ENABLED === "1",
         admin: true,
         unlimited: true,
         current_version:
@@ -216,7 +219,8 @@ export async function GET(request: Request) {
     return NextResponse.json({
       authenticated: true,
         payment_v2_enabled:
-          process.env.SONDI_PAYMENT_V2_ENABLED === "1",
+          !publicFreeAccess && process.env.SONDI_PAYMENT_V2_ENABLED === "1",
+      public_free_access: publicFreeAccess,
       admin: false,
       unlimited:
         hasUnlimitedAccess,

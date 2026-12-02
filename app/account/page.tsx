@@ -34,6 +34,7 @@ type ExpertAnalysis = {
 };
 
 type ExpertAccountData = {
+  public_free_access?: boolean;
   payment_v2_enabled?: boolean;
 
   billing_customer_available?: boolean;
@@ -1517,7 +1518,21 @@ export default function AccountPage() {
             {"\u041c\u043e\u044f\u0442 \u043f\u0440\u043e\u0444\u0438\u043b"}
           </h1>
 
-          {!loading && expertData && !expertData.admin && !expertData.payment_v2_enabled && (
+          {!loading && expertData?.public_free_access && (
+            <div className="w-full rounded-2xl border border-[#b9dfd4] bg-[#eaf8f3] p-5 sm:w-auto sm:min-w-[310px]">
+              <div className="text-xs font-bold uppercase tracking-wider text-[#177f98]">
+                SONDI.BG
+              </div>
+              <div className="mt-2 text-xl font-bold text-[#17634f]">
+                Пълен безплатен достъп
+              </div>
+              <p className="mt-2 text-sm text-[#526e75]">
+                Всички карти и геоложки анализи са достъпни без заплащане.
+              </p>
+            </div>
+          )}
+
+          {!loading && expertData && !expertData.admin && !expertData.public_free_access && !expertData.payment_v2_enabled && (
             <div className="w-full rounded-2xl border border-[#d6e6e8] bg-[#f7fbfb] p-4 shadow-[0_8px_24px_rgba(20,63,73,.06)] sm:w-auto sm:min-w-[310px]">
               <div className="flex items-center justify-between gap-5">
                 <div>
@@ -1732,7 +1747,7 @@ export default function AccountPage() {
 
             )}
 
-            {expertData.free_analyses_remaining > 0 && (
+            {!expertData.public_free_access && expertData.free_analyses_remaining > 0 && (
 
               <p className="mt-4 text-sm font-semibold text-[#17634f]">
 
@@ -1806,8 +1821,7 @@ export default function AccountPage() {
 
             )}
 
-            {expertData.payment_v2_enabled &&
-              !expertData.unlimited &&
+            {!expertData.public_free_access && expertData.payment_v2_enabled && !expertData.unlimited &&
               !subscriptionRequiresManagement && (
 
                 <ExpertPricingPlans
@@ -2799,7 +2813,7 @@ export default function AccountPage() {
         )}
       </section>
 
-      {expertTopupOpen && expertData && !expertData.admin && !expertData.payment_v2_enabled && (
+      {expertTopupOpen && expertData && !expertData.admin && !expertData.public_free_access && !expertData.payment_v2_enabled && (
         <div
           className="fixed inset-0 z-[230] flex items-center justify-center bg-[#0b2630]/55 px-4 backdrop-blur-[2px]"
           onClick={() => {

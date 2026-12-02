@@ -22,6 +22,7 @@ type PreviousAnalysis = {
 
 type AccessStatus = {
   authenticated: boolean;
+  public_free_access?: boolean;
   payment_v2_enabled?: boolean;
   admin?: boolean;
   unlimited?: boolean;
@@ -105,6 +106,8 @@ export default function ExpertAccessPage() {
     useState(false);
 
   const paymentLock = useRef(false);
+  const automaticStartLock = useRef(false);
+  const analysisStartLock = useRef(false);
 
   const [error, setError] =
     useState("");
@@ -215,10 +218,11 @@ export default function ExpertAccessPage() {
   }
 
   async function startAnalysis() {
-    if (starting || paymentLock.current) {
+    if (starting || paymentLock.current || analysisStartLock.current) {
       return;
     }
 
+    analysisStartLock.current = true;
     setStarting(true);
     setError("");
 
@@ -251,7 +255,7 @@ export default function ExpertAccessPage() {
             "Content-Type":
               "application/json",
           },
-          body: JSON.stringify({
+          body: JSON.stringify({ publicFreeRequired: status?.public_free_access === true,
             lat,
             lng,
             gwb,
@@ -339,6 +343,7 @@ export default function ExpertAccessPage() {
           ? err.message
           : "Възникна грешка."
       );
+      analysisStartLock.current = false;
       setStarting(false);
     }
   }
@@ -681,6 +686,7 @@ export default function ExpertAccessPage() {
     return `/pro?${previousParams.toString()}`;
   })();
   const canStart =
+    Boolean(status?.public_free_access && status?.authenticated) ||
     Boolean(status?.admin) ||
     Boolean(status?.unlimited) ||
     freeRemaining > 0 ||
@@ -688,6 +694,102 @@ export default function ExpertAccessPage() {
       activePrice > 0 &&
       paidBalance >= activePrice
     );
+
+  // SONDI_AUTOMATIC_PUBLIC_FREE_ANALYSIS_V1
+
+  const automaticFreeMode =
+    status?.public_free_access === true &&
+    status?.authenticated === true;
+
+  const validAutomaticLocation =
+    lat.trim() !== "" &&
+    lng.trim() !== "" &&
+    Number.isFinite(Number(lat)) &&
+    Number.isFinite(Number(lng)) &&
+    Number(lat) >= -90 &&
+    Number(lat) <= 90 &&
+    Number(lng) >= -180 &&
+    Number(lng) <= 180;
+
+  useEffect(() => {
+    if (
+      loading ||
+      starting ||
+      error ||
+      !automaticFreeMode ||
+      !validAutomaticLocation ||
+      automaticStartLock.current
+    ) {
+      return;
+    }
+
+    automaticStartLock.current = true;
+    void startAnalysis();
+  }, [
+    loading,
+    starting,
+    error,
+    automaticFreeMode,
+    validAutomaticLocation,
+    query
+  ]);
+
+  if (automaticFreeMode) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-[#f2f8f8] px-5">
+        <section
+          className="w-full max-w-lg rounded-[30px] border border-[#d9e7e9] bg-white p-10 text-center shadow-[0_24px_80px_rgba(20,63,73,.10)]"
+          aria-live="polite"
+        >
+          <div className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#56858e]">
+            SONDI.BG
+          </div>
+
+          {error || !validAutomaticLocation ? (
+            <>
+              <h1 className="mt-4 text-xl font-bold text-[#173f48]">
+                Анализът не можа да стартира
+              </h1>
+
+              <p className="mt-3 text-sm text-[#526e75]">
+                {error || "Невалидни координати."}
+              </p>
+
+              {validAutomaticLocation && (
+                <button
+                  type="button"
+                  disabled={starting}
+                  onClick={() => void startAnalysis()}
+                  className="mt-5 rounded-xl bg-[#173f48] px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
+                >
+                  Опитай отново
+                </button>
+              )}
+
+              <a
+                href="/map"
+                className="mt-4 block text-sm font-semibold text-[#177f98]"
+              >
+                Обратно към картата
+              </a>
+            </>
+          ) : (
+            <>
+              <div className="mx-auto mt-7 h-12 w-12 animate-spin rounded-full border-4 border-[#d9e7e9] border-t-[#177f98]" />
+
+              <h1 className="mt-6 text-2xl font-bold text-[#173f48]">
+                Подготвяме вашия геоложки анализ
+              </h1>
+
+              <p className="mt-3 text-sm text-[#526e75]">
+                {lat}, {lng}
+              </p>
+            </>
+          )}
+        </section>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-[#f2f8f8] px-4 py-12 sm:px-6">
@@ -737,10 +839,9 @@ export default function ExpertAccessPage() {
               </h2>
 
               <p className="mt-2 text-sm leading-6 text-[#6b8187]">
-                SONDI EXPERT анализите се
-                запазват в личния ви профил.
-                Новата регистрация включва
-                1 безплатен EXPERT анализ.
+                {status.public_free_access
+                  ? "Всички анализи са безплатни. Влезте или създайте безплатен профил, за да продължите."
+                  : "SONDI EXPERT анализите се запазват в личния ви профил. Новата регистрация включва 1 безплатен EXPERT анализ."}
               </p>
 
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -836,7 +937,7 @@ export default function ExpertAccessPage() {
                   </div>
                 </div>
               )}
-              {!status?.unlimited && freeRemaining > 0 && (
+              {!status.public_free_access && !status?.unlimited && freeRemaining > 0 && (
                 <div className="mt-8 rounded-2xl border border-[#b9dfd4] bg-[#eaf8f3] px-5 py-4 text-sm font-bold text-[#17634f]">
                   {"\uD83C\uDF81 \u0418\u043c\u0430\u0442\u0435 "}
                   {freeRemaining}
@@ -845,7 +946,7 @@ export default function ExpertAccessPage() {
                     : " \u0431\u0435\u0437\u043f\u043b\u0430\u0442\u043d\u0438 SONDI EXPERT \u0430\u043d\u0430\u043b\u0438\u0437\u0430"}
                 </div>
               )}
-              {!status?.unlimited && (
+              {!status.public_free_access && !status?.unlimited && (
                 <div className="mt-8 grid gap-4 sm:grid-cols-3">
                   <div className="rounded-2xl border border-[#d9e7e9] bg-[#f7fbfb] p-5">
                     <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#82969b]">
@@ -878,7 +979,7 @@ export default function ExpertAccessPage() {
                 </div>
               )}
 
-              {previous && (
+              {previous && !status.public_free_access && (
                 <div className="mt-6 rounded-2xl border border-[#ead7a3] bg-[#fff8e5] p-5 text-[#87661c]">
                   <div className="font-bold">
                     Тази точка вече е анализирана
@@ -922,6 +1023,17 @@ export default function ExpertAccessPage() {
                   </a>                </div>
               )}
 
+              {status.public_free_access && (
+                <div className="mt-6 rounded-2xl border border-[#b9dfd4] bg-[#eaf8f3] p-5 text-[#17634f]">
+                  <div className="font-bold text-lg">
+                    SONDI.BG – Свободен достъп
+                  </div>
+                  <p className="mt-2 text-sm">
+                    Всички геоложки анализи са безплатни за регистрирани потребители.
+                  </p>
+                </div>
+              )}
+
               {canStart && (
                 <div className="mt-6 rounded-[24px] border border-[#cfe2dd] bg-[#f1f8f6] p-6">
                   <h2 className="text-xl font-bold text-[#173f48]">
@@ -929,7 +1041,7 @@ export default function ExpertAccessPage() {
                   </h2>
 
                   <p className="mt-2 text-sm leading-6 text-[#526e75]">
-                    {status?.unlimited ? (
+                    {status.public_free_access ? ("Анализът е напълно безплатен. Няма да бъдете таксувани.") : status?.unlimited ? (
                       <>
                         <span className="font-bold text-[#16825c]">
                           {"SONDI EXPERT \u0430\u043a\u0442\u0438\u0432\u0435\u043d"}
@@ -983,7 +1095,7 @@ export default function ExpertAccessPage() {
                 </div>
               )}
 
-              {status.payment_v2_enabled &&
+              {!status.public_free_access && status.payment_v2_enabled &&
                 !status.unlimited && (
                   <div className="mt-8 border-t border-[#e1ecee] pt-8">
 
@@ -1023,7 +1135,7 @@ export default function ExpertAccessPage() {
                   </div>
               )}
 
-              {!status.payment_v2_enabled && !canStart && (
+              {!status.public_free_access && !status.payment_v2_enabled && !canStart && (
                 <div className="mt-8 border-t border-[#e1ecee] pt-8">
                   <h2 className="text-2xl font-bold text-[#173f48]">
                     Заредете EXPERT баланс

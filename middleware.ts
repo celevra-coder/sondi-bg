@@ -3,6 +3,23 @@ import { createServerClient } from "@supabase/ssr";
 
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  // SONDI_REGISTERED_GEOLOGY_ACCESS_V1
+  const requiresSondiRegistration =
+    pathname === "/map" ||
+    pathname.startsWith("/map/") ||
+    pathname === "/explore" ||
+    pathname.startsWith("/explore/") ||
+    pathname === "/mobile" ||
+    pathname.startsWith("/mobile/") ||
+    pathname === "/pro" ||
+    pathname.startsWith("/pro/") ||
+    pathname === "/depth-structure" ||
+    pathname.startsWith("/depth-structure/") ||
+    pathname === "/geology/report" ||
+    pathname.startsWith("/geology/report/") ||
+    pathname === "/geology-map" ||
+    pathname.startsWith("/geology-map/");
+
   const isEnglishPath = pathname === "/en" || pathname.startsWith("/en/");
 
   const isPublicPath =
@@ -59,7 +76,9 @@ export async function middleware(request: NextRequest) {
 let user = null;
 
 try {
-  const res = await Promise.race([
+  const res = requiresSondiRegistration
+    ? await supabase.auth.getUser()
+    : await Promise.race([
     supabase.auth.getUser(),
     new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
   ]);
@@ -69,6 +88,38 @@ try {
   }
 } catch (e) {
   console.error("Middleware auth error:", e);
+}
+if (requiresSondiRegistration && !user) {
+  const destination = request.nextUrl.clone();
+  destination.pathname = "/login";
+  destination.search = "";
+
+  const returnPath =
+    request.nextUrl.pathname + request.nextUrl.search;
+
+  const loginResponse = NextResponse.redirect(destination);
+
+  for (const cookie of response.cookies.getAll()) {
+    loginResponse.cookies.set(cookie);
+  }
+
+  loginResponse.cookies.set(
+    "sondi_auth_next",
+    encodeURIComponent(returnPath),
+    {
+      path: "/",
+      maxAge: 3600,
+      sameSite: "lax",
+      secure: request.nextUrl.protocol === "https:"
+    }
+  );
+
+  loginResponse.headers.set(
+    "Cache-Control",
+    "private, no-store"
+  );
+
+  return loginResponse;
 }
 const isPublicQuickDemo =
   request.nextUrl.pathname === "/dashboard/quick-video" ||

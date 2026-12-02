@@ -1,3 +1,4 @@
+import { isSondiFreeAccessEnabled } from "@/lib/sondi-free-access";
 import "server-only";
 
 import { NextResponse } from "next/server";
@@ -332,6 +333,16 @@ export async function POST(request: Request) {
       return failure("INVALID_REQUEST", 400);
     }
 
+    // SONDI_FREE_ACCESS_GOOGLE_PLAY_GUARD_V1
+    if (body.action === "create" || body.action === "launch") {
+      try {
+        if (await isSondiFreeAccessEnabled()) {
+          return failure("PUBLIC_FREE_ACCESS_ACTIVE", 409);
+        }
+      } catch {
+        return failure("ACCESS_SETTINGS_UNAVAILABLE", 503);
+      }
+    }
     if (body.action === "create") {
 
       if (!isGooglePlayPlan(body.plan)) {

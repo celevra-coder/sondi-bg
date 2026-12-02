@@ -217,7 +217,7 @@ export async function executeLunaAssistantTool(
   name: string,
   args: Arguments,
   baseLocation: LunaAssistantLocation | null,
-  accessType: "single" | "subscription" | "admin"
+  accessType: "single" | "subscription" | "admin" | "public_free"
 ): Promise<unknown> {
 
   const page = pageNumber(args.page);
@@ -420,7 +420,7 @@ export async function executeLunaAssistantTool(
 
     } else if (
       accessType === "subscription" ||
-      accessType === "admin"
+      accessType === "admin" || accessType === "public_free"
     ) {
       location = requested;
 

@@ -6,12 +6,26 @@ export default function ExploreShowcase() {
           Карта на България
         </div>
 
-        <iframe
-          src="/geology-map/index.html"
-          title="Карта на България"
-          className="h-full w-full scale-[1.24]"
-          style={{ pointerEvents: "none", transformOrigin: "center center" }}
-        />
+        <div className="relative flex h-full w-full items-center justify-center bg-[#eaf7fa]">
+          <div className="absolute inset-0 opacity-30"
+            style={{
+              backgroundImage: "linear-gradient(#8db8c2 1px, transparent 1px), linear-gradient(90deg, #8db8c2 1px, transparent 1px)",
+              backgroundSize: "32px 32px"
+            }}
+          />
+          <div className="relative z-10 rounded-2xl bg-white/95 p-6 text-center shadow-lg">
+            <div className="text-xl font-bold text-[#173f48]">
+              12 геоложки карти
+            </div>
+            <p className="mt-2 text-sm text-[#527682]">
+              Безплатен достъп с регистрация
+            </p>
+            <a href="/map"
+              className="mt-4 inline-flex rounded-xl bg-[#177f98] px-5 py-3 text-sm font-bold text-white">
+              Отвори картата
+            </a>
+          </div>
+        </div>
 
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_18%_18%,rgba(255,255,255,.36),transparent_28%),linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.03))]" />
       </div>

@@ -25,7 +25,7 @@ export type LunaAssistantActivity =
 export type LunaAssistantInput = {
   onActivity?: (activity: LunaAssistantActivity) => void;
   location: LunaAssistantLocation | null;
-  accessType: "single" | "subscription" | "admin";
+  accessType: "single" | "subscription" | "admin" | "public_free";
   question: string;
   history?: LunaAssistantMessage[];
   officialAnalysis?: string;
@@ -1386,7 +1386,7 @@ export async function runSondiLunaAssistant(
       !validLocation(input.location)) ||
     (input.accessType === "single" &&
       input.location === null) ||
-    !["single", "subscription", "admin"]
+    !["single", "subscription", "admin", "public_free"]
       .includes(input.accessType)
   ) {
     throw new Error("INVALID_ASSISTANT_LOCATION");
@@ -1435,8 +1435,7 @@ export async function runSondiLunaAssistant(
     selected_location: input.location,
     access_type: input.accessType,
     dynamic_spatial_coordinates_allowed:
-      input.accessType === "subscription" ||
-      input.accessType === "admin",
+      input.accessType === "subscription" || input.accessType === "admin" || input.accessType === "public_free",
     official_analysis_reference:
       typeof input.officialAnalysis === "string"
         ? input.officialAnalysis.slice(0, 18000)

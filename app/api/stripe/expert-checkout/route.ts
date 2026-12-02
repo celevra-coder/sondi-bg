@@ -1,3 +1,4 @@
+import { isSondiFreeAccessEnabled } from "@/lib/sondi-free-access";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 
@@ -25,6 +26,24 @@ function failure(error: string, status: number) {
 }
 
 export async function POST(request: Request) {
+  // SONDI_FREE_ACCESS_CHECKOUT_GUARD_V1
+  try {
+    if (await isSondiFreeAccessEnabled()) {
+      return Response.json(
+        {
+          error: "PUBLIC_FREE_ACCESS_ACTIVE",
+          message: "Геоложките анализи са безплатни."
+        },
+        { status: 409 }
+      );
+    }
+  } catch {
+    return Response.json(
+      { error: "ACCESS_SETTINGS_UNAVAILABLE" },
+      { status: 503 }
+    );
+  }
+
   try {
 
     // Keep disabled until fulfillment is ready.

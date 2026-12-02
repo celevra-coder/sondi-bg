@@ -1,3 +1,4 @@
+import { createClient as createSondiAuthClient } from "@/lib/supabase-server";
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 
@@ -76,6 +77,39 @@ function calculateUsageCost(response: any) {
 export async function POST(
   request: Request
 ) {
+  // SONDI_REGISTERED_AIDU_ACCESS_V1
+  try {
+    const authClient = await createSondiAuthClient();
+
+    const {
+      data: { user: sondiUser },
+      error: sondiAuthError
+    } = await authClient.auth.getUser();
+
+    if (sondiAuthError || !sondiUser) {
+      return Response.json(
+        {
+          success: false,
+          error: "authentication_required"
+        },
+        {
+          status: 401,
+          headers: {
+            "Cache-Control": "private, no-store"
+          }
+        }
+      );
+    }
+  } catch {
+    return Response.json(
+      {
+        success: false,
+        error: "authentication_unavailable"
+      },
+      { status: 503 }
+    );
+  }
+
   try {
     if (
       !process.env.OPENAI_API_KEY

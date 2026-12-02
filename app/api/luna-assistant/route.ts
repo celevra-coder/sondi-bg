@@ -442,7 +442,7 @@ async function processAssistantPost(
     if (
       accessType !== "single" &&
       accessType !== "subscription" &&
-      accessType !== "admin"
+      accessType !== "admin" && accessType !== "public_free"
     ) {
       throw new Error("INVALID_RESERVED_ACCESS_TYPE");
     }
