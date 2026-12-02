@@ -107,7 +107,6 @@ export default function MobileApp() {
         position: "fixed",
         inset: 0,
         height: "100dvh",
-        paddingBottom: "calc(64px + env(safe-area-inset-bottom, 0px))",
         boxSizing: "border-box"
       }}>
 
@@ -208,6 +207,17 @@ export default function MobileApp() {
             <iframe
               ref={analysisFrame}
               name="sondi_mobile_analysis"
+              onLoad={event => {
+                try {
+                  event.currentTarget.contentDocument
+                    ?.documentElement.setAttribute(
+                      "data-sondi-analysis-frame",
+                      "1"
+                    );
+                } catch {
+                  // Only same-origin reports are modified.
+                }
+              }}
               src={analysisUrl}
               title="SONDI EXPERT"
               className="min-h-0 w-full flex-1 border-0"
@@ -233,10 +243,7 @@ export default function MobileApp() {
         aria-label="Mobile navigation"
         className="grid grid-cols-2 border-t border-[#cde5eb] bg-white"
         style={{
-          position: "fixed",
-          left: 0,
-          right: 0,
-          bottom: 0,
+          position: "relative", flexShrink: 0,
           display: "grid",
           gridTemplateColumns: "1fr 1fr",
           minHeight: 64,

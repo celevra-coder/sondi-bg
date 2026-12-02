@@ -654,3 +654,33 @@
   bottom: -12px !important;
   transform: rotate(45deg) !important;
 }
+
+
+/* SONDI_MOBILE_VISUAL_V2 */
+
+:global(html[data-sondi-analysis-frame="1"]) .launcher {
+  position: fixed !important;
+  left: 12px !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: 18px !important;
+  z-index: 1400 !important;
+}
+
+:global(html[data-sondi-analysis-frame="1"]) .launcher img {
+  width: 48px;
+  height: 48px;
+}
+
+:global(html[data-sondi-analysis-frame="1"]) .welcomeBubble {
+  left: 12px !important;
+  right: auto !important;
+  top: auto !important;
+  bottom: 112px !important;
+  max-width: calc(100vw - 32px);
+}
+
+:global(html[data-sondi-analysis-frame="1"]) .welcomeBubble::after {
+  left: 22px !important;
+  right: auto !important;
+}
