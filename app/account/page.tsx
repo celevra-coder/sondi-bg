@@ -30,6 +30,8 @@ type ExpertAnalysis = {
   pdf_generated_at: string | null;
   driller_pdf_storage_path: string | null;
   driller_pdf_generated_at: string | null;
+  lithology_pdf_storage_path: string | null;
+  lithology_pdf_generated_at: string | null;
   created_at: string;
 };
 
@@ -1960,7 +1962,7 @@ export default function AccountPage() {
                     );
 
                     const openSavedPdf = async (
-                      kind: "expert" | "driller"
+                      kind: "expert" | "driller" | "lithology"
                     ) => {
                       const popup =
                         window.open("", "_blank");
@@ -2082,7 +2084,18 @@ export default function AccountPage() {
                             </button>
                           ) : null}
 
-                          {!item.pdf_storage_path &&
+                          {item.lithology_pdf_storage_path && (
+                            <button
+                              type="button"
+                              onClick={() => void openSavedPdf("lithology")}
+                              className="rounded-xl bg-[#177f98] px-4 py-2 text-sm font-bold text-white"
+                            >
+                              Литоложки PDF
+                            </button>
+                          )}
+
+                          {!item.lithology_pdf_storage_path &&
+                          !item.pdf_storage_path &&
                           !item.driller_pdf_storage_path ? (
                             <span className="text-xs font-semibold text-[#789096]">
                               {"\u041d\u044f\u043c\u0430 \u0437\u0430\u043f\u0430\u0437\u0435\u043d PDF"}

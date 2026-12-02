@@ -55,9 +55,11 @@ export async function POST(request: Request) {
       String(body?.analysis_id || "").trim();
 
     const kind =
-      body?.kind === "driller"
-        ? "driller"
-        : "expert";
+      body?.kind === "lithology"
+        ? "lithology"
+        : body?.kind === "driller"
+          ? "driller"
+          : "expert";
 
     const html =
       String(body?.html || "");
@@ -160,8 +162,7 @@ export async function POST(request: Request) {
 
     await page.emulateMediaType("print");
 
-    if(downloadOnly){
-
+    {
       await page.setJavaScriptEnabled(false);
       await page.setRequestInterception(true);
 
@@ -259,7 +260,12 @@ export async function POST(request: Request) {
       new Date().toISOString();
 
     const updateData =
-      kind === "driller"
+      kind === "lithology"
+        ? {
+            lithology_pdf_storage_path: storagePath,
+            lithology_pdf_generated_at: now,
+          }
+        : kind === "driller"
         ? {
             driller_pdf_storage_path:
               storagePath,

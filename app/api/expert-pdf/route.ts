@@ -25,9 +25,11 @@ export async function GET(request: Request) {
       url.searchParams.get("analysis_id")?.trim() || "";
 
     const kind =
-      url.searchParams.get("kind") === "driller"
-        ? "driller"
-        : "expert";
+      url.searchParams.get("kind") === "lithology"
+        ? "lithology"
+        : url.searchParams.get("kind") === "driller"
+          ? "driller"
+          : "expert";
 
     if (!analysisId) {
       return NextResponse.json(
@@ -50,7 +52,7 @@ export async function GET(request: Request) {
     let query = supabase
       .from("expert_analyses")
       .select(
-        "id, user_id, pdf_storage_path, driller_pdf_storage_path, location_label, created_at"
+        "id, user_id, pdf_storage_path, driller_pdf_storage_path, lithology_pdf_storage_path, location_label, created_at"
       )
       .eq("id", analysisId);
 
@@ -77,9 +79,11 @@ export async function GET(request: Request) {
       );
     }
     const storagePath =
-      kind === "driller"
-        ? analysis.driller_pdf_storage_path
-        : analysis.pdf_storage_path;
+      kind === "lithology"
+        ? analysis.lithology_pdf_storage_path
+        : kind === "driller"
+          ? analysis.driller_pdf_storage_path
+          : analysis.pdf_storage_path;
 
     if (!storagePath) {
       return NextResponse.json(

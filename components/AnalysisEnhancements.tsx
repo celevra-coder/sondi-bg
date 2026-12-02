@@ -20,7 +20,34 @@ export default function AnalysisEnhancements() {
   const isReport =
     pathname === "/geology/report";
 
-  const enabled = isPro || isReport;
+  const isLithology = pathname === "/depth-structure";
+  const [lithologyReady, setLithologyReady] = useState(false);
+
+  const enabled = isPro || isReport || isLithology;
+
+  useEffect(() => {
+    if (!isLithology) {
+      setLithologyReady(false);
+      return;
+    }
+
+    const check = () => {
+      setLithologyReady(
+        Boolean(document.querySelector(".sondi-lithology-print-report"))
+      );
+    };
+
+    check();
+
+    const observer = new MutationObserver(check);
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    return () => observer.disconnect();
+  }, [pathname, isLithology]);
 
   useEffect(() => {
     if (!enabled) {
@@ -33,7 +60,7 @@ export default function AnalysisEnhancements() {
 
     document.body.setAttribute(
       "data-sondi-analysis-page",
-      isPro ? "pro" : "report"
+      isLithology ? "lithology" : isPro ? "pro" : "report"
     );
 
     const scanWarnings = () => {
@@ -180,9 +207,7 @@ export default function AnalysisEnhancements() {
     };
   }, [enabled, isPro, isReport, pathname]);
 
-  if (!enabled) {
-    return null;
-  }
+  if (!enabled || (isLithology && !lithologyReady)) { return null; }
 
   const printReport = () => {
     const parameters = new URLSearchParams(
@@ -231,67 +256,12 @@ export default function AnalysisEnhancements() {
 
   // SONDI_EXPERT_DIRECT_PDF_DOWNLOAD_V1
 
-  const downloadReport = async (
-    event: React.MouseEvent<HTMLButtonElement>
-  ) => {
-
-    // SONDI_ANDROID_MINERAL_PDF_V1
-
-    const androidPdfAvailable = Boolean(
-      (window as Window & {
-        SondiNativePdf?: unknown;
-      }).SondiNativePdf
-    );
-
-    // SONDI_ANDROID_PDF_SELECTOR_V2
-
-    const standardReport =
-      document.querySelector<HTMLElement>(
-        ".sondi-print-report"
-      );
-
-    const drillingReport =
-      document.querySelector<HTMLElement>(
-        ".sondi-drilling-print-report"
-      );
-
-    const mineralDownload =
-      androidPdfAvailable && !standardReport;
-
-    const reportSelector = mineralDownload
-      ? (drillingReport
-          ? ".sondi-drilling-print-report"
-          : "main")
-      : (isPro
-          ? ".sondi-print-report"
-          : ".sondi-drilling-print-report");
-
-    const report =
-      document.querySelector<HTMLElement>(
-        reportSelector
-      );
-
-    if ((!isPro && !androidPdfAvailable) || !report) {
-      printReport();
-      return;
-    }
-
-    const button=event.currentTarget;
-
-    if(button.disabled) return;
-
-    const originalText=button.textContent;
-
-    button.disabled=true;
-    button.textContent=
-      "\u0413\u0435\u043d\u0435\u0440\u0438\u0440\u0430\u043d\u0435 PDF...";
-
-    try{
-
-      const parameters=new URLSearchParams(
-        window.location.search
-      );
-
+    // SONDI_SHARED_PDF_PREPARATION_V1
+  const preparePdfHtml = async (
+    report: HTMLElement,
+    reportSelector: string,
+    mineralDownload: boolean
+  ): Promise<string> => {
       const clone=report.cloneNode(true) as HTMLElement;
 
       // SONDI_ANDROID_PDF_VISIBILITY_V3
@@ -437,8 +407,77 @@ export default function AnalysisEnhancements() {
           : "")+
         clone.outerHTML+
         "</body></html>";
+      return html;
+  };
 
-      const response=await fetch(
+const downloadReport = async (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+
+    // SONDI_ANDROID_MINERAL_PDF_V1
+
+    const androidPdfAvailable = Boolean(
+      (window as Window & {
+        SondiNativePdf?: unknown;
+      }).SondiNativePdf
+    );
+
+    // SONDI_ANDROID_PDF_SELECTOR_V2
+
+    const standardReport =
+      document.querySelector<HTMLElement>(
+        ".sondi-print-report"
+      );
+
+    const drillingReport =
+      document.querySelector<HTMLElement>(
+        ".sondi-drilling-print-report"
+      );
+
+    const mineralDownload =
+      androidPdfAvailable && !standardReport && !isLithology;
+
+    const reportSelector = isLithology ? ".sondi-lithology-print-report" : mineralDownload
+      ? (drillingReport
+          ? ".sondi-drilling-print-report"
+          : "main")
+      : (isPro
+          ? ".sondi-print-report"
+          : ".sondi-drilling-print-report");
+
+    const report =
+      document.querySelector<HTMLElement>(
+        reportSelector
+      );
+
+    if ((!isPro && !isLithology && !androidPdfAvailable) || !report) {
+      printReport();
+      return;
+    }
+
+    const button=event.currentTarget;
+
+    if(button.disabled) return;
+
+    const originalText=button.textContent;
+
+    button.disabled=true;
+    button.textContent=
+      "\u0413\u0435\u043d\u0435\u0440\u0438\u0440\u0430\u043d\u0435 PDF...";
+
+    try{
+
+      const parameters=new URLSearchParams(
+        window.location.search
+      );
+
+      const html = await preparePdfHtml(
+        report,
+        reportSelector,
+        mineralDownload
+      );
+
+const response=await fetch(
         "/api/expert-pdf/render-save",
         {
           method:"POST",
@@ -447,7 +486,7 @@ export default function AnalysisEnhancements() {
           },
           body:JSON.stringify({
             mode:"download",
-            kind:isPro && !mineralDownload ? "expert" : "driller",
+            kind:isLithology ? "lithology" : isPro && !mineralDownload ? "expert" : "driller",
             analysis_id:
               parameters.get("analysis_id") || "",
             html
@@ -481,7 +520,7 @@ export default function AnalysisEnhancements() {
         "";
 
       const filename=(
-        (isPro && !mineralDownload ? "SONDI-EXPERT-" : "SONDI-MINERAL-")+latitude+"-"+longitude
+        (isLithology ? "SONDI-LITHOLOGY-" : isPro && !mineralDownload ? "SONDI-EXPERT-" : "SONDI-MINERAL-")+latitude+"-"+longitude
       ).replace(/[^a-zA-Z0-9._-]/g,"_")+".pdf";
 
       // SONDI_ANDROID_PDF_BRIDGE_V1
@@ -657,10 +696,12 @@ export default function AnalysisEnhancements() {
     }
 
     const kind =
-      isPro ? "expert" : "driller";
+      isLithology ? "lithology" : isPro ? "expert" : "driller";
 
     const selector =
-      isPro
+      isLithology
+        ? ".sondi-lithology-print-report"
+        : isPro
         ? ".sondi-print-report"
         : ".sondi-drilling-print-report";
 
@@ -684,37 +725,13 @@ export default function AnalysisEnhancements() {
       "\u0417\u0430\u043f\u0430\u0437\u0432\u0430\u043d\u0435...";
 
     try {
-      const styles =
-        Array.from(
-          document.querySelectorAll(
-            'style, link[rel="stylesheet"]'
-          )
-        )
-          .map((node) => node.outerHTML)
-          .join("\n");
+      const html = await preparePdfHtml(
+        report,
+        selector,
+        false
+      );
 
-      const reportHtml =
-        report.outerHTML;
-
-      const html =
-        "<!DOCTYPE html>" +
-        "<html>" +
-        "<head>" +
-        '<meta charset="utf-8">' +
-        `<base href="${window.location.origin}/">` +
-        styles +
-        "<style>" +
-        "html,body{margin:0!important;padding:0!important;background:#fff!important;}" +
-        `${selector}{display:block!important;visibility:visible!important;position:static!important;inset:auto!important;width:100%!important;}` +
-        `${selector},${selector} *{visibility:visible!important;}` +
-        "</style>" +
-        "</head>" +
-        "<body>" +
-        reportHtml +
-        "</body>" +
-        "</html>";
-
-      const response =
+const response =
         await fetch(
           "/api/expert-pdf/render-save",
           {

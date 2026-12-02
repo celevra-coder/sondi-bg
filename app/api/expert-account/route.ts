@@ -84,7 +84,7 @@ export async function GET() {
       supabase
         .from("expert_analyses")
         .select(
-          "id, analysis_key, latitude, longitude, primary_gwb, groundwater_bodies, query_params, payment_type, charged_cents, analysis_version, location_label, pdf_storage_path, pdf_generated_at, driller_pdf_storage_path, driller_pdf_generated_at, created_at"
+          "id, analysis_key, latitude, longitude, primary_gwb, groundwater_bodies, query_params, payment_type, charged_cents, analysis_version, location_label, pdf_storage_path, pdf_generated_at, driller_pdf_storage_path, driller_pdf_generated_at, lithology_pdf_storage_path, lithology_pdf_generated_at, created_at"
         )
         .eq("user_id", user.id)
         .order("created_at", {

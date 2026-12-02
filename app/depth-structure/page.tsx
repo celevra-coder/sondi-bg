@@ -1575,6 +1575,7 @@ const material = point.material
       }}
     >
       <section
+        className="sondi-lithology-print-report"
         style={{
           maxWidth: 900,
           margin: "0 auto",
