@@ -5,6 +5,75 @@ import { NextResponse, type NextRequest } from "next/server";
 
 export async function GET(request: NextRequest) {
   const requestUrl = new URL(request.url);
+
+  // SONDI_ANDROID_OAUTH_V1
+
+  const androidMode =
+    requestUrl.searchParams.get("android");
+
+  const androidState =
+    requestUrl.searchParams.get("android_state") || "";
+
+  if (androidMode === "1") {
+
+    const authCode =
+      requestUrl.searchParams.get("code") || "";
+
+    if (
+      !/^[a-f0-9]{64}$/.test(androidState) ||
+      !/^[a-zA-Z0-9_-]{1,2048}$/.test(authCode)
+    ) {
+      return new NextResponse(
+        "Google authentication was not completed.",
+        {
+          status: 400,
+          headers: {
+            "Cache-Control": "no-store",
+            "Referrer-Policy": "no-referrer"
+          }
+        }
+      );
+    }
+
+    const redirect =
+      new URL("bg.sondi.app://auth/callback");
+
+    redirect.searchParams.set("code", authCode);
+    redirect.searchParams.set("state", androidState);
+
+    return new NextResponse(null, {
+      status: 302,
+      headers: {
+        Location: redirect.toString(),
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer"
+      }
+    });
+  }
+
+  if (androidMode === "complete") {
+
+    const storedState =
+      request.cookies.get(
+        "sondi_android_auth_state"
+      )?.value;
+
+    if (
+      !storedState ||
+      !/^[a-f0-9]{64}$/.test(androidState) ||
+      storedState !== androidState
+    ) {
+      return new NextResponse(
+        "Invalid Android authentication state.",
+        {
+          status: 403,
+          headers: {
+            "Cache-Control": "no-store"
+          }
+        }
+      );
+    }
+  }
   const code =
     requestUrl.searchParams.get("code");
 
@@ -22,6 +91,9 @@ export async function GET(request: NextRequest) {
     )?.value;
 
   const next =
+    androidMode === "complete"
+      ? "/mobile?tab=profile"
+      :
     nextParam ||
     nextCookie ||
     "/explore";
@@ -56,6 +128,24 @@ export async function GET(request: NextRequest) {
       maxAge: 0,
     }
   );
+
+  if (androidMode === "complete") {
+    response.cookies.set(
+      "sondi_android_auth_state",
+      "",
+      { path: "/", maxAge: 0, secure: true }
+    );
+
+    response.headers.set(
+      "Cache-Control",
+      "no-store"
+    );
+
+    response.headers.set(
+      "Referrer-Policy",
+      "no-referrer"
+    );
+  }
 
   if (code) {
     const supabase =
@@ -105,7 +195,11 @@ export async function GET(request: NextRequest) {
             .eq("user_id", user.id)
             .maybeSingle();
 
-        if (adminRow) {
+        const mobileReturn =
+          safeNext === "/mobile" ||
+          safeNext.startsWith("/mobile?");
+
+        if (adminRow && !mobileReturn) {
           response.headers.set(
             "location",
             new URL(

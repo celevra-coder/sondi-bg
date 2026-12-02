@@ -5,6 +5,10 @@ import { createClient } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 
 import {
+  getGooglePlayEntitlements
+} from "@/lib/sondi-google-play-entitlements";
+
+import {
   EXPERT_PAYMENT_PLANS,
 } from "@/lib/sondi-expert-payment-plans";
 
@@ -91,6 +95,18 @@ export async function POST(request: Request) {
       return failure("UNLIMITED_ACCESS_ALREADY_ACTIVE", 409);
     }
 
+    // SONDI_GOOGLE_PLAY_CHECKOUT_GUARD_V1
+
+    const googlePlayAccess =
+      await getGooglePlayEntitlements(user.id);
+
+    if (googlePlayAccess.unlimited) {
+      return failure(
+        "UNLIMITED_ACCESS_ALREADY_ACTIVE",
+        409
+      );
+    }
+
     if (input.plan === "single") {
 
       const existing = await admin
@@ -109,6 +125,69 @@ export async function POST(request: Request) {
         return NextResponse.json({
           already_purchased: true,
           analysis_id: existing.data.analysis_id,
+        });
+      }
+
+      const googlePlayPurchase = await admin
+
+        .from("expert_google_play_purchases")
+
+        .select("analysis_id")
+
+        .eq("user_id", user.id)
+
+        .eq("analysis_key", input.analysisKey!)
+
+        .eq("plan", "single")
+
+        .eq("product_id", "sondi_expert_single")
+
+        .eq("status", "verified")
+
+        .eq("test_purchase", false)
+
+        .not("analysis_id", "is", null)
+
+        .not("verified_at", "is", null)
+
+        .not("fulfilled_at", "is", null)
+
+        .is("revoked_at", null)
+
+        .limit(1)
+
+        .maybeSingle();
+
+      if (googlePlayPurchase.error) {
+        throw googlePlayPurchase.error;
+      }
+
+      if (googlePlayPurchase.data?.analysis_id) {
+
+        const paymentCheck = await admin.rpc(
+          "expert_analysis_payment_allowed",
+          {
+            p_analysis_id:
+              googlePlayPurchase.data.analysis_id,
+            p_user_id: user.id,
+          }
+        );
+
+        if (paymentCheck.error) {
+          throw paymentCheck.error;
+        }
+
+        if (paymentCheck.data !== true) {
+          return failure(
+            "PURCHASE_STATE_CHANGED",
+            409
+          );
+        }
+
+        return NextResponse.json({
+          already_purchased: true,
+          analysis_id:
+            googlePlayPurchase.data.analysis_id,
         });
       }
     }

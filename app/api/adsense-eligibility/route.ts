@@ -1,6 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
 
+import {
+  getGooglePlayEntitlements
+} from "@/lib/sondi-google-play-entitlements";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -71,11 +75,20 @@ export async function GET() {
       return result(false);
     }
 
+    // SONDI_GOOGLE_PLAY_ADSENSE_ACCESS_V1
+
     const protectedUser = Boolean(
       admin.data || timeAccess.data || balance.data
     );
 
-    return result(!protectedUser);
+    if (protectedUser) {
+      return result(false);
+    }
+
+    const googlePlayAccess =
+      await getGooglePlayEntitlements(user.id);
+
+    return result(!googlePlayAccess.unlimited);
   } catch {
     return result(false);
   }

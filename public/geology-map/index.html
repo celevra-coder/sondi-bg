@@ -1100,7 +1100,358 @@ function esc(value){
     .replace(/'/g, "&#39;");
 }
 
-const map=L.map('map').setView([42.72,25.35],7);
+/* SONDI_ANDROID_ANALYSIS_BRIDGE_V1 */
+
+function sondiMobileOpenAnalysis(value) {
+  const params = new URLSearchParams(location.search);
+
+  if (
+    params.get("mobile_app") !== "1" ||
+    window.parent === window
+  ) return false;
+
+  try {
+    const url = new URL(value, window.location.origin);
+
+    if (
+      url.origin !== window.location.origin ||
+      ![
+        "/expert-access",
+        "/pro",
+        "/depth-structure",
+        "/geology/report"
+      ].includes(url.pathname)
+    ) return false;
+
+    window.parent.postMessage({
+      type: "SONDI_MOBILE_OPEN_ANALYSIS_V1",
+      url: url.pathname + url.search
+    }, window.location.origin);
+
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+document.addEventListener("click", function(event) {
+  if (!(event.target instanceof Element)) return;
+
+  const link = event.target.closest("a[href]");
+
+  if (!link) return;
+
+  if (sondiMobileOpenAnalysis(link.href)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
+
+/* SONDI_MAP_SESSION_STATE_V1 */
+
+const sondiSessionParams =
+  new URLSearchParams(window.location.search);
+
+const sondiSessionMobile =
+  sondiSessionParams.get("mobile_app") === "1";
+
+const sondiSessionKey =
+  sondiSessionMobile
+    ? "sondi_map_mobile_view_v1"
+    : "sondi_map_web_view_v1";
+
+const sondiSessionSpecialMode =
+  Boolean(sondiSessionParams.get("mode")) ||
+  Boolean(sondiSessionParams.get("mineral_id"));
+
+const sondiSessionIncoming =
+  sondiSessionParams.has("lat") &&
+  sondiSessionParams.has("lng");
+
+function sondiReadMapView() {
+  if (
+    sondiSessionIncoming ||
+    sondiSessionSpecialMode
+  ) return null;
+
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem(sondiSessionKey) || "null"
+    );
+
+    if (
+      !saved ||
+      !Number.isFinite(saved.lat) ||
+      !Number.isFinite(saved.lng) ||
+      !Number.isFinite(saved.zoom) ||
+      Math.abs(saved.lat) > 85 ||
+      Math.abs(saved.lng) > 180 ||
+      saved.zoom < 0 ||
+      saved.zoom > 22
+    ) return null;
+
+    return saved;
+
+  } catch {
+    return null;
+  }
+}
+
+const sondiSavedMapView = sondiReadMapView();
+
+const sondiInitialCenter =
+  sondiSavedMapView
+    ? [sondiSavedMapView.lat, sondiSavedMapView.lng]
+    : [42.72, 25.35];
+
+const sondiInitialZoom =
+  sondiSavedMapView
+    ? sondiSavedMapView.zoom
+    : 7;
+
+const map = L.map('map').setView(
+  sondiInitialCenter,
+  sondiInitialZoom
+);
+
+function sondiSaveMapView() {
+  if (sondiSessionSpecialMode) return;
+
+  try {
+    const center = map.getCenter();
+
+    sessionStorage.setItem(
+      sondiSessionKey,
+      JSON.stringify({
+        lat: center.lat,
+        lng: center.lng,
+        zoom: map.getZoom()
+      })
+    );
+  } catch {
+    // Storage may be unavailable.
+  }
+}
+
+map.on("moveend zoomend", sondiSaveMapView);
+
+window.addEventListener(
+  "pagehide",
+  sondiSaveMapView
+);
+
+/* SONDI_MAP_SESSION_STATE_V1_END */
+
+/* SONDI_MAP_LAYER_STATE_V1 */
+
+let sondiRestoringLayers = false;
+
+const sondiLayerStateKey =
+  sondiSessionKey + "_layers";
+
+const sondiPublicLayerIds = [
+  "layer-danube-wells",
+  "layer-ordinary-wells",
+  "layer-east-aegean-wells",
+  "layer-western-aegean-wells",
+  "layer-wells",
+  "layer-springs",
+  "layer-monitoring",
+  "layer-inactive",
+  "layer-other",
+  "layer-bd-danube",
+  "layer-bd-bs",
+  "layer-bd-ibr",
+  "layer-bd-wabd",
+  "layer-groundwater",
+  "layer-research-boreholes",
+  "layer-geology-age",
+  "layer-quant-monitoring",
+  "layer-faults",
+  "layer-fault-corridors"
+];
+
+const sondiMineralLayerIds = new Set([
+  "layer-wells",
+  "layer-springs",
+  "layer-monitoring",
+  "layer-inactive",
+  "layer-other"
+]);
+
+function sondiReadLayerState() {
+  if (
+    sondiSessionSpecialMode ||
+    sondiSessionIncoming
+  ) return null;
+
+  try {
+    const saved = JSON.parse(
+      sessionStorage.getItem(
+        sondiLayerStateKey
+      ) || "null"
+    );
+
+    if (
+      !saved ||
+      typeof saved !== "object" ||
+      Array.isArray(saved)
+    ) return null;
+
+    return saved;
+
+  } catch {
+    return null;
+  }
+}
+
+const sondiSavedLayerState =
+  sondiReadLayerState();
+
+function sondiSaveLayerState() {
+  if (
+    sondiSessionSpecialMode ||
+    sondiRestoringLayers
+  ) return;
+
+  try {
+    const state = {};
+
+    for (const id of sondiPublicLayerIds) {
+      const checkbox =
+        document.getElementById(id);
+
+      if (checkbox) {
+        state[id] = Boolean(checkbox.checked);
+      }
+    }
+
+    sessionStorage.setItem(
+      sondiLayerStateKey,
+      JSON.stringify(state)
+    );
+
+  } catch {}
+}
+
+function sondiRestoreLayerState() {
+  if (
+    !sondiSavedLayerState ||
+    sondiSessionSpecialMode ||
+    sondiSessionIncoming
+  ) return;
+
+  sondiRestoringLayers = true;
+
+  let restored = 0;
+
+  try {
+    for (const id of sondiPublicLayerIds) {
+
+      const checkbox =
+        document.getElementById(id);
+
+      if (!checkbox || checkbox.disabled) continue;
+
+      const expected =
+        sondiSavedLayerState[id];
+
+      if (typeof expected !== "boolean") {
+        continue;
+      }
+
+      if (checkbox.checked === expected) {
+        continue;
+      }
+
+      checkbox.checked = expected;
+
+      if (sondiMineralLayerIds.has(id)) {
+        checkbox.dispatchEvent(
+          new Event("input")
+        );
+      }
+
+      checkbox.dispatchEvent(
+        new Event("change")
+      );
+
+      restored++;
+    }
+
+    if (sondiSavedMapView) {
+      map.stop();
+
+      map.setView(
+        sondiInitialCenter,
+        sondiInitialZoom,
+        { animate: false }
+      );
+    }
+
+  } catch (error) {
+    console.warn(
+      "[SONDI] Layer restore failed",
+      error
+    );
+  } finally {
+    sondiRestoringLayers = false;
+  }
+
+  console.info(
+    "[SONDI] Restored layer controls:",
+    restored
+  );
+}
+
+/* SONDI_MAP_LAYER_STATE_V1_END */
+
+
+/* SONDI_ANDROID_MAP_VIEWPORT_V1 */
+(function () {
+  const params = new URLSearchParams(location.search);
+  if (params.get("mobile_app") !== "1") return;
+
+  let initialViewApplied = false;
+  const container = document.getElementById("map");
+
+  if (!container) return;
+
+  function syncViewport() {
+    if (!container.clientWidth || !container.clientHeight) {
+      return;
+    }
+
+    map.invalidateSize({
+      pan: false,
+      animate: false
+    });
+
+    if (!initialViewApplied) {
+      initialViewApplied = true;
+
+      if (
+        !sondiSessionIncoming &&
+        !sondiSessionSpecialMode
+      ) {
+        map.setView(
+          sondiInitialCenter,
+          sondiInitialZoom,
+          { animate: false }
+        );
+      }
+    }
+  }
+
+  const observer = new ResizeObserver(syncViewport);
+  observer.observe(container);
+
+  window.addEventListener("load", syncViewport, {
+    once: true
+  });
+
+  requestAnimationFrame(syncViewport);
+})();
 
 /* SONDI_DESKTOP_ZOOM_POSITION_V1 */
 (function () {
@@ -3950,8 +4301,11 @@ function openDepthStructureForLastGroundwaterPoint(){
     "depth-structure"
   );
 
-  window.top.location.href =
-    "/expert-access?" + params.toString();
+  const destination = "/expert-access?" + params.toString();
+
+  if (!sondiMobileOpenAnalysis(destination)) {
+    window.top.location.href = destination;
+  }
 }
 
 function groundwaterFreeAnalysisButtonHtml(feature){
@@ -12764,6 +13118,14 @@ function resetFilters(){
     }catch(error){}
 
     coordinateSearchMarker = null;
+
+    if (!sondiSessionSpecialMode) {
+      try {
+        sessionStorage.removeItem(
+          sondiSelectedPointKey
+        );
+      } catch {}
+    }
   }
 
   if(
@@ -12791,6 +13153,7 @@ function toggleUnmapped(){
 
 
 function zoomOutForRegionalLayer(maxZoom = 9){
+  if (sondiRestoringLayers) return;
   if (map.getZoom() > maxZoom) {
     map.setZoom(maxZoom, {
       animate: true
@@ -20593,6 +20956,8 @@ function showSearchedCoordinates(
   label = "Търсена локация",
   zoomToPoint = true
 ) {
+  sondiSaveSelectedPoint(latitude, longitude, label);
+
 
   sondiMapClarityTag(
     "funnel_stage",
@@ -21007,6 +21372,66 @@ async function openIncomingLegalMineralFacility(
 
   return false;
 }
+/* SONDI_MAP_SELECTED_POINT_STATE_V1 */
+
+const sondiSelectedPointKey =
+  sondiSessionKey + "_selected_point";
+
+function sondiSaveSelectedPoint(lat, lng, label) {
+  if (sondiSessionSpecialMode) return;
+
+  const latitude = Number(lat);
+  const longitude = Number(lng);
+
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    Math.abs(latitude) > 90 ||
+    Math.abs(longitude) > 180
+  ) return;
+
+  try {
+    sessionStorage.setItem(
+      sondiSelectedPointKey,
+      JSON.stringify({
+        lat: latitude,
+        lng: longitude,
+        label: String(label || "").slice(0,1000)
+      })
+    );
+  } catch {}
+}
+
+function sondiReadSelectedPoint() {
+  if (
+    sondiSessionIncoming ||
+    sondiSessionSpecialMode
+  ) return null;
+
+  try {
+    const point = JSON.parse(
+      sessionStorage.getItem(
+        sondiSelectedPointKey
+      ) || "null"
+    );
+
+    if (
+      !point ||
+      !Number.isFinite(point.lat) ||
+      !Number.isFinite(point.lng) ||
+      Math.abs(point.lat) > 90 ||
+      Math.abs(point.lng) > 180
+    ) return null;
+
+    return point;
+
+  } catch {
+    return null;
+  }
+}
+
+/* SONDI_MAP_SELECTED_POINT_STATE_V1_END */
+
 /* INCOMING_MAP_LOCATION_START */
 (function setupIncomingMapLocation() {
   async function applyIncomingMapLocation() {
@@ -21088,6 +21513,120 @@ async function openIncomingLegalMineralFacility(
   }
 })();
 /* INCOMING_MAP_LOCATION_END */
+
+(function sondiInitLayerPersistence() {
+
+  function initialize() {
+
+    sondiRestoreLayerState();
+
+    function handleLayerChange(event) {
+      const target = event.target;
+
+      if (
+        target &&
+        sondiPublicLayerIds.includes(target.id)
+      ) {
+        sondiSaveLayerState();
+      }
+    }
+
+    document.addEventListener(
+      "change",
+      handleLayerChange
+    );
+
+    document.addEventListener(
+      "input",
+      handleLayerChange
+    );
+
+    map.on(
+      "overlayadd overlayremove layeradd layerremove",
+      function() {
+        if (sondiRestoringLayers) return;
+
+        queueMicrotask(
+          sondiSaveLayerState
+        );
+      }
+    );
+
+    window.addEventListener(
+      "pagehide",
+      sondiSaveLayerState
+    );
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      initialize,
+      { once: true }
+    );
+  } else {
+    setTimeout(initialize, 0);
+  }
+
+})();
+
+
+(function sondiRestoreSelectedPoint() {
+  const saved = sondiReadSelectedPoint();
+
+  if (!saved) return;
+
+  function restore() {
+    try {
+      if (coordinateSearchMarker) return;
+
+      lastGroundwaterClickLatLng =
+        L.latLng(saved.lat, saved.lng);
+
+      const status = document.getElementById(
+        "coordinate-search-status"
+      );
+
+      showSearchedCoordinates(
+        saved.lat,
+        saved.lng,
+        status,
+        saved.label || "",
+        false
+      );
+
+      sondiLunaPublishSelectedPoint(
+        saved.lat,
+        saved.lng
+      );
+
+      if (sondiSavedMapView) {
+        map.setView(
+          sondiInitialCenter,
+          sondiInitialZoom,
+          { animate: false }
+        );
+      }
+
+    } catch (error) {
+      console.warn(
+        "[SONDI] Point restore failed",
+        error
+      );
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener(
+      "DOMContentLoaded",
+      restore,
+      { once: true }
+    );
+  } else {
+    setTimeout(restore, 0);
+  }
+})();
+
 
 var sondiPlaceSearchResults = [];
 

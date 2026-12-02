@@ -181,6 +181,7 @@ function LunaAnswer({ answer }: { answer: string }) {
 }
 
 type Props = {
+  mobileMode?: boolean;
   analysisId?: string | null;
   latitude?: number | null;
   longitude?: number | null;
@@ -432,6 +433,25 @@ export default function LunaAssistant(props: Props) {
   const [open, setOpen] = useState(false);
   const [welcomeVisible, setWelcomeVisible] = useState(false);
   const welcomeDismissed = useRef(false);
+
+  // SONDI_LUNA_WELCOME_30S_V1
+  const welcomeAutoFinished = useRef(false);
+
+  const welcomeSessionKey = props.mobileMode
+    ? "sondi_luna_mobile_welcome_until_v1"
+    : "sondi_luna_web_welcome_until_v1";
+
+  function finishWelcomeIntroduction() {
+    welcomeDismissed.current = true;
+    welcomeAutoFinished.current = true;
+
+    try {
+      sessionStorage.setItem(
+        welcomeSessionKey,
+        "0"
+      );
+    } catch {}
+  }
   const [available, setAvailable] = useState(false);
   const [loaded, setLoaded] = useState(false);
 
@@ -1168,19 +1188,55 @@ export default function LunaAssistant(props: Props) {
   }
 
   useEffect(() => {
-    if (!loaded || !available || open || welcomeDismissed.current) {
+    if (
+      !loaded ||
+      !available ||
+      open ||
+      welcomeDismissed.current
+    ) return;
+
+    let deadline = Date.now() + 30000;
+
+    try {
+      const stored = sessionStorage.getItem(
+        welcomeSessionKey
+      );
+
+      if (stored !== null) {
+        deadline = Number(stored);
+      } else {
+        sessionStorage.setItem(
+          welcomeSessionKey,
+          String(deadline)
+        );
+      }
+    } catch {}
+
+    const remaining = deadline - Date.now();
+
+    if (
+      !Number.isFinite(remaining) ||
+      remaining <= 0
+    ) {
+      welcomeAutoFinished.current = true;
+      setWelcomeVisible(false);
       return;
     }
 
+    welcomeAutoFinished.current = false;
+    setWelcomeVisible(true);
+
     const timer = window.setTimeout(() => {
-      setWelcomeVisible(true);
-    }, 3000);
+      welcomeAutoFinished.current = true;
+      setWelcomeVisible(false);
+    }, remaining);
 
     return () => window.clearTimeout(timer);
-  }, [loaded, available, open]);
+
+  }, [loaded, available, open, welcomeSessionKey]);
 
   function openLunaChat() {
-    welcomeDismissed.current = true;
+    finishWelcomeIntroduction();
     setWelcomeVisible(false);
     setOpen(true);
 
@@ -1189,10 +1245,52 @@ export default function LunaAssistant(props: Props) {
     }
   }
 
-  if (!loaded || !available) return null;
+  useEffect(() => {
+    if (!props.mobileMode || !loaded || !available) return;
+
+    function handleMobileOpen() {
+      finishWelcomeIntroduction();
+    setWelcomeVisible(false);
+      setOpen(true);
+    }
+
+    window.addEventListener(
+      "sondi-mobile-open-luna",
+      handleMobileOpen
+    );
+
+    return () => {
+      window.removeEventListener(
+        "sondi-mobile-open-luna",
+        handleMobileOpen
+      );
+    };
+  }, [props.mobileMode, loaded, available]);
+
+  if (!loaded || !available) {
+    if (!props.mobileMode) return null;
+
+    return (
+      <div role="status" style={{
+        position: "fixed",
+        bottom: 80,
+        right: 12,
+        zIndex: 1400,
+        padding: 10,
+        borderRadius: 12,
+        background: "#ffffff",
+        color: "#173c48",
+        fontSize: 12
+      }}>
+        {!loaded
+          ? "\u041b\u0443\u043d\u0430..."
+          : "\u041b\u0443\u043d\u0430 \u0435 \u043d\u0435\u0434\u043e\u0441\u0442\u044a\u043f\u043d\u0430"}
+      </div>
+    );
+  }
 
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-mobile-luna={props.mobileMode ? "1" : undefined}>
 
       {!open && welcomeVisible && (
         <button
@@ -1221,6 +1319,23 @@ export default function LunaAssistant(props: Props) {
           } : undefined}
           data-dragging={dragging ? "1" : undefined}
           aria-label={BG.name + " - " + BG.subtitle}
+          onPointerEnter={event => {
+            if (
+              event.pointerType === "mouse" &&
+              !open &&
+              !dragging
+            ) {
+              setWelcomeVisible(true);
+            }
+          }}
+          onPointerLeave={event => {
+            if (
+              event.pointerType === "mouse" &&
+              welcomeAutoFinished.current
+            ) {
+              setWelcomeVisible(false);
+            }
+          }}
           onPointerDown={handleLauncherPointerDown}
           onPointerMove={handleLauncherPointerMove}
           onPointerUp={finishLauncherDrag}

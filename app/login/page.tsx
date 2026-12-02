@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from "react";
 import { createClient } from "@/lib/supabase-browser";
+import { startAndroidGoogleLogin } from "@/lib/sondi-android-auth";
 import {
   clarityEvent,
   clarityTag,
@@ -182,13 +183,26 @@ export default function LoginPage() {
     document.cookie =
       "sondi_auth_next=; path=/; max-age=0; samesite=lax";
 
+    const mobileReturn =
+      returnTo === "/mobile" ||
+      returnTo.startsWith("/mobile?");
+
     window.location.href =
-      isAdmin
+      isAdmin && !mobileReturn
         ? "/admin/services"
         : returnTo;
   }
 
   async function loginWithGoogle() {
+
+    try {
+      if (await startAndroidGoogleLogin()) {
+        return;
+      }
+    } catch {
+      setMessage("Входът с Google в Android не може да бъде стартиран.");
+      return;
+    }
     setMessage("");
 
     clarityEvent("login_google_started");

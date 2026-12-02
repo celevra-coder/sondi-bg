@@ -1,0 +1,343 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import MobileBilling from "./MobileBilling";
+import { createClient } from "@/lib/supabase-browser";
+import {
+  UserRound,
+  FileText,
+  ShieldCheck,
+  LogOut,
+  ChevronRight
+} from "lucide-react";
+
+type Analysis = {
+  id: string;
+  latitude: number;
+  longitude: number;
+  primary_gwb?: string | null;
+  location_label: string | null;
+  created_at: string;
+};
+
+type Account = {
+  admin: boolean;
+  unlimited: boolean;
+  free_analyses_remaining: number;
+  remaining_paid_analyses: number;
+  subscription?: {
+    plan: string;
+    status: string;
+  } | null;
+  google_play_subscription?: {
+    provider: string;
+    plan: string;
+    status: string;
+    current_period_end: string;
+    auto_renew: boolean;
+  } | null;
+  time_access_expires_at?: string | null;
+  analyses: Analysis[];
+};
+
+type MobileProfileProps = {
+  point: { latitude: number; longitude: number } | null;
+  onSelectPoint: () => void;
+};
+
+export default function MobileProfile({
+  point,
+  onSelectPoint
+}: MobileProfileProps) {
+  const [supabase] = useState(() => createClient());
+  const [loading, setLoading] = useState(true);
+  const [email, setEmail] = useState("");
+  const [signedIn, setSignedIn] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    async function load() {
+      try {
+        const { data: { user }, error: authError } =
+          await supabase.auth.getUser();
+
+        if (!active) return;
+
+        if (!user) {
+          if (
+            authError &&
+            authError.name !== "AuthSessionMissingError"
+          ) {
+            throw authError;
+          }
+          return;
+        }
+
+        setSignedIn(true);
+        setEmail(user.email || "");
+
+        const response = await fetch(
+          "/api/expert-account",
+          {
+            cache: "no-store",
+            credentials: "same-origin"
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("ACCOUNT_LOAD_FAILED");
+        }
+
+        const data = await response.json();
+
+        if (active) setAccount(data);
+      } catch {
+        if (active) {
+          setError("Профилът не можа да бъде зареден.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    void load();
+
+    return () => {
+      active = false;
+    };
+  }, [supabase]);
+
+  async function refreshAccount() {
+    const response = await fetch("/api/expert-account", {
+      credentials: "same-origin",
+      cache: "no-store"
+    });
+    if (!response.ok) {
+      throw new Error("ACCOUNT_REFRESH_FAILED");
+    }
+    setAccount(await response.json());
+  }
+
+  function auth(path: string) {
+    document.cookie =
+      "sondi_auth_next=" +
+      encodeURIComponent("/mobile?tab=profile") +
+      "; path=/; max-age=3600; samesite=lax";
+
+    window.location.href = path;
+  }
+
+  async function logout() {
+    try {
+      const { error } = await supabase.auth.signOut();
+
+      if (error) throw error;
+
+      window.location.href = "/mobile";
+    } catch {
+      setError("Неуспешен изход. Опитайте отново.");
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="p-6 text-sm">
+        Зареждане на профила...
+      </div>
+    );
+  }
+
+  return (
+    <section className="h-full overflow-y-auto p-4">
+      <div className="mx-auto max-w-xl space-y-4">
+
+        <div className="flex items-center gap-3 rounded-2xl border border-[#cde5eb] bg-white p-4">
+          <div className="rounded-full bg-[#e5f5f8] p-4">
+            <UserRound size={28} color="#177f98" />
+          </div>
+
+          <div className="min-w-0">
+            <h1 className="text-xl font-semibold">
+              Моят профил
+            </h1>
+            <p className="break-all text-sm text-[#648894]">
+              {email || "SONDI.BG"}
+            </p>
+          </div>
+        </div>
+
+        {error && (
+          <div role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {!signedIn && (
+          <div className="space-y-3 rounded-2xl border border-[#cde5eb] bg-white p-4">
+
+            <p className="text-sm text-[#527682]">
+              Влезте със съществуващия си акаунт в SONDI.BG.
+            </p>
+
+            <button
+              onClick={() => auth("/login")}
+              className="w-full rounded-xl bg-[#177f98] p-3 font-semibold text-white"
+            >
+              Вход
+            </button>
+
+            <button
+              onClick={() => auth("/register")}
+              className="w-full rounded-xl border border-[#177f98] p-3 font-semibold text-[#177f98]"
+            >
+              Регистрация
+            </button>
+
+          </div>
+        )}
+
+        {signedIn && account && (
+          <>
+            <div className="rounded-2xl border border-[#cde5eb] bg-white p-4">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <ShieldCheck size={19} color="#177f98" />
+                Моят достъп
+              </h2>
+
+              {account.unlimited ? (
+                <p className="mt-3 text-sm text-[#177f98]">
+                  Неограничен достъп
+                </p>
+              ) : (
+                <div className="mt-3 space-y-2 text-sm">
+                  <p>
+                    Безплатни анализи: {account.free_analyses_remaining}
+                  </p>
+                  <p>
+                    Налични платени анализи: {account.remaining_paid_analyses}
+                  </p>
+                </div>
+              )}
+
+              {!account.google_play_subscription && account.subscription && (
+                <p className="mt-2 text-sm">
+                  Абонамент: {account.subscription.plan === "yearly"
+                    ? "Годишен"
+                    : "Месечен"}
+                  {" - "}{account.subscription.status}
+                </p>
+              )}
+            </div>
+
+
+            {account.google_play_subscription && (
+              <div className="rounded-2xl border border-[#cde5eb] bg-white p-4 text-sm">
+                <p className="font-semibold text-[#177f98]">
+                  Google Play - {account.google_play_subscription.plan === "yearly" ? "Годишен" : "Месечен"} абонамент
+                </p>
+                <p className="mt-2">
+                  Достъп до: {new Date(account.google_play_subscription.current_period_end).toLocaleDateString("bg-BG")}
+                </p>
+                <p className="mt-1">
+                  Автоматично подновяване: {account.google_play_subscription.auto_renew ? "Да" : "Не"}
+                </p>
+              </div>
+            )}
+
+            {!account.admin && (
+              <MobileBilling
+                point={point}
+                unlimited={account.unlimited}
+                onSelectPoint={onSelectPoint}
+                onRefresh={refreshAccount}
+              />
+            )}
+
+
+            <div className="rounded-2xl border border-[#cde5eb] bg-white p-4">
+              <h2 className="flex items-center gap-2 font-semibold">
+                <FileText size={19} color="#177f98" />
+                Моите анализи
+              </h2>
+
+              {!account.analyses?.length ? (
+                <p className="mt-3 text-sm text-[#648894]">
+                  Няма показани записани анализи.
+                </p>
+              ) : (
+                <div className="mt-3 space-y-2">
+
+                  {account.analyses.map(item => {
+                    const params = new URLSearchParams({
+                      analysis_id: item.id,
+                      lat: String(item.latitude),
+                      lng: String(item.longitude)
+                    });
+
+                    if (item.primary_gwb) {
+                      params.set("gwb", item.primary_gwb);
+                    }
+
+                    return (
+                      <a
+                        key={item.id}
+                        href={"/pro?" + params.toString()}
+                        className="flex items-center justify-between gap-2 rounded-xl border border-[#dcecef] p-3 text-sm"
+                      >
+                        <div>
+                          <div className="font-medium">
+                            {item.location_label ||
+                              `${Number(item.latitude).toFixed(5)}, ${Number(item.longitude).toFixed(5)}`}
+                          </div>
+                          <div className="mt-1 text-xs text-[#648894]">
+                            {new Date(item.created_at).toLocaleDateString("bg-BG")}
+                          </div>
+                        </div>
+                        <ChevronRight size={18} />
+                      </a>
+                    );
+                  })}
+
+                </div>
+              )}
+            </div>
+          </>
+        )}
+
+        <div className="divide-y divide-[#dcecef] rounded-2xl border border-[#cde5eb] bg-white px-4 text-sm">
+
+          <a
+            href="/privacy"
+            className="flex justify-between py-4"
+          >
+            Политика за поверителност
+            <ChevronRight size={17} />
+          </a>
+
+          <a
+            href="/terms"
+            className="flex justify-between py-4"
+          >
+            Условия за ползване
+            <ChevronRight size={17} />
+          </a>
+
+          {signedIn && (
+            <button
+              onClick={() => void logout()}
+              className="flex w-full items-center gap-2 py-4 text-left text-[#a14545]"
+            >
+              <LogOut size={18} />
+              Изход
+            </button>
+          )}
+
+        </div>
+
+      </div>
+    </section>
+  );
+}

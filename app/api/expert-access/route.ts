@@ -2,6 +2,11 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase-server";
 
+import {
+  getGooglePlayEntitlements,
+  mergeExpertAccessExpiry
+} from "@/lib/sondi-google-play-entitlements";
+
 export const runtime = "nodejs";
 
 const CURRENT_EXPERT_VERSION = 1;
@@ -157,8 +162,22 @@ export async function GET(request: Request) {
       throw timeAccessResult.error;
     }
 
+    // SONDI_GOOGLE_PLAY_EXPERT_ACCESS_V1
+
     const activeTimeAccess =
       timeAccessResult.data || null;
+
+    const googlePlayAccess =
+      await getGooglePlayEntitlements(user.id);
+
+    const effectiveExpiry =
+      mergeExpertAccessExpiry(
+        activeTimeAccess?.expires_at,
+        googlePlayAccess.expiresAt
+      );
+
+    const hasUnlimitedAccess =
+      effectiveExpiry !== null;
 
     const freeRemaining =
       walletResult.data
@@ -200,10 +219,11 @@ export async function GET(request: Request) {
           process.env.SONDI_PAYMENT_V2_ENABLED === "1",
       admin: false,
       unlimited:
-        activeTimeAccess !== null,
+        hasUnlimitedAccess,
       time_access_expires_at:
-        activeTimeAccess?.expires_at ??
-        null,
+        effectiveExpiry,
+      google_play_unlimited:
+        googlePlayAccess.unlimited,
       current_version:
         CURRENT_EXPERT_VERSION,
       analysis_key:

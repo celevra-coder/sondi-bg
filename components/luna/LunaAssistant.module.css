@@ -611,3 +611,46 @@
   bottom: auto;
   transform: rotate(225deg);
 }
+
+
+/* SONDI_ANDROID_LUNA_V1 */
+
+.root[data-mobile-luna="1"] .launcher {
+  position: fixed !important;
+  top: auto !important;
+  left: auto !important;
+  right: 12px !important;
+  bottom: calc(78px + env(safe-area-inset-bottom)) !important;
+  z-index: 1400 !important;
+}
+
+.root[data-mobile-luna="1"] .panel {
+  position: fixed !important;
+  inset: 0 0 calc(64px + env(safe-area-inset-bottom)) 0;
+  width: 100% !important;
+  max-width: none !important;
+  height: auto !important;
+  border-radius: 0;
+  box-sizing: border-box;
+  z-index: 1400 !important;
+}
+
+.root[data-mobile-luna="1"] .welcomeBubble {
+  display: block;
+  position: fixed !important;
+  top: auto !important;
+  left: auto !important;
+  right: 24px !important;
+  bottom: calc(190px + env(safe-area-inset-bottom)) !important;
+  width: 250px;
+  max-width: calc(100vw - 48px);
+  z-index: 1401 !important;
+}
+
+.root[data-mobile-luna="1"] .welcomeBubble::after {
+  top: auto !important;
+  left: auto !important;
+  right: 18px !important;
+  bottom: -12px !important;
+  transform: rotate(45deg) !important;
+}

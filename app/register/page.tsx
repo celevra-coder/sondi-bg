@@ -8,6 +8,7 @@ import {
   type FormEvent,
 } from "react";
 import { createClient } from "@/lib/supabase-browser";
+import { startAndroidGoogleLogin } from "@/lib/sondi-android-auth";
 import {
   clarityEvent,
   clarityTag,
@@ -219,6 +220,15 @@ export default function RegisterPage() {
   }
 
   async function registerWithGoogle() {
+
+    try {
+      if (await startAndroidGoogleLogin()) {
+        return;
+      }
+    } catch {
+      setMessage("Входът с Google в Android не може да бъде стартиран.");
+      return;
+    }
     setMessage("");
     setMessageType("");
 

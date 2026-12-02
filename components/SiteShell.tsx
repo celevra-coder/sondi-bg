@@ -49,6 +49,48 @@ export default function SiteShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+
+  const [mobileAnalysisFrame, setMobileAnalysisFrame] =
+    useState(false);
+
+  useEffect(() => {
+    const embedded =
+      window.parent !== window &&
+      window.name === "sondi_mobile_analysis";
+
+    setMobileAnalysisFrame(embedded);
+
+    if (!embedded) return;
+
+    function handleReturn(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+
+      const link = event.target.closest("a[href]");
+
+      if (!(link instanceof HTMLAnchorElement)) return;
+
+      const url = new URL(link.href);
+
+      if (
+        url.origin === window.location.origin &&
+        ["/map", "/mobile", "/explore"].includes(url.pathname)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        window.parent.postMessage(
+          { type: "SONDI_MOBILE_CLOSE_ANALYSIS_V1" },
+          window.location.origin
+        );
+      }
+    }
+
+    document.addEventListener("click", handleReturn, true);
+
+    return () => {
+      document.removeEventListener("click", handleReturn, true);
+    };
+  }, []);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSectionOpen, setMobileSectionOpen] = useState<string | null>(null);
   const [headerOpen, setHeaderOpen] = useState(false);
@@ -152,7 +194,7 @@ const [authReady, setAuthReady] = useState(false);
     "/reset-password",
   ];
 
-  if (shellFreeRoutes.includes(pathname)) {
+  if (mobileAnalysisFrame || pathname === "/mobile" || pathname.startsWith("/mobile/") || shellFreeRoutes.includes(pathname)) {
     return <>{children}</>;
   }
 

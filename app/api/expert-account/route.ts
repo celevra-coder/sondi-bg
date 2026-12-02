@@ -3,6 +3,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 
+import {
+  getGooglePlayEntitlements,
+  mergeExpertAccessExpiry
+} from "@/lib/sondi-google-play-entitlements";
+
 export const runtime = "nodejs";
 
 export async function GET() {
@@ -35,6 +40,8 @@ export async function GET() {
       return NextResponse.json({
         admin: true,
         subscription: null,
+        google_play_subscription: null,
+        google_play_unlimited: false,
         billing_customer_available: false,
         payment_v2_enabled:
           process.env.SONDI_PAYMENT_V2_ENABLED === "1",
@@ -176,8 +183,22 @@ export async function GET() {
           ?.stripe_customer_id
       );
 
+    // SONDI_GOOGLE_PLAY_EXPERT_ACCOUNT_V1
+
     const activeTimeAccess =
       timeAccessResult.data || null;
+
+    const googlePlayAccess =
+      await getGooglePlayEntitlements(user.id);
+
+    const effectiveExpiry =
+      mergeExpertAccessExpiry(
+        activeTimeAccess?.expires_at,
+        googlePlayAccess.expiresAt
+      );
+
+    const hasUnlimitedAccess =
+      effectiveExpiry !== null;
 
     const lots = lotsResult.data || [];
 
@@ -223,15 +244,21 @@ export async function GET() {
           }
         : null,
 
+      google_play_subscription:
+        googlePlayAccess.subscription,
+
+      google_play_unlimited:
+        googlePlayAccess.unlimited,
+
       billing_customer_available:
         billingCustomerAvailable,
 
       payment_v2_enabled:
         process.env.SONDI_PAYMENT_V2_ENABLED === "1",
       unlimited:
-        activeTimeAccess !== null,
+        hasUnlimitedAccess,
       time_access_expires_at:
-        activeTimeAccess?.expires_at ?? null,
+        effectiveExpiry,
       free_analyses_remaining:
         walletResult.data
           ?.free_analyses_remaining ?? 1,
@@ -242,7 +269,7 @@ export async function GET() {
       remaining_paid_analyses:
         remainingPaidAnalyses,
       can_top_up:
-        activeTimeAccess === null &&
+        !hasUnlimitedAccess &&
         paidBalanceCents === 0,
       analyses:
         analysesResult.data || [],
