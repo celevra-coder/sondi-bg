@@ -243,15 +243,33 @@ export default function AnalysisEnhancements() {
       }).SondiNativePdf
     );
 
-    const reportSelector = isPro
-      ? ".sondi-print-report"
-      : ".sondi-drilling-print-report";
+    // SONDI_ANDROID_PDF_SELECTOR_V2
+
+    const standardReport =
+      document.querySelector<HTMLElement>(
+        ".sondi-print-report"
+      );
+
+    const drillingReport =
+      document.querySelector<HTMLElement>(
+        ".sondi-drilling-print-report"
+      );
+
+    const mineralDownload =
+      androidPdfAvailable && !standardReport;
+
+    const reportSelector = mineralDownload
+      ? (drillingReport
+          ? ".sondi-drilling-print-report"
+          : "main")
+      : (isPro
+          ? ".sondi-print-report"
+          : ".sondi-drilling-print-report");
 
     const report =
-      document.querySelector<HTMLElement>(reportSelector) ||
-      (!isPro && androidPdfAvailable
-        ? document.querySelector<HTMLElement>("main")
-        : null);
+      document.querySelector<HTMLElement>(
+        reportSelector
+      );
 
     if ((!isPro && !androidPdfAvailable) || !report) {
       printReport();
@@ -409,7 +427,7 @@ export default function AnalysisEnhancements() {
           },
           body:JSON.stringify({
             mode:"download",
-            kind:isPro ? "expert" : "driller",
+            kind:isPro && !mineralDownload ? "expert" : "driller",
             analysis_id:
               parameters.get("analysis_id") || "",
             html
@@ -443,7 +461,7 @@ export default function AnalysisEnhancements() {
         "";
 
       const filename=(
-        (isPro ? "SONDI-EXPERT-" : "SONDI-MINERAL-")+latitude+"-"+longitude
+        (isPro && !mineralDownload ? "SONDI-EXPERT-" : "SONDI-MINERAL-")+latitude+"-"+longitude
       ).replace(/[^a-zA-Z0-9._-]/g,"_")+".pdf";
 
       // SONDI_ANDROID_PDF_BRIDGE_V1
