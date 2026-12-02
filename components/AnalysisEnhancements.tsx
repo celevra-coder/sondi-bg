@@ -420,7 +420,7 @@ export default function AnalysisEnhancements() {
         throw new Error("INVALID_PDF_RESPONSE");
       }
 
-      const url=URL.createObjectURL(blob);
+      
 
       const latitude=
         parameters.get("lat") || "location";
@@ -434,6 +434,98 @@ export default function AnalysisEnhancements() {
         "SONDI-EXPERT-"+latitude+"-"+longitude
       ).replace(/[^a-zA-Z0-9._-]/g,"_")+".pdf";
 
+      // SONDI_ANDROID_PDF_BRIDGE_V1
+
+      const nativePdf = (
+        window as Window & {
+          SondiNativePdf?: {
+            postMessage: (message: string) => void;
+            onmessage: ((event: MessageEvent) => void) | null;
+          };
+        }
+      ).SondiNativePdf;
+
+      if (nativePdf) {
+
+        if (blob.size > 20 * 1024 * 1024) {
+          throw new Error("ANDROID_PDF_TOO_LARGE");
+        }
+
+        const base64 = await new Promise<string>(
+          (resolve, reject) => {
+
+            const reader = new FileReader();
+
+            reader.onload = () => {
+
+              const result = String(reader.result || "");
+              const separator = result.indexOf(",");
+
+              if (separator < 0) {
+                reject(new Error("PDF_ENCODING_FAILED"));
+                return;
+              }
+
+              resolve(result.slice(separator + 1));
+            };
+
+            reader.onerror = () =>
+              reject(new Error("PDF_ENCODING_FAILED"));
+
+            reader.readAsDataURL(blob);
+          }
+        );
+
+        await new Promise<void>((resolve, reject) => {
+
+          const timeout = window.setTimeout(() => {
+            nativePdf.onmessage = null;
+            reject(new Error("PDF_SAVE_TIMEOUT"));
+          }, 120000);
+
+          nativePdf.onmessage = event => {
+
+            window.clearTimeout(timeout);
+            nativePdf.onmessage = null;
+
+            try {
+
+              const result = JSON.parse(String(event.data));
+
+              if (result.ok === true) {
+                resolve();
+              } else {
+                reject(
+                  new Error(result.result || "PDF_SAVE_FAILED")
+                );
+              }
+
+            } catch (error) {
+              reject(error);
+            }
+          };
+
+          try {
+
+            nativePdf.postMessage(JSON.stringify({
+              type: "SONDI_PDF_V1",
+              filename,
+              base64
+            }));
+
+          } catch (error) {
+
+            window.clearTimeout(timeout);
+            nativePdf.onmessage = null;
+            reject(error);
+          }
+        });
+
+        window.alert("PDF файлът е запазен успешно.");
+        return;
+      }
+
+      const url=URL.createObjectURL(blob);
       const link=document.createElement("a");
 
       link.href=url;
