@@ -571,7 +571,35 @@ export default function AnalysisEnhancements() {
           }
         });
 
-        window.alert("PDF файлът е запазен успешно.");
+        const notification = document.createElement("dialog");
+
+        notification.style.cssText =
+          "position:fixed;inset:0;margin:auto;width:min(340px,90vw);"+
+          "padding:24px;border:1px solid #cde5eb;border-radius:20px;"+
+          "background:white;color:#173c48;box-shadow:0 12px 45px #143d4940;"+
+          "text-align:center;z-index:9999;font-family:inherit;";
+
+        notification.innerHTML =
+          '<div style="font-size:38px;color:#177f98">✓</div>'+
+          '<div style="font-size:19px;font-weight:700;margin:10px 0">'+
+          'PDF файлът е запазен</div>'+
+          '<div style="font-size:13px;color:#648894;margin-bottom:20px">'+
+          'Можете да го намерите в Downloads/SONDI.BG.</div>'+
+          '<button style="width:100%;padding:12px;border:0;border-radius:12px;'+
+          'background:#177f98;color:white;font-weight:700;cursor:pointer">'+
+          'OK</button>';
+
+        document.body.appendChild(notification);
+
+        notification.addEventListener(
+          "close", () => notification.remove(), { once: true }
+        );
+
+        notification.querySelector("button")?.addEventListener(
+          "click", () => notification.close()
+        );
+
+        notification.showModal();
         return;
       }
 
