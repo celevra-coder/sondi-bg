@@ -235,13 +235,25 @@ export default function AnalysisEnhancements() {
     event: React.MouseEvent<HTMLButtonElement>
   ) => {
 
-    const report=document.querySelector<HTMLElement>(
-      ".sondi-print-report"
+    // SONDI_ANDROID_MINERAL_PDF_V1
+
+    const androidPdfAvailable = Boolean(
+      (window as Window & {
+        SondiNativePdf?: unknown;
+      }).SondiNativePdf
     );
 
-    // Keep other report types unchanged for now.
+    const reportSelector = isPro
+      ? ".sondi-print-report"
+      : ".sondi-drilling-print-report";
 
-    if(!isPro || !report){
+    const report =
+      document.querySelector<HTMLElement>(reportSelector) ||
+      (!isPro && androidPdfAvailable
+        ? document.querySelector<HTMLElement>("main")
+        : null);
+
+    if ((!isPro && !androidPdfAvailable) || !report) {
       printReport();
       return;
     }
@@ -265,7 +277,7 @@ export default function AnalysisEnhancements() {
       const clone=report.cloneNode(true) as HTMLElement;
 
       clone.querySelectorAll(
-        "script,iframe,object,embed"
+        "script,iframe,object,embed,.sondi-analysis-toolbar,button"
       ).forEach(node=>node.remove());
 
       // Embed same-origin images instead of allowing
@@ -380,10 +392,10 @@ export default function AnalysisEnhancements() {
         "<style>"+
         "html,body{margin:0!important;padding:0!important;"+
         "background:#fff!important;}"+
-        ".sondi-print-report{display:block!important;"+
+        (reportSelector + "{display:block!important;") +
         "visibility:visible!important;position:static!important;"+
         "inset:auto!important;width:100%!important;}"+
-        ".sondi-print-report *{visibility:visible!important;}"+
+        (reportSelector + " *{visibility:visible!important;}")+
         "</style></head><body>"+
         clone.outerHTML+
         "</body></html>";
@@ -397,7 +409,7 @@ export default function AnalysisEnhancements() {
           },
           body:JSON.stringify({
             mode:"download",
-            kind:"expert",
+            kind:isPro ? "expert" : "driller",
             analysis_id:
               parameters.get("analysis_id") || "",
             html
@@ -431,7 +443,7 @@ export default function AnalysisEnhancements() {
         "";
 
       const filename=(
-        "SONDI-EXPERT-"+latitude+"-"+longitude
+        (isPro ? "SONDI-EXPERT-" : "SONDI-MINERAL-")+latitude+"-"+longitude
       ).replace(/[^a-zA-Z0-9._-]/g,"_")+".pdf";
 
       // SONDI_ANDROID_PDF_BRIDGE_V1

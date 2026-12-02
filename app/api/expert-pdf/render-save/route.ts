@@ -87,12 +87,7 @@ export async function POST(request: Request) {
         .eq("user_id", user.id)
         .maybeSingle();
 
-    if(downloadOnly && kind !== "expert"){
-      return NextResponse.json(
-        {error:"unsupported_download_kind"},
-        {status:400}
-      );
-    }
+
 
     let analysis: {
       id: string;
@@ -101,7 +96,7 @@ export async function POST(request: Request) {
 
     if(!analysisId){
 
-      if(!downloadOnly || !adminRow){
+      if(!downloadOnly || (!adminRow && kind !== "driller")){
         return NextResponse.json(
           {error:"analysis_id_required"},
           {status:403}
