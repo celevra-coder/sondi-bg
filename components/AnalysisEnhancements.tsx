@@ -294,6 +294,13 @@ export default function AnalysisEnhancements() {
 
       const clone=report.cloneNode(true) as HTMLElement;
 
+      // SONDI_ANDROID_PDF_VISIBILITY_V3
+
+      if (mineralDownload) {
+        clone.setAttribute("data-sondi-pdf-export", "mineral");
+        clone.removeAttribute("hidden");
+      }
+
       clone.querySelectorAll(
         "script,iframe,object,embed,.sondi-analysis-toolbar,button"
       ).forEach(node=>node.remove());
@@ -415,6 +422,19 @@ export default function AnalysisEnhancements() {
         "inset:auto!important;width:100%!important;}"+
         (reportSelector + " *{visibility:visible!important;}")+
         "</style></head><body>"+
+        (mineralDownload
+          ? "<style>"+
+            "html,body{display:block!important;visibility:visible!important;"+
+            "height:auto!important;overflow:visible!important;}"+
+            "[data-sondi-pdf-export]{display:block!important;"+
+            "visibility:visible!important;opacity:1!important;"+
+            "position:static!important;height:auto!important;"+
+            "max-height:none!important;overflow:visible!important;"+
+            "transform:none!important;clip-path:none!important;"+
+            "width:100%!important;}"+
+            "[data-sondi-pdf-export] *{visibility:visible!important;}"+
+            "</style>"
+          : "")+
         clone.outerHTML+
         "</body></html>";
 
