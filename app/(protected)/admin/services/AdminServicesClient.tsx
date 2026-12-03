@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareMobilePushLogout } from "@/lib/sondi-mobile-push-logout";
+
 import {
   useMemo,
   useState,
@@ -500,6 +502,13 @@ export default function AdminServicesClient({
   }
 
   async function logout() {
+    try {
+      await prepareMobilePushLogout();
+    } catch {
+      window.alert("Неуспешен изход. Опитайте отново.");
+      return;
+    }
+
     await supabase.auth.signOut();
     window.location.href =
       "/admin/login";

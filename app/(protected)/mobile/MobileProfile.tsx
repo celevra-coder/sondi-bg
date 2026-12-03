@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareMobilePushLogout } from "@/lib/sondi-mobile-push-logout";
+
 import { useEffect, useState } from "react";
 import MobileBilling from "./MobileBilling";
 import { createClient } from "@/lib/supabase-browser";
@@ -44,11 +46,13 @@ type Account = {
 type MobileProfileProps = {
   point: { latitude: number; longitude: number } | null;
   onSelectPoint: () => void;
+  onOpenAdmin: () => void;
 };
 
 export default function MobileProfile({
   point,
-  onSelectPoint
+  onSelectPoint,
+  onOpenAdmin
 }: MobileProfileProps) {
   const [supabase] = useState(() => createClient());
   const [loading, setLoading] = useState(true);
@@ -133,6 +137,8 @@ export default function MobileProfile({
 
   async function logout() {
     try {
+      await prepareMobilePushLogout();
+
       const { error } = await supabase.auth.signOut();
 
       if (error) throw error;
@@ -198,6 +204,18 @@ export default function MobileProfile({
             </button>
 
           </div>
+        )}
+
+        {signedIn && account?.admin && (
+          <button
+            type="button"
+            onClick={onOpenAdmin}
+            className="flex w-full items-center gap-3 rounded-2xl bg-[#14596a] p-4 text-left font-semibold text-white"
+          >
+            <ShieldCheck size={23} />
+            Административен център
+            <ChevronRight className="ml-auto" size={19} />
+          </button>
         )}
 
         {signedIn && account && (

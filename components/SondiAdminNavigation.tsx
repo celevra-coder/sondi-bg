@@ -1,3 +1,4 @@
+import SondiSecureLogoutForm from "@/components/SondiSecureLogoutForm";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
@@ -111,7 +112,7 @@ export default function SondiAdminNavigation({
           Към SONDI.BG
         </Link>
 
-        <form action={logout}>
+        <SondiSecureLogoutForm action={logout}>
 
           <button
             type="submit"
@@ -120,7 +121,7 @@ export default function SondiAdminNavigation({
             Изход
           </button>
 
-        </form>
+        </SondiSecureLogoutForm>
 
       </nav>
 

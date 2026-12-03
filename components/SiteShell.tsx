@@ -1,5 +1,7 @@
 "use client";
 
+import { prepareMobilePushLogout } from "@/lib/sondi-mobile-push-logout";
+
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
@@ -49,6 +51,47 @@ export default function SiteShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+
+  const [mobileCommunityFrame, setMobileCommunityFrame] =
+    useState(false);
+
+  useEffect(() => {
+    const embedded =
+      window.parent !== window &&
+      ["sondi_mobile_community", "sondi_mobile_admin"].includes(window.name);
+
+    setMobileCommunityFrame(embedded);
+
+    if (!embedded) return;
+
+    function handleReturn(event: MouseEvent) {
+      if (!(event.target instanceof Element)) return;
+
+      const link = event.target.closest("a[href]");
+      if (!(link instanceof HTMLAnchorElement)) return;
+
+      const url = new URL(link.href);
+
+      if (
+        url.origin === window.location.origin &&
+        ["/mobile", "/map", "/explore", "/"].includes(url.pathname)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+
+        window.parent.postMessage(
+          { type: "SONDI_MOBILE_COMMUNITY_HOME_V1" },
+          window.location.origin
+        );
+      }
+    }
+
+    document.addEventListener("click", handleReturn, true);
+
+    return () => {
+      document.removeEventListener("click", handleReturn, true);
+    };
+  }, []);
 
   const [mobileAnalysisFrame, setMobileAnalysisFrame] =
     useState(false);
@@ -172,6 +215,13 @@ const [authReady, setAuthReady] = useState(false);
   }, [supabase]);
 
   async function handleSignOut() {
+    try {
+      await prepareMobilePushLogout();
+    } catch {
+      window.alert("Неуспешен изход. Опитайте отново.");
+      return;
+    }
+
     await supabase.auth.signOut();
     window.location.href = "/explore";
   }
@@ -194,7 +244,7 @@ const [authReady, setAuthReady] = useState(false);
     "/reset-password",
   ];
 
-  if (mobileAnalysisFrame || pathname === "/mobile" || pathname.startsWith("/mobile/") || shellFreeRoutes.includes(pathname)) {
+  if (mobileCommunityFrame || mobileAnalysisFrame || pathname === "/mobile" || pathname.startsWith("/mobile/") || shellFreeRoutes.includes(pathname)) {
     return <>{children}</>;
   }
 

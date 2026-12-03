@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Map, UserRound, ArrowLeft } from "lucide-react";
+import { Map, UserRound, ArrowLeft, MessagesSquare } from "lucide-react";
 import LunaAssistant from "@/components/luna/LunaAssistant";
 import MobileProfile from "./MobileProfile";
+import MobileSocialNotifications from "./MobileSocialNotifications";
 
-type Tab = "map" | "profile";
+type Tab = "map" | "forum" | "profile";
 
 type Point = {
   latitude: number;
@@ -14,6 +15,22 @@ type Point = {
 
 export default function MobileApp() {
   const [tab, setTab] = useState<Tab>("map");
+  const [socialCount, setSocialCount] = useState(0);
+  const [forumUrl, setForumUrl] = useState("/forum");
+  const [forumOpened, setForumOpened] = useState(false);
+  const [forumVersion, setForumVersion] = useState(0);
+  const [adminOpen, setAdminOpen] = useState(false);
+  const communityFrame = useRef<HTMLIFrameElement>(null);
+  const adminFrame = useRef<HTMLIFrameElement>(null);
+
+  function openForum(url: string) {
+    setAnalysisUrl(null);
+    setAdminOpen(false);
+    setForumUrl(url);
+    setForumOpened(true);
+    setForumVersion(value => value + 1);
+    setTab("forum");
+  }
   const [point, setPoint] = useState<Point | null>(null);
   const iframe = useRef<HTMLIFrameElement>(null);
   const analysisFrame = useRef<HTMLIFrameElement>(null);
@@ -26,6 +43,19 @@ export default function MobileApp() {
       setTab("profile");
     }
 
+    if (params.get("tab") === "forum") {
+      const social = params.get("social");
+
+      if (social === "messages") {
+        setForumUrl("/forum/messages");
+      } else if (social === "notifications") {
+        setForumUrl("/forum/notifications");
+      }
+
+      setForumOpened(true);
+      setTab("forum");
+    }
+
     function receive(event: MessageEvent) {
       if (event.origin !== window.location.origin) return;
       if (
@@ -33,6 +63,15 @@ export default function MobileApp() {
         event.data?.type === "SONDI_MOBILE_CLOSE_ANALYSIS_V1"
       ) {
         setAnalysisUrl(null);
+        return;
+      }
+
+      if (event.source === communityFrame.current?.contentWindow || event.source === adminFrame.current?.contentWindow) {
+        if (event.data?.type === "SONDI_MOBILE_COMMUNITY_HOME_V1") {
+          setAdminOpen(false);
+          setAnalysisUrl(null);
+          setTab("map");
+        }
         return;
       }
 
@@ -97,6 +136,7 @@ export default function MobileApp() {
 
   const tabs = [
     { id: "map", label: "Карта", icon: Map },
+    { id: "forum", label: "На лафче", icon: MessagesSquare },
     { id: "profile", label: "Профил", icon: UserRound }
   ] as const;
 
@@ -124,6 +164,10 @@ export default function MobileApp() {
             Подземни и минерални води
           </div>
         </div>
+        <MobileSocialNotifications
+          onOpen={openForum}
+          onCounts={setSocialCount}
+        />
       </header>
 
       <main
@@ -152,6 +196,47 @@ export default function MobileApp() {
           />
         </div>
 
+        {forumOpened && (
+          <section
+            className="absolute inset-0 flex flex-col bg-white"
+            style={{
+              visibility: tab === "forum" ? "visible" : "hidden",
+              pointerEvents: tab === "forum" ? "auto" : "none"
+            }}
+          >
+            <div className="flex items-center gap-2 border-b border-[#cde5eb] bg-white p-2">
+              <button
+                type="button"
+                onClick={() => openForum("/forum")}
+                className="rounded-xl bg-[#e5f5f8] px-3 py-2 text-sm font-semibold text-[#177f98]"
+              >
+                <span>На лафче</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    communityFrame.current?.contentWindow?.history.back();
+                  } catch {
+                    openForum("/forum");
+                  }
+                }}
+                className="ml-auto flex items-center gap-1 px-3 py-2 text-sm text-[#177f98]"
+              >
+                <ArrowLeft size={17} /> Назад
+              </button>
+            </div>
+            <iframe
+              key={forumVersion}
+              ref={communityFrame}
+              name="sondi_mobile_community"
+              src={forumUrl}
+              title="На лафче"
+              className="min-h-0 w-full flex-1 border-0"
+            />
+          </section>
+        )}
+
         {tab === "profile" && (
           <div
             className="h-full"
@@ -179,12 +264,37 @@ export default function MobileApp() {
           >
             <MobileProfile
               point={point}
+              onOpenAdmin={() => setAdminOpen(true)}
               onSelectPoint={() => {
                 setAnalysisUrl(null);
                 setTab("map");
               }}
             />
           </div>
+        )}
+
+        {adminOpen && tab === "profile" && (
+          <section className="absolute inset-0 z-[90] flex flex-col bg-white">
+            <div className="flex items-center gap-2 border-b border-[#cde5eb] p-3">
+              <button
+                type="button"
+                onClick={() => setAdminOpen(false)}
+                className="flex items-center gap-2 rounded-xl bg-[#e5f5f8] px-3 py-2 text-sm font-semibold text-[#177f98]"
+              >
+                <ArrowLeft size={19} /> Назад
+              </button>
+              <span className="ml-auto text-sm font-semibold">
+                Административен център
+              </span>
+            </div>
+            <iframe
+              ref={adminFrame}
+              name="sondi_mobile_admin"
+              src="/admin"
+              title="Административен център"
+              className="min-h-0 w-full flex-1 border-0"
+            />
+          </section>
         )}
 
         {analysisUrl && (
@@ -241,11 +351,11 @@ export default function MobileApp() {
       <nav
         data-sondi-mobile-nav="1"
         aria-label="Mobile navigation"
-        className="grid grid-cols-2 border-t border-[#cde5eb] bg-white"
+        className="grid grid-cols-3 border-t border-[#cde5eb] bg-white"
         style={{
           position: "relative", flexShrink: 0,
           display: "grid",
-          gridTemplateColumns: "1fr 1fr",
+          gridTemplateColumns: "1fr 1fr 1fr",
           minHeight: 64,
           zIndex: 1600,
           visibility: "visible",
@@ -261,6 +371,8 @@ export default function MobileApp() {
             type="button"
             onClick={() => {
               setAnalysisUrl(null);
+              setAdminOpen(false);
+              if (id === "forum") setForumOpened(true);
               setTab(id);
             }}
             aria-pressed={tab === id}
@@ -270,7 +382,14 @@ export default function MobileApp() {
                 : "text-[#648894]"
             }`}
           >
-            <Icon size={23} />
+            <span className="relative">
+              <Icon size={23} />
+              {id === "forum" && socialCount > 0 && (
+                <span className="absolute -right-3 -top-2 min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white">
+                  {socialCount > 99 ? "99+" : socialCount}
+                </span>
+              )}
+            </span>
             {label}
           </button>
         ))}

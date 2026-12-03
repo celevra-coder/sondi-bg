@@ -3,6 +3,10 @@
                   {
                       "path":  "/api/cron/forum-maintenance",
                       "schedule":  "20 3 * * *"
+                  },
+                  {
+                      "path":  "/api/cron/mobile-push",
+                      "schedule":  "* * * * *"
                   }
               ]
 }
