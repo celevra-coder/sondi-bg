@@ -781,6 +781,9 @@ export default function ExpertAccessPage() {
               <h1 className="mt-6 text-2xl font-bold text-[#173f48]">
                 Подготвяме вашия геоложки анализ
               </h1>
+              <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-[#526e75]">
+                Анализираме зададената локация. Моля, имайте търпение — това може да отнеме до около 2 минути.
+              </p>
 
               <p className="mt-3 text-sm text-[#526e75]">
                 {lat}, {lng}
@@ -819,11 +822,6 @@ export default function ExpertAccessPage() {
           ) : null}
         </p>
 
-        {loading && (
-          <div className="mt-8 rounded-2xl border border-[#d9e7e9] bg-[#f7fbfb] px-5 py-8 text-sm text-[#6b8187]">
-            Проверка на EXPERT достъпа...
-          </div>
-        )}
 
         {error && (
           <div className="mt-6 rounded-2xl border border-[#efb5b5] bg-[#fff1f1] px-4 py-3 text-sm font-semibold text-[#a12626]">

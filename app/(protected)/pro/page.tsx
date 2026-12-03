@@ -4401,6 +4401,8 @@ export default async function ProPage({
 
 
   // SONDI_EXPERT_LUNA_CONCLUSION_V1
+  // SONDI_HYDRO_PRODUCTION_V2
+  const useHydrogeologicalEngine = process.env.SONDI_HYDRO_ENABLED !== "0";
 
   let expertLunaConclusion: string | null = null;
   console.info("[SONDI_EXPERT_WATER] ROUTE_ENTERED_V2");
@@ -4433,6 +4435,7 @@ export default async function ProPage({
         );
 
         const luna =
+          useHydrogeologicalEngine ||
           shared.exactDocumentedIntervals.length > 0
             ? null
             : await getSondiLunaGeologicalAnalysis(
@@ -4452,8 +4455,26 @@ export default async function ProPage({
 
         if(performance.now()-lunaStartedAt < 200000){
 
+          const synthesisEngine = useHydrogeologicalEngine
+            ? (
+                await import(
+                  "@/lib/sondi-luna-hydrogeological-analysis"
+                )
+              ).getSondiLunaHydrogeologicalAnalysis
+            : getSondiLunaExpertSynthesis;
+
+          console.info(
+            "[SONDI_EXPERT_ENGINE]",
+            useHydrogeologicalEngine
+              ? "HYDRO_V2"
+              : "LEGACY",
+            "CONTEXT_MS=" +
+              Math.round(performance.now()-lunaStartedAt)
+          );
+
           const synthesis =
-            await getSondiLunaExpertSynthesis({
+            await synthesisEngine({
+              scientificContext: shared.context,
 
               latitude: Number(lat),
               longitude: Number(lng),
