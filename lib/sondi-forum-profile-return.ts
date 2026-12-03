@@ -52,6 +52,7 @@ export function safeForumProfileReturn(
     if (
       url.pathname !== "/forum" &&
       url.pathname !== "/forum/new" &&
+      url.pathname !== "/forum/users" &&
       !isTopic
     ) {
       return "/forum";

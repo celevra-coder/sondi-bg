@@ -149,7 +149,15 @@ export default async function ForumPage({
           <div className="mb-4 flex flex-wrap justify-end gap-2">
             <AdminLink />
             <div className="flex flex-wrap items-center justify-end gap-2">
-  <MessageBell />
+  <>
+<Link
+  href="/forum/users"
+  className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#cde5eb] bg-white px-3 py-2.5 text-sm font-bold text-[#177f98] active:bg-[#e5f5f8]"
+>
+  Потребители
+</Link>
+<MessageBell />
+</>
   <NotificationBell />
 </div>
           </div>

@@ -7,6 +7,7 @@ import {
   safeForumProfileReturn,
 } from "@/lib/sondi-forum-profile-return";
 import IdentityForm from "./IdentityForm";
+import DiscoverySettings from "./DiscoverySettings";
 
 export const dynamic = "force-dynamic";
 
@@ -104,6 +105,10 @@ export default async function ForumProfilePage({
               }
             />
 
+          )}
+
+          {!error && profile && (
+            <DiscoverySettings key={user.id} />
           )}
 
         </section>

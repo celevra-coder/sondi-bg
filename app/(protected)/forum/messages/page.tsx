@@ -113,8 +113,17 @@ export default async function MessagesPage({
           ← На лафче
         </Link>
 
-        <div className="mt-3 flex justify-end">
+        <div className="mt-3 flex flex-wrap items-center justify-end gap-3">
+
+          <Link
+            href="/forum/users"
+            className="rounded-xl border border-[#cde5eb] bg-white px-4 py-3 text-sm font-bold text-[#177f98] active:bg-[#e5f5f8]"
+          >
+            Потребители
+          </Link>
+
           <NotificationBell />
+
         </div>
 
         <h1 className="mb-5 mt-4 text-2xl font-bold text-[#14596a]">

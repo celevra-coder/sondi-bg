@@ -2351,6 +2351,14 @@ export default function PrivateChat({
 
         <div className="grid gap-2 p-3">
 
+          <Link
+            href="/forum/users"
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#177f98] px-4 py-3 text-sm font-bold text-white transition active:scale-95"
+          >
+            <span aria-hidden="true">＋</span>
+            Ново съобщение
+          </Link>
+
           {!recipient && error && (
 
             <p
@@ -2373,9 +2381,9 @@ export default function PrivateChat({
           {!loading && !conversations.length && (
 
             <p className="p-3 text-sm leading-relaxed text-[#60757b]">
-              Все още нямаш разговори. Можеш да започнеш
-              чат чрез балончето до името на участник
-              в общността.
+              Все още нямаш разговори.
+              Натисни „Ново съобщение“, намери
+              потребител и започни личен разговор.
             </p>
 
           )}
