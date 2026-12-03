@@ -51,6 +51,10 @@ type ChatAttachment = {
   message_id: string;
   width: number;
   height: number;
+  attachment_kind: "image" | "document";
+  original_filename: string | null;
+  file_extension: string | null;
+  file_size: number;
 };
 
 type PendingChatPhoto = {
@@ -58,6 +62,7 @@ type PendingChatPhoto = {
   file: File;
   preview: string;
   attachmentId?: string;
+  kind?: "image" | "document";
 };
 
 
@@ -74,6 +79,40 @@ const MAX_SEND_RETRY_AGE =
 
 const MAX_CHAT_PHOTOS = 4;
 
+const MAX_CHAT_DOCUMENT_SIZE =
+  20 * 1024 * 1024;
+
+const CHAT_DOCUMENT_EXTENSIONS = [
+  "pdf", "doc", "docx",
+  "xls", "xlsx",
+  "txt", "csv", "dat",
+  "kml", "kmz", "gpx", "geojson"
+];
+
+function chatDocumentExtension(name: string) {
+
+  return name.includes(".")
+    ? name.split(".").pop()?.toLowerCase() ?? ""
+    : "";
+
+}
+
+function isChatDocument(file: File) {
+
+  return CHAT_DOCUMENT_EXTENSIONS.includes(
+    chatDocumentExtension(file.name)
+  );
+
+}
+
+function chatFileSize(bytes: number) {
+
+  return bytes >= 1024 * 1024
+    ? `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+    : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+
+}
+
 const MAX_CHAT_UPLOAD = 3 * 1024 * 1024;
 
 async function prepareChatPhoto(file: File): Promise<File> {
@@ -89,7 +128,76 @@ async function prepareChatPhoto(file: File): Promise<File> {
     );
   }
 
-  const bitmap = await createImageBitmap(file);
+  let bitmap: ImageBitmap | null = null;
+  let fallbackImage: HTMLImageElement | null = null;
+  let fallbackUrl: string | null = null;
+
+  try {
+
+    if (typeof createImageBitmap === "function") {
+      bitmap = await createImageBitmap(file);
+    }
+
+  } catch {
+    // Older WebViews may reject direct bitmap decoding.
+  }
+
+  if (!bitmap) {
+
+    fallbackUrl = URL.createObjectURL(file);
+
+    try {
+
+      const image = new Image();
+
+      await new Promise<void>((resolve, reject) => {
+
+        const timeout = window.setTimeout(
+          () => reject(
+            new Error("Снимката се зарежда прекалено бавно.")
+          ),
+          15000
+        );
+
+        image.onload = () => {
+          window.clearTimeout(timeout);
+          resolve();
+        };
+
+        image.onerror = () => {
+          window.clearTimeout(timeout);
+          reject(
+            new Error("Форматът на снимката не може да бъде прочетен.")
+          );
+        };
+
+        image.src = fallbackUrl!;
+
+      });
+
+      fallbackImage = image;
+
+    } catch (error) {
+
+      URL.revokeObjectURL(fallbackUrl);
+      throw error;
+
+    }
+  }
+
+  const imageSource = bitmap ?? fallbackImage;
+
+  if (!imageSource) {
+    throw new Error("Снимката не може да бъде обработена.");
+  }
+
+  const imageWidth = bitmap
+    ? bitmap.width
+    : fallbackImage!.naturalWidth;
+
+  const imageHeight = bitmap
+    ? bitmap.height
+    : fallbackImage!.naturalHeight;
 
   try {
 
@@ -97,15 +205,15 @@ async function prepareChatPhoto(file: File): Promise<File> {
 
     const scale = Math.min(
       1,
-      2000 / Math.max(bitmap.width, bitmap.height)
+      2000 / Math.max(imageWidth, imageHeight)
     );
 
     canvas.width = Math.max(
-      1, Math.round(bitmap.width * scale)
+      1, Math.round(imageWidth * scale)
     );
 
     canvas.height = Math.max(
-      1, Math.round(bitmap.height * scale)
+      1, Math.round(imageHeight * scale)
     );
 
     const context = canvas.getContext("2d");
@@ -115,7 +223,7 @@ async function prepareChatPhoto(file: File): Promise<File> {
     }
 
     context.drawImage(
-      bitmap, 0, 0, canvas.width, canvas.height
+      imageSource, 0, 0, canvas.width, canvas.height
     );
 
     for (const quality of [0.85, 0.72, 0.55]) {
@@ -150,7 +258,11 @@ async function prepareChatPhoto(file: File): Promise<File> {
 
   } finally {
 
-    bitmap.close();
+    bitmap?.close();
+
+    if (fallbackUrl) {
+      URL.revokeObjectURL(fallbackUrl);
+    }
 
   }
 
@@ -348,6 +460,165 @@ export default function PrivateChat({
 
   }
 
+  async function uploadChatDocument(
+    file: File,
+    target: string
+  ): Promise<Response> {
+
+    let attachmentId: string | null = null;
+
+    try {
+
+      const reservation = await fetch(
+        "/api/forum/messages/documents/reserve",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            recipient_id: target,
+            filename: file.name,
+            file_size: file.size
+          })
+        }
+      );
+
+      const data = await reservation.json()
+        .catch(() => null);
+
+      if (
+        !reservation.ok ||
+        data?.ok !== true ||
+        typeof data.attachment_id !== "string" ||
+        typeof data.storage_path !== "string" ||
+        typeof data.upload_token !== "string"
+      ) {
+
+        throw new Error(
+          data?.error ||
+          "Документът не може да бъде подготвен."
+        );
+
+      }
+
+      attachmentId = data.attachment_id;
+
+      if (
+        !activeSession.current ||
+        activeRecipient.current !== target
+      ) {
+
+        throw new Error("Разговорът е променен.");
+
+      }
+
+      const uploaded = await supabase.storage
+        .from("forum-private-documents")
+        .uploadToSignedUrl(
+          data.storage_path,
+          data.upload_token,
+          new Blob(
+            [file],
+            { type: "application/octet-stream" }
+          ),
+          {
+            contentType: "application/octet-stream",
+            upsert: false
+          }
+        );
+
+      if (uploaded.error) {
+
+        throw new Error(
+          "Документът не може да бъде качен."
+        );
+
+      }
+
+      if (
+        !activeSession.current ||
+        activeRecipient.current !== target
+      ) {
+
+        throw new Error("Разговорът е променен.");
+
+      }
+
+      const completed = await fetch(
+        "/api/forum/messages/documents/complete",
+        {
+          method: "POST",
+          credentials: "same-origin",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            attachment_id: attachmentId
+          })
+        }
+      );
+
+      const verified = await completed.json()
+        .catch(() => null);
+
+      if (
+        !completed.ok ||
+        verified?.ok !== true ||
+        verified.attachment_id !== attachmentId
+      ) {
+
+        throw new Error(
+          verified?.error ||
+          "Проверката на документа е неуспешна."
+        );
+
+      }
+
+      if (
+        !activeSession.current ||
+        activeRecipient.current !== target
+      ) {
+
+        throw new Error("Разговорът е променен.");
+
+      }
+
+      return Response.json({
+        ok: true,
+        attachment_id: attachmentId
+      });
+
+    } catch (error) {
+
+      if (attachmentId) {
+
+        await fetch(
+          "/api/forum/messages/media/" +
+            encodeURIComponent(attachmentId),
+          {
+            method: "DELETE",
+            credentials: "same-origin"
+          }
+        ).catch(() => undefined);
+
+      }
+
+      return Response.json(
+        {
+          ok: false,
+          error: error instanceof Error
+            ? error.message
+            : "Документът не може да бъде изпратен."
+        },
+        { status: 422 }
+      );
+
+    }
+
+  }
+
   async function addPhotos(files: File[]) {
 
     if (
@@ -372,7 +643,7 @@ export default function PrivateChat({
       if (files.length > available) {
 
         setError(
-          "Можеш да прикачиш до 4 снимки."
+          "Можеш да прикачиш до 4 файла."
         );
 
         return;
@@ -381,7 +652,27 @@ export default function PrivateChat({
 
       for (const file of files) {
 
-        const prepared = await prepareChatPhoto(file);
+        const document = isChatDocument(file);
+
+        if (
+          document &&
+          (
+            file.size < 1 ||
+            file.size > MAX_CHAT_DOCUMENT_SIZE ||
+            Array.from(file.name.normalize("NFC")).length > 255 ||
+            /[\u0000-\u001f\u007f/\\\u202a-\u202e\u2066-\u2069]/u.test(file.name)
+          )
+        ) {
+
+          throw new Error(
+            "Невалидно име или документ над 20 MB."
+          );
+
+        }
+
+        const prepared = document
+          ? file
+          : await prepareChatPhoto(file);
 
         if (
           activeRecipient.current !== target ||
@@ -393,7 +684,10 @@ export default function PrivateChat({
           {
             key: crypto.randomUUID(),
             file: prepared,
-            preview: URL.createObjectURL(prepared)
+            kind: document ? "document" : "image",
+            preview: document
+              ? ""
+              : URL.createObjectURL(prepared)
           }
         ]);
 
@@ -874,7 +1168,7 @@ export default function PrivateChat({
 
       const mediaResult = await supabase
         .from("forum_private_attachments")
-        .select("id,message_id,width,height")
+        .select("id,message_id,width,height,attachment_kind,original_filename,file_extension,file_size")
         .in("message_id", page.map(item => item.id))
         .order("created_at", { ascending: true })
         .order("id", { ascending: true });
@@ -1739,7 +2033,9 @@ export default function PrivateChat({
           form.set("recipient_id", target);
           form.set("file", photo.file);
 
-          const response = await fetch(
+          const response = photo.kind === "document"
+            ? await uploadChatDocument(photo.file, target)
+            : await fetch(
             "/api/forum/messages/media/upload",
             {
               method: "POST",
@@ -2523,7 +2819,7 @@ export default function PrivateChat({
 
                       {previewText ||
                         (item.last_message_has_images
-                          ? "Снимка"
+                          ? "Прикачен файл"
                           : "Личен разговор")}
 
                     </span>
@@ -2726,6 +3022,85 @@ export default function PrivateChat({
                             const url =
                               "/api/forum/messages/media/" +
                               encodeURIComponent(photo.id);
+
+                            if (
+                              photo.attachment_kind === "document"
+                            ) {
+
+                              return (
+
+                                <a
+                                  key={photo.id}
+                                  href={
+                                    "/api/forum/messages/documents/" +
+                                    encodeURIComponent(photo.id)
+                                  }
+                                  download={
+                                    photo.original_filename || "document"
+                                  }
+                                  onClick={event => {
+
+                                    const native = (
+                                      window as unknown as {
+                                        SondiNativeDocument?: {
+                                          postMessage: (value: string) => void;
+                                        };
+                                      }
+                                    ).SondiNativeDocument;
+
+                                    if (
+                                      native &&
+                                      typeof native.postMessage === "function"
+                                    ) {
+
+                                      event.preventDefault();
+
+                                      native.postMessage(
+                                        JSON.stringify({
+                                          id: photo.id,
+                                          filename:
+                                            photo.original_filename || ""
+                                        })
+                                      );
+
+                                    }
+
+                                  }}
+                                  data-clarity-mask="true"
+                                  className="flex min-w-0 items-center gap-3 rounded-xl border border-[#cbdedf] bg-[#f5fafa] p-3 text-[#14596a]"
+                                >
+
+                                  <span
+                                    aria-hidden="true"
+                                    className="shrink-0 rounded-lg bg-[#dceff3] px-2 py-3 text-xs font-bold uppercase"
+                                  >
+                                    {photo.file_extension || "FILE"}
+                                  </span>
+
+                                  <span className="min-w-0 flex-1">
+
+                                    <strong className="block break-all text-sm">
+                                      {photo.original_filename || "Документ"}
+                                    </strong>
+
+                                    <span className="text-xs text-[#60757b]">
+                                      {chatFileSize(photo.file_size)}
+                                    </span>
+
+                                  </span>
+
+                                  <span
+                                    className="shrink-0 text-xl"
+                                    aria-label="Изтегли"
+                                  >
+                                    ↓
+                                  </span>
+
+                                </a>
+
+                              );
+
+                            }
 
                             return (
 
@@ -2994,17 +3369,42 @@ export default function PrivateChat({
                       className="relative h-20 w-20 overflow-hidden rounded-lg border border-[#d9e7e9]"
                     >
 
-                      <img
-                        src={photo.preview}
-                        alt="Избрана снимка"
-                        className="h-full w-full object-cover"
-                      />
+                      {photo.kind === "document" ? (
+
+                        <div
+                          data-clarity-mask="true"
+                          className="flex h-full flex-col justify-center gap-1 bg-[#edf5f6] p-2 text-[#14596a]"
+                        >
+
+                          <strong className="text-xs uppercase">
+                            {chatDocumentExtension(photo.file.name)}
+                          </strong>
+
+                          <span className="truncate text-[11px]">
+                            {photo.file.name}
+                          </span>
+
+                          <span className="text-[10px]">
+                            {chatFileSize(photo.file.size)}
+                          </span>
+
+                        </div>
+
+                      ) : (
+
+                        <img
+                          src={photo.preview}
+                          alt="Избрана снимка"
+                          className="h-full w-full object-cover"
+                        />
+
+                      )}
 
                       <button
                         type="button"
                         disabled={busy || photoBusy || sendUncertain}
                         onClick={() => removePhoto(photo.key)}
-                        aria-label="Премахни снимката"
+                        aria-label="Премахни файла"
                         className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-sm text-white"
                       >
                         ×
@@ -3029,7 +3429,7 @@ export default function PrivateChat({
               {busy && !!photos.length && (
 
                 <p className="mb-2 text-xs text-[#60757b]">
-                  Изпращане на снимките...
+                  Изпращане на файловете...
                 </p>
 
               )}
@@ -3037,7 +3437,7 @@ export default function PrivateChat({
               <input
                 ref={photoInput}
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.dat,.kml,.kmz,.gpx,.geojson"
                 multiple
                 hidden
                 onChange={event => {
@@ -3046,10 +3446,22 @@ export default function PrivateChat({
                     event.currentTarget.files ?? []
                   );
 
-                  event.currentTarget.value = "";
+                  const input = event.currentTarget;
 
                   if (files.length) {
-                    void addPhotos(files);
+
+                    void addPhotos(files).finally(() => {
+                      input.value = "";
+                    });
+
+                  } else {
+
+                    input.value = "";
+
+                    setError(
+                      "Не е получена снимка от устройството. Опитай отново."
+                    );
+
                   }
 
                 }}
@@ -3067,8 +3479,8 @@ export default function PrivateChat({
                     photos.length >= MAX_CHAT_PHOTOS
                   }
                   onClick={() => photoInput.current?.click()}
-                  title="Прикачи снимки"
-                  aria-label="Прикачи снимки"
+                  title="Прикачи снимки и файлове"
+                  aria-label="Прикачи снимки и файлове"
                   className="shrink-0 rounded-xl bg-[#edf5f6] p-2.5 text-[#177f98] disabled:opacity-40"
                 >
 

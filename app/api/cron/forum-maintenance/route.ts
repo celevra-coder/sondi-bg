@@ -105,6 +105,7 @@ export async function GET(request: Request) {
   const ok =
     privateImages.status === "fulfilled" &&
     privateImages.value.failed === 0 &&
+    privateImages.value.documents.failed === 0 &&
 documents.status === "fulfilled" &&
     documents.value.failed === 0 &&
     media.status === "fulfilled" &&
