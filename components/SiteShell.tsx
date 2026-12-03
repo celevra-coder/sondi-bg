@@ -195,6 +195,9 @@ export default function SiteShell({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSectionOpen, setMobileSectionOpen] = useState<string | null>(null);
   const [headerOpen, setHeaderOpen] = useState(false);
+
+  const [socialUnread, setSocialUnread] =
+    useState(0);
   const [supabase] = useState(() => createClient());
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
@@ -309,9 +312,7 @@ const [authReady, setAuthReady] = useState(false);
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#102f38]">
 
-      <SondiGlobalNotifications
-        headerVisible={keepHeaderVisible || headerOpen}
-      />
+
       {!keepHeaderVisible && (
         <div
           className="fixed left-0 right-0 top-0 z-[110] h-5"
@@ -333,6 +334,21 @@ const [authReady, setAuthReady] = useState(false);
           className="fixed right-4 top-3 z-[120] rounded-full border border-[#b9dbe3] bg-[#e8f6f9]/95 px-4 py-2 text-xs font-medium text-[#24505b] shadow-md backdrop-blur-xl transition hover:bg-white"
         >
           {headerOpen && mobileOpen ? "Затвори" : "Меню"}
+
+          {isAuthenticated &&
+            !headerOpen &&
+            socialUnread > 0 && (
+
+              <span
+                className="absolute -right-1 -top-2 min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white"
+                aria-label={
+                  socialUnread + " непрочетени съобщения и известия"
+                }
+              >
+                {socialUnread > 99 ? "99+" : socialUnread}
+              </span>
+
+          )}
         </button>
       )}
 
@@ -377,21 +393,21 @@ const [authReady, setAuthReady] = useState(false);
           <nav className="ml-auto hidden h-full items-center gap-1 xl:flex">
             <Link
               href="/explore"
-              className="px-4 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
+              className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
               НАЧАЛО
             </Link>
 
             <Link
               href="/map"
-              className="px-4 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
+              className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
               КАРТА
             </Link>
 
             <Link
               href="/services"
-              className="px-4 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
+              className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
               УСЛУГИ
             </Link>
@@ -405,7 +421,7 @@ const [authReady, setAuthReady] = useState(false);
 
             <Link
               href="/legal"
-              className="px-4 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
+              className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
               {"\u0417\u0410\u041a\u041e\u041d\u041e\u0412\u0410 \u041f\u0420\u041e\u0412\u0415\u0420\u041a\u0410"}
             </Link>
@@ -414,7 +430,7 @@ const [authReady, setAuthReady] = useState(false);
               <div key={menu.label} className="group relative flex h-full items-center">
                 <button
                   type="button"
-                  className="flex items-center gap-2 px-4 py-3 text-[13px] font-medium text-[#294e59] transition group-hover:text-[#15809a]"
+                  className="flex items-center gap-2 px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition group-hover:text-[#15809a]"
                 >
                   {menu.label}
                   <span className="text-[8px]">▼</span>
@@ -480,7 +496,7 @@ const [authReady, setAuthReady] = useState(false);
             <div className="group relative flex h-full items-center">
               <button
                 type="button"
-                className="flex items-center gap-2 px-4 py-3 text-[13px] font-medium text-[#294e59] transition group-hover:text-[#15809a]"
+                className="flex items-center gap-2 px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition group-hover:text-[#15809a]"
               >
                 {"\u0417\u041d\u0410\u041d\u0418\u042f"}
                 <span className="text-[8px]">{"\u25bc"}</span>
@@ -509,22 +525,26 @@ const [authReady, setAuthReady] = useState(false);
 
             <Link
               href="/about"
-              className="px-4 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
+              className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
               ЗА НАС
             </Link>
 
-            <div className="ml-3 h-7 w-px bg-[#bfdde5]" />
+            <div className="ml-1 h-7 w-px bg-[#bfdde5]" />
 
             {authReady && (
               isAuthenticated ? (
                 <>
                   <Link
                     href={isAdmin ? "/admin" : "/account"}
-                    className="px-3 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
+                    className="px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
                   >
                     {"ПРОФИЛ"}
                   </Link>
+
+                  <SondiGlobalNotifications
+                    onCounts={setSocialUnread}
+                  />
 
                   <button
                     type="button"
@@ -539,7 +559,7 @@ const [authReady, setAuthReady] = useState(false);
                   <Link
                     href="/login"
                     onClick={rememberAuthReturn}
-                    className="px-3 py-3 text-[13px] font-medium text-[#294e59]"
+                    className="px-2 py-3 text-[13px] font-medium text-[#294e59]"
                   >
                     {"ВХОД"}
                   </Link>
@@ -556,7 +576,13 @@ const [authReady, setAuthReady] = useState(false);
             )}
           </nav>
 
-          <button
+          <div className="ml-auto flex items-center gap-2 xl:hidden">
+
+            {isAuthenticated && (
+              <SondiGlobalNotifications />
+            )}
+
+            <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             className="ml-auto text-2xl xl:hidden"
@@ -564,6 +590,8 @@ const [authReady, setAuthReady] = useState(false);
           >
             ☰
           </button>
+
+          </div>
         </div>
 
         {mobileOpen && (

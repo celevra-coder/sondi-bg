@@ -11,9 +11,9 @@ type Counts = {
 };
 
 export default function SondiGlobalNotifications({
-  headerVisible = false
+  onCounts
 }: {
-  headerVisible?: boolean;
+  onCounts?: (count: number) => void;
 }) {
 
   const [supabase] = useState(() => createClient());
@@ -238,6 +238,16 @@ export default function SondiGlobalNotifications({
 
   }, [supabase]);
 
+  useEffect(() => {
+
+    onCounts?.(
+      signedIn
+        ? counts.messages + counts.notifications
+        : 0
+    );
+
+  }, [counts, signedIn, onCounts]);
+
   if (!signedIn) return null;
 
   const items = [
@@ -258,12 +268,7 @@ export default function SondiGlobalNotifications({
   return (
 
     <div
-      className={[
-        "fixed z-[121] flex items-center gap-2",
-        headerVisible
-          ? "right-4 top-[94px]"
-          : "right-[110px] top-2.5"
-      ].join(" ")}
+      className="flex shrink-0 items-center gap-1"
       aria-label="Съобщения и известия"
     >
 
@@ -282,7 +287,7 @@ export default function SondiGlobalNotifications({
             label + ": " +
             count + " непрочетени"
           }
-          className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-[#cde7ee] bg-[#e5f5f8]/95 text-[#177f98] shadow-md backdrop-blur transition hover:bg-white"
+          className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#177f98] transition hover:bg-white/80"
         >
 
           <Icon
