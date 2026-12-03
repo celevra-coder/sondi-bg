@@ -446,6 +446,15 @@ export default function PrivateChat({
 
   const photoInput = useRef<HTMLInputElement>(null);
 
+  const documentInput = useRef<HTMLInputElement>(null);
+
+  const [attachmentMenuOpen, setAttachmentMenuOpen] =
+    useState(false);
+
+  useEffect(() => {
+    setAttachmentMenuOpen(false);
+  }, [recipient]);
+
   const photoRef = useRef<PendingChatPhoto[]>([]);
 
   const photoLock = useRef(false);
@@ -2995,7 +3004,7 @@ export default function PrivateChat({
                   >
 
                     <div className={
-                      "max-w-[85%] rounded-2xl px-4 py-2.5 sm:max-w-[75%] " +
+                      "min-w-0 max-w-[88%] sm:max-w-[75%] rounded-2xl px-4 py-2.5 sm:min-w-0 max-w-[88%] sm:max-w-[75%] " +
                       (own
                         ? "rounded-br-sm bg-[#177f98] text-white"
                         : "rounded-bl-sm bg-[#e5eff1] text-[#173f48]")
@@ -3010,12 +3019,7 @@ export default function PrivateChat({
 
                       {!!attachments[item.id]?.length && (
 
-                        <div className={
-                          "mt-2 grid gap-2 " +
-                          (attachments[item.id].length > 1
-                            ? "grid-cols-2"
-                            : "grid-cols-1")
-                        }>
+                        <div className="mt-2 flex w-full min-w-0 max-w-[340px] flex-col gap-2">
 
                           {attachments[item.id].map(photo => {
 
@@ -3067,7 +3071,7 @@ export default function PrivateChat({
 
                                   }}
                                   data-clarity-mask="true"
-                                  className="flex min-w-0 items-center gap-3 rounded-xl border border-[#cbdedf] bg-[#f5fafa] p-3 text-[#14596a]"
+                                  className="flex w-full min-w-0 max-w-full items-center gap-2 overflow-hidden rounded-xl border border-[#cbdedf] bg-[#f5fafa] p-2.5 text-[#14596a]"
                                 >
 
                                   <span
@@ -3079,7 +3083,10 @@ export default function PrivateChat({
 
                                   <span className="min-w-0 flex-1">
 
-                                    <strong className="block break-all text-sm">
+                                    <strong
+                                      className="block truncate text-xs font-semibold"
+                                      title={photo.original_filename || "Документ"}
+                                    >
                                       {photo.original_filename || "Документ"}
                                     </strong>
 
@@ -3108,7 +3115,7 @@ export default function PrivateChat({
                                 key={photo.id}
                                 type="button"
                                 onClick={() => setViewImage(url)}
-                                className="overflow-hidden rounded-xl"
+                                className="flex w-full min-w-0 max-w-full items-center justify-center overflow-hidden rounded-xl"
                                 aria-label="Отвори снимката"
                               >
 
@@ -3118,7 +3125,7 @@ export default function PrivateChat({
                                   loading="lazy"
                                   width={photo.width}
                                   height={photo.height}
-                                  className="max-h-[320px] max-w-full rounded-xl object-contain"
+                                  className="h-auto max-h-[220px] w-auto max-w-full rounded-xl object-contain"
                                 />
 
                               </button>
@@ -3366,14 +3373,19 @@ export default function PrivateChat({
 
                     <div
                       key={photo.key}
-                      className="relative h-20 w-20 overflow-hidden rounded-lg border border-[#d9e7e9]"
+                      className={
+                        "relative h-20 overflow-hidden rounded-lg border border-[#d9e7e9] " +
+                        (photo.kind === "document"
+                          ? "w-40 max-w-full"
+                          : "w-20")
+                      }
                     >
 
                       {photo.kind === "document" ? (
 
                         <div
                           data-clarity-mask="true"
-                          className="flex h-full flex-col justify-center gap-1 bg-[#edf5f6] p-2 text-[#14596a]"
+                          className="flex h-full min-w-0 flex-col justify-center gap-1 bg-[#edf5f6] py-2 pl-2 pr-7 text-[#14596a]"
                         >
 
                           <strong className="text-xs uppercase">
@@ -3434,10 +3446,84 @@ export default function PrivateChat({
 
               )}
 
-              <input
+              {attachmentMenuOpen && !busy && !photoBusy && !sendUncertain && (
+
+                <div
+                  className="mb-3 grid grid-cols-2 gap-2 rounded-xl border border-[#d9e7e9] bg-[#f5fafa] p-2"
+                  aria-label="Избор на прикачен файл"
+                >
+
+                  <button
+                    type="button"
+                    disabled={!currentProfile || photos.length >= MAX_CHAT_PHOTOS}
+                    onClick={() => {
+                      setAttachmentMenuOpen(false);
+                      photoInput.current?.click();
+                    }}
+                    className="flex min-w-0 flex-col items-center gap-2 rounded-xl bg-white p-3 text-[#177f98] shadow-sm hover:bg-[#e5f5f8] disabled:opacity-40"
+                  >
+                    <svg
+                      width="30"
+                      height="30"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect x="3" y="3" width="18" height="18" rx="3"/>
+                      <circle cx="8.5" cy="8.5" r="1.5"/>
+                      <path d="m3 17 6-6 4 4 3-3 5 5"/>
+                    </svg>
+                    <strong className="text-sm">Галерия</strong>
+                    <span className="text-[11px] text-[#60757b]">
+                      Снимки
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!currentProfile || photos.length >= MAX_CHAT_PHOTOS}
+                    onClick={() => {
+                      setAttachmentMenuOpen(false);
+                      documentInput.current?.click();
+                    }}
+                    className="flex min-w-0 flex-col items-center gap-2 rounded-xl bg-white p-3 text-[#177f98] shadow-sm hover:bg-[#e5f5f8] disabled:opacity-40"
+                  >
+                    <svg
+                      width="30"
+                      height="30"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 7V5a2 2 0 0 1 2-2h5l3 3h6a2 2 0 0 1 2 2v2"/>
+                      <path d="M3 8h19l-3 12H3Z"/>
+                    </svg>
+                    <strong className="text-sm">Файлове</strong>
+                    <span className="text-[11px] text-[#60757b]">
+                      PDF, DAT и други
+                    </span>
+                  </button>
+
+                  <div className="col-span-2 text-center text-[11px] text-[#60757b]">
+                    {photos.length} / {MAX_CHAT_PHOTOS} прикачени файла
+                  </div>
+
+                </div>
+
+              )}
+
+<input
                 ref={photoInput}
                 type="file"
-                accept="image/jpeg,image/png,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.dat,.kml,.kmz,.gpx,.geojson"
+                accept="image/jpeg,image/png,image/webp"
                 multiple
                 hidden
                 onChange={event => {
@@ -3467,6 +3553,39 @@ export default function PrivateChat({
                 }}
               />
 
+              <input
+                ref={documentInput}
+                type="file"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.dat,.kml,.kmz,.gpx,.geojson"
+                multiple
+                hidden
+                onChange={event => {
+
+                  const files = Array.from(
+                    event.currentTarget.files ?? []
+                  );
+
+                  const input = event.currentTarget;
+
+                  if (files.length) {
+
+                    void addPhotos(files).finally(() => {
+                      input.value = "";
+                    });
+
+                  } else {
+
+                    input.value = "";
+
+                    setError(
+                      "Не е получен файл от устройството. Опитай отново."
+                    );
+
+                  }
+
+                }}
+              />
+
               <div className="flex items-end gap-2">
 
                 <button
@@ -3478,7 +3597,11 @@ export default function PrivateChat({
                     !currentProfile ||
                     photos.length >= MAX_CHAT_PHOTOS
                   }
-                  onClick={() => photoInput.current?.click()}
+                  onClick={() => {
+                    setEmojiOpen(false);
+                    setAttachmentMenuOpen(value => !value);
+                  }}
+                  aria-expanded={attachmentMenuOpen}
                   title="Прикачи снимки и файлове"
                   aria-label="Прикачи снимки и файлове"
                   className="shrink-0 rounded-xl bg-[#edf5f6] p-2.5 text-[#177f98] disabled:opacity-40"
@@ -3504,7 +3627,10 @@ export default function PrivateChat({
                 <button
                   type="button"
                   disabled={busy || sendUncertain}
-                  onClick={() => setEmojiOpen(value => !value)}
+                  onClick={() => {
+                    setAttachmentMenuOpen(false);
+                    setEmojiOpen(value => !value);
+                  }}
                   aria-label="Емотиконки"
                   className="rounded-xl bg-[#edf5f6] p-3 text-xl text-[#177f98]"
                 >

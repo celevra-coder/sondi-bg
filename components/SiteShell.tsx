@@ -3,6 +3,7 @@
 import { prepareMobilePushLogout } from "@/lib/sondi-mobile-push-logout";
 
 import Link from "next/link";
+import SondiGlobalNotifications from "@/components/SondiGlobalNotifications";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import { useEffect, useState } from "react";
@@ -307,6 +308,10 @@ const [authReady, setAuthReady] = useState(false);
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-[#102f38]">
+
+      <SondiGlobalNotifications
+        headerVisible={keepHeaderVisible || headerOpen}
+      />
       {!keepHeaderVisible && (
         <div
           className="fixed left-0 right-0 top-0 z-[110] h-5"
