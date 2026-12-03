@@ -20,6 +20,7 @@ export default function MobileApp() {
   const [forumOpened, setForumOpened] = useState(false);
   const [forumVersion, setForumVersion] = useState(0);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [deletionOpen, setDeletionOpen] = useState(false);
   const [adminUrl, setAdminUrl] = useState("/admin");
   const communityFrame = useRef<HTMLIFrameElement>(null);
   const adminFrame = useRef<HTMLIFrameElement>(null);
@@ -333,6 +334,11 @@ export default function MobileApp() {
           >
             <MobileProfile
               point={point}
+              onOpenDeletion={() => {
+                setAnalysisUrl(null);
+                setAdminOpen(false);
+                setDeletionOpen(true);
+              }}
               onOpenAdmin={() => {
                 setAdminUrl("/admin");
                 setAdminOpen(true);
@@ -343,6 +349,29 @@ export default function MobileApp() {
               }}
             />
           </div>
+        )}
+
+        {deletionOpen && tab === "profile" && (
+          <section className="absolute inset-0 z-[95] flex flex-col bg-white">
+            <div className="flex shrink-0 items-center gap-2 border-b border-[#cde5eb] p-3">
+              <button
+                type="button"
+                onClick={() => setDeletionOpen(false)}
+                className="flex items-center gap-2 rounded-xl bg-[#e5f5f8] px-3 py-2 font-semibold text-[#177f98]"
+              >
+                <ArrowLeft size={19} /> Назад
+              </button>
+              <span className="ml-auto text-sm font-semibold">
+                Изтриване на акаунт
+              </span>
+            </div>
+            <iframe
+              name="sondi_mobile_community"
+              src="/delete-account"
+              title="Изтриване на акаунт"
+              className="min-h-0 w-full flex-1 border-0"
+            />
+          </section>
         )}
 
         {adminOpen && tab === "profile" && (
@@ -445,6 +474,7 @@ export default function MobileApp() {
             onClick={() => {
               setAnalysisUrl(null);
               setAdminOpen(false);
+              setDeletionOpen(false);
               if (id === "forum") setForumOpened(true);
               setTab(id);
             }}

@@ -2824,6 +2824,28 @@ export default function AccountPage() {
             )}
           </>
         )}
+        <section className="mt-10 border-t border-[#e1ecee] pt-6">
+          <h2 className="text-lg font-bold text-[#173f48]">
+            Управление на личните данни
+          </h2>
+
+          <div className="mt-4 flex flex-wrap gap-3">
+            <a
+              href="/privacy"
+              className="rounded-xl border border-[#b9d7dc] px-4 py-3 text-sm font-bold text-[#245d68]"
+            >
+              Политика за поверителност
+            </a>
+
+            <a
+              href="/delete-account"
+              className="rounded-xl border border-[#e8bcbc] bg-[#fff6f6] px-4 py-3 text-sm font-bold text-[#a43a3a]"
+            >
+              Изтриване на акаунт
+            </a>
+          </div>
+        </section>
+
       </section>
 
       {expertTopupOpen && expertData && !expertData.admin && !expertData.public_free_access && !expertData.payment_v2_enabled && (

@@ -47,12 +47,14 @@ type MobileProfileProps = {
   point: { latitude: number; longitude: number } | null;
   onSelectPoint: () => void;
   onOpenAdmin: () => void;
+  onOpenDeletion: () => void;
 };
 
 export default function MobileProfile({
   point,
   onSelectPoint,
-  onOpenAdmin
+  onOpenAdmin,
+  onOpenDeletion
 }: MobileProfileProps) {
   const [supabase] = useState(() => createClient());
   const [loading, setLoading] = useState(true);
@@ -384,6 +386,17 @@ export default function MobileProfile({
             Условия за ползване
             <ChevronRight size={17} />
           </a>
+
+          {signedIn && (
+            <button
+              type="button"
+              onClick={onOpenDeletion}
+              className="flex w-full items-center justify-between py-4 text-left font-semibold text-[#a14545]"
+            >
+              Изтриване на акаунт
+              <ChevronRight size={17} />
+            </button>
+          )}
 
           {signedIn && (
             <button
