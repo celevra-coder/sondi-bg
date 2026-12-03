@@ -285,6 +285,13 @@ const [authReady, setAuthReady] = useState(false);
             </Link>
 
             <Link
+              href="/forum"
+              className="rounded-lg bg-[#177f98] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#14596a] whitespace-nowrap"
+            >
+              НА ЛАФЧЕ
+            </Link>
+
+            <Link
               href="/legal"
               className="px-4 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
@@ -401,7 +408,7 @@ const [authReady, setAuthReady] = useState(false);
               isAuthenticated ? (
                 <>
                   <Link
-                    href={isAdmin ? "/admin/services" : "/account"}
+                    href={isAdmin ? "/admin" : "/account"}
                     className="px-3 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
                   >
                     {"ПРОФИЛ"}
@@ -472,6 +479,14 @@ const [authReady, setAuthReady] = useState(false);
                 className="font-medium text-[#294e59]"
               >
                 {"\u0423\u0441\u043b\u0443\u0433\u0438"}
+              </Link>
+
+              <Link
+                href="/forum"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl bg-[#177f98] px-4 py-3 font-bold text-white"
+              >
+                На лафче
               </Link>
 
               <Link
@@ -633,7 +648,7 @@ const [authReady, setAuthReady] = useState(false);
                       <Link
                         href={
                           isAdmin
-                            ? "/admin/services"
+                            ? "/admin"
                             : "/account"
                         }
                         onClick={() =>
@@ -706,6 +721,7 @@ const [authReady, setAuthReady] = useState(false);
               <div className="text-sm font-semibold">ПЛАТФОРМА</div>
               <div className="mt-5 flex flex-col gap-3 text-sm text-white/55">
                 <Link href="/map">Интерактивна карта</Link>
+                <Link href="/forum">На лафче</Link>
                 <Link href="/expert">Sondi EXPERT</Link>
                 <Link href="/contact">Контакти</Link>
               </div>

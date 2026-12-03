@@ -5,6 +5,11 @@ export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   // SONDI_REGISTERED_GEOLOGY_ACCESS_V1
   const requiresSondiRegistration =
+    pathname === "/forum/new" ||
+    pathname === "/forum/profile" ||
+    pathname === "/forum/notifications" ||
+    pathname === "/forum/messages" ||
+    pathname.startsWith("/forum/messages/") ||
     pathname === "/map" ||
     pathname.startsWith("/map/") ||
     pathname === "/explore" ||

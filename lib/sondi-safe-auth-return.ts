@@ -47,3 +47,44 @@ export function isSafeSondiAuthReturn(
     return false;
   }
 }
+
+export function isPrivateForumChatReturn(
+  value: unknown
+): value is string {
+
+  if (!isSafeSondiAuthReturn(value)) {
+    return false;
+  }
+
+  return /^\/forum\/messages(?:\?to=[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})?$/i.test(
+    value
+  );
+
+}
+
+export function decodeSondiAuthReturnCookie(
+  value: string | null | undefined
+): string {
+
+  if (!value) return "";
+
+  if (isSafeSondiAuthReturn(value)) {
+    return value;
+  }
+
+  try {
+
+    const decoded =
+      decodeURIComponent(value);
+
+    return isSafeSondiAuthReturn(decoded)
+      ? decoded
+      : "";
+
+  } catch {
+
+    return "";
+
+  }
+
+}

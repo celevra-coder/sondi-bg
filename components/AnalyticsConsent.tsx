@@ -12,6 +12,9 @@ declare global {
 }
 
 function loadClarity() {
+  if (process.env.NEXT_PUBLIC_SONDI_CLARITY_ENABLED !== "true") {
+    return;
+  }
   if (
     window.location.hostname === "localhost" ||
     window.location.hostname === "127.0.0.1" ||

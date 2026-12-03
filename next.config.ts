@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
 
   outputFileTracingIncludes: {
     "/api/luna-assistant": [
+      "./data/soil-lithology/research/sofia_city/sofia_city_sofiaplan_engineering_geology_106_v1.json",
       "./data/mineral-water/mineral_water_master.json",
       "./data/settlements_master.json",
       "./data/legal/normative_index.json",
@@ -720,7 +721,6 @@ const nextConfig: NextConfig = {
       "./data/soil-lithology/research/sofia_city/sofia_city_bozhinova_2014_context.json",
       "./data/soil-lithology/research/sofia_city/sofia_city_depth_gap_matrix_v1.json",
       "./data/soil-lithology/research/sofia_city/sofia_city_metro_2024_krivina_coordinate_review.json",
-      "./data/soil-lithology/research/sofia_city/sofia_city_sofiaplan_engineering_geology_106_v1.json",
       "./data/soil-lithology/research/sofia_city/sofia_city_spatial_coverage_audit.json",
       "./data/soil-lithology/research/sofia_city/sofia_city_spatial_evidence_crosswalk_v1.json",
       "./data/soil-lithology/research/sofia_city/sofia_city_targeted_evidence_register_v1.json",

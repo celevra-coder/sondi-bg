@@ -15,6 +15,10 @@ const EXCLUDED_PREFIXES = [
   "/pro",
   "/expert-access",
   "/geology/report",
+  "/forum/new",
+  "/forum/profile",
+  "/forum/notifications",
+  "/forum/admin",
 ];
 
 function getPageRoutes(dir: string, appDir: string): string[] {
@@ -105,6 +109,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
         priority: 0.75,
       }),
     );
+
+  // Forum categories and topics use /forum/sitemap.xml.
 
   return [
     ...staticEntries,

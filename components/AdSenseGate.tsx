@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 
@@ -22,6 +22,7 @@ function allowedPath(pathname: string) {
     "/water",
     "/drilling",
     "/services",
+    "/forum",
   ];
 
   const publicSections = [
@@ -29,6 +30,8 @@ function allowedPath(pathname: string) {
     "/water/",
     "/drilling/",
     "/services/",
+    "/forum/category/",
+    "/forum/topic/",
   ];
 
   return (
@@ -42,6 +45,9 @@ function allowedPath(pathname: string) {
 export default function AdSenseGate() {
   const pathname = usePathname();
   const loaded = useRef(false);
+
+  const [consentApiReady, setConsentApiReady] =
+    useState(false);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
@@ -144,5 +150,110 @@ export default function AdSenseGate() {
 
   }, [pathname]);
 
-  return null;
+  useEffect(() => {
+
+    let active = true;
+
+    setConsentApiReady(false);
+
+    function registerConsentCallback() {
+
+      if (
+        !document.getElementById(SCRIPT_ID)
+      ) return;
+
+      const host = window as unknown as {
+        googlefc?: {
+          callbackQueue?: Array<
+            Record<string, () => void>
+          >;
+          showRevocationMessage?: () => void;
+        };
+      };
+
+      host.googlefc =
+        host.googlefc || {};
+
+      host.googlefc.callbackQueue =
+        host.googlefc.callbackQueue || [];
+
+      host.googlefc.callbackQueue.push({
+        CONSENT_API_READY: () => {
+
+          if (
+            active &&
+            typeof host.googlefc
+              ?.showRevocationMessage === "function"
+          ) {
+
+            setConsentApiReady(true);
+
+          }
+
+        },
+      });
+
+    }
+
+    registerConsentCallback();
+
+    const observer = new MutationObserver(
+      registerConsentCallback
+    );
+
+    observer.observe(document.head, {
+      childList: true,
+    });
+
+    return () => {
+
+      active = false;
+      observer.disconnect();
+
+    };
+
+  }, [pathname]);
+
+  if (
+    !consentApiReady ||
+    !allowedPath(pathname)
+  ) return null;
+
+  return (
+
+    <button
+
+      type="button"
+
+      className="fixed bottom-2 left-2 z-40 rounded-md border border-[#cbdedf] bg-white px-2 py-1 text-[10px] text-[#365d66] shadow-sm"
+
+      onClick={() => {
+
+        const host = window as unknown as {
+          googlefc?: {
+            callbackQueue?: Array<
+              Record<string, () => void>
+            >;
+            showRevocationMessage?: () => void;
+          };
+        };
+
+        host.googlefc?.callbackQueue?.push({
+          CONSENT_API_READY: () => {
+
+            host.googlefc
+              ?.showRevocationMessage?.();
+
+          },
+        });
+
+      }}
+
+    >
+
+      Настройки на рекламното съгласие
+
+    </button>
+
+  );
 }

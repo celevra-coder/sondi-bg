@@ -14,7 +14,10 @@ export default function robots(): MetadataRoute.Robots {
         "/reset-password",
       ],
     },
-    sitemap: "https://www.sondi.bg/sitemap.xml",
+    sitemap: [
+      "https://www.sondi.bg/sitemap.xml",
+      "https://www.sondi.bg/forum/sitemap.xml",
+    ],
     host: "https://www.sondi.bg",
   };
 }

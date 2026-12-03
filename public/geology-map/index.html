@@ -1100,9 +1100,67 @@ function esc(value){
     .replace(/'/g, "&#39;");
 }
 
+
+/* SONDI_FORUM_ANALYSIS_CONTEXT_V1 */
+
+function sondiForumAnalysisUrl(value) {
+
+  try {
+
+    const context =
+      new URLSearchParams(
+        window.location.search
+      ).get("forum_share");
+
+    if (
+      !context ||
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+        context
+      )
+    ) {
+      return value;
+    }
+
+    const target = new URL(
+      value,
+      window.location.origin
+    );
+
+    if (
+      target.origin !== window.location.origin ||
+      ![
+        "/expert-access",
+        "/pro",
+        "/depth-structure",
+        "/geology/report"
+      ].includes(target.pathname)
+    ) {
+      return value;
+    }
+
+    target.searchParams.set(
+      "forum_share",
+      context
+    );
+
+    return (
+      target.pathname +
+      target.search +
+      target.hash
+    );
+
+  } catch {
+    return value;
+  }
+}
+
+/* SONDI_FORUM_ANALYSIS_CONTEXT_V1_END */
+
 /* SONDI_ANDROID_ANALYSIS_BRIDGE_V1 */
 
 function sondiMobileOpenAnalysis(value) {
+
+  value = sondiForumAnalysisUrl(value);
   const params = new URLSearchParams(location.search);
 
   if (
@@ -1140,6 +1198,15 @@ document.addEventListener("click", function(event) {
   const link = event.target.closest("a[href]");
 
   if (!link) return;
+
+  const forumAnalysisUrl =
+    sondiForumAnalysisUrl(link.href);
+
+  if (forumAnalysisUrl !== link.href) {
+
+    link.href = forumAnalysisUrl;
+
+  }
 
   if (sondiMobileOpenAnalysis(link.href)) {
     event.preventDefault();
@@ -3681,7 +3748,7 @@ function buildSondiProUrl(feature){
     );
   }
 
-  return "/expert-access?" + params.toString();
+  return sondiForumAnalysisUrl("/expert-access?" + params.toString());
 }
 
 
@@ -4301,7 +4368,7 @@ function openDepthStructureForLastGroundwaterPoint(){
     "depth-structure"
   );
 
-  const destination = "/expert-access?" + params.toString();
+  const destination = sondiForumAnalysisUrl("/expert-access?" + params.toString());
 
   if (!sondiMobileOpenAnalysis(destination)) {
     window.top.location.href = destination;
@@ -6719,8 +6786,8 @@ async function loadEastAegeanGroundwaterWells() {
           }
 
           const proUrl =
-            "/expert-access?" +
-            params.toString();
+            sondiForumAnalysisUrl("/expert-access?" +
+            params.toString());
 
           const popupHtml =
             ordinaryGroundwaterFacilityPopupHtml(
@@ -6868,7 +6935,7 @@ async function loadOrdinaryGroundwaterWells() {
         }
 
         const proUrl =
-          "/expert-access?" + params.toString();
+          sondiForumAnalysisUrl("/expert-access?" + params.toString());
 
         const popupHtml =
           ordinaryGroundwaterFacilityPopupHtml(

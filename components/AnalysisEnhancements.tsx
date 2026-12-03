@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
+import AnalysisShareButton from "@/app/(protected)/forum/AnalysisShareButton";
 
 const WARNING_PATTERN =
   /не замества|не представлява|не е доказателство|не определя|не показва|не потвърждава|не гарантира|не е гарантирана|не са гарантирани|само с теренно|само по реалния|теренно проучване|сондажен разрез|ориентировъч|сравнителен ориентир|не можем надеждно|не е реален вертикален|не описание на реално|за конкретния имот|за конкретен имот|за цялото подземно водно тяло|граници на имоти|лабораторно|определят окончателно|проектни примери|санитарните зони|статичното водно ниво/i;
@@ -957,6 +958,15 @@ const response =
         )}
 
       <aside key={pathname} className="sondi-analysis-toolbar">
+        <AnalysisShareButton
+          kind={
+            isLithology
+              ? "lithology"
+              : isReport
+                ? "mineral_water"
+                : "groundwater"
+          }
+        />
         <button
           type="button"
           className="sondi-analysis-pdf-button"
