@@ -60,6 +60,26 @@ export default function MobileProfile({
   const [signedIn, setSignedIn] = useState(false);
   const [account, setAccount] = useState<Account | null>(null);
   const [error, setError] = useState("");
+  const [nativeAvailable, setNativeAvailable] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+
+  useEffect(() => {
+    setNativeAvailable(
+      Boolean((window as any).SondiNativePush)
+    );
+  }, []);
+
+  function openNotificationSettings() {
+
+    const bridge = (window as any).SondiNativePush;
+
+    if (!bridge) return;
+
+    bridge.postMessage(JSON.stringify({
+      type: "settings",
+      requestId: crypto.randomUUID()
+    }));
+  }
 
   useEffect(() => {
     let active = true;
@@ -136,6 +156,11 @@ export default function MobileProfile({
   }
 
   async function logout() {
+    if (logoutBusy) return;
+
+    setLogoutBusy(true);
+    setError("");
+
     try {
       await prepareMobilePushLogout();
 
@@ -146,6 +171,7 @@ export default function MobileProfile({
       window.location.href = "/mobile";
     } catch {
       setError("Неуспешен изход. Опитайте отново.");
+      setLogoutBusy(false);
     }
   }
 
@@ -204,6 +230,17 @@ export default function MobileProfile({
             </button>
 
           </div>
+        )}
+
+        {nativeAvailable && (
+          <button
+            type="button"
+            onClick={openNotificationSettings}
+            className="flex w-full items-center justify-between rounded-2xl border border-[#cde5eb] bg-white p-4 text-left font-semibold text-[#177f98] active:bg-[#d9edf2]"
+          >
+            <span>Системни известия – настройки</span>
+            <ChevronRight size={19} />
+          </button>
         )}
 
         {signedIn && account?.admin && (
@@ -350,11 +387,13 @@ export default function MobileProfile({
 
           {signedIn && (
             <button
+              type="button"
+              disabled={logoutBusy}
               onClick={() => void logout()}
               className="flex w-full items-center gap-2 py-4 text-left text-[#a14545]"
             >
               <LogOut size={18} />
-              Изход
+              {logoutBusy ? "Излизане..." : "Изход"}
             </button>
           )}
 

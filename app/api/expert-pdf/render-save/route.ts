@@ -51,7 +51,7 @@ export async function POST(request: Request) {
 
     const downloadOnly = body?.mode === "download";
 
-    const analysisId =
+    let analysisId =
       String(body?.analysis_id || "").trim();
 
     const kind =
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
       String(body?.html || "");
 
     if (
-      (!analysisId && !downloadOnly) ||
+      (!analysisId && !downloadOnly && !body?.report_context) ||
       !html ||
       html.length < 100
     ) {
@@ -90,6 +90,85 @@ export async function POST(request: Request) {
         .maybeSingle();
 
 
+
+    // Existing administrator reports may have no analysis ID.
+    // Create an owned record without charging or rerunning the analysis.
+
+    if (!analysisId && !downloadOnly && adminRow) {
+
+      const context = body?.report_context;
+
+      const lat = Number(context?.lat);
+      const lng = Number(context?.lng);
+
+      if (
+        typeof context?.lat !== "string" ||
+        typeof context?.lng !== "string" ||
+        !context.lat.trim() ||
+        !context.lng.trim() ||
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng) ||
+        lat < -90 || lat > 90 ||
+        lng < -180 || lng > 180
+      ) {
+        return NextResponse.json(
+          { error: "invalid_report_coordinates" },
+          { status: 400 }
+        );
+      }
+
+      const params = new URLSearchParams(
+        typeof context.query === "string"
+          ? context.query.slice(0, 12000)
+          : ""
+      );
+
+      const allowedKeys = [
+        "lat", "lng", "lon", "gwb", "gwbs",
+        "location_label", "analysis",
+        "mineral_id", "target"
+      ];
+
+      const queryParams: Record<string, string> = {};
+
+      for (const key of allowedKeys) {
+        const value = params.get(key);
+        if (value) queryParams[key] = value.slice(0, 2000);
+      }
+
+      queryParams.lat = String(lat);
+      queryParams.lng = String(lng);
+
+      const primaryGwb = params.get("gwb") || null;
+
+      const gwbs = Array.from(new Set([
+        primaryGwb || "",
+        ...(params.get("gwbs") || "").split(",")
+      ].map(value => value.trim()).filter(Boolean)));
+
+      const { data, error } = await createAdminClient().rpc(
+        "create_sondi_admin_analysis",
+        {
+          p_user_id: user.id,
+          p_analysis_key:
+            `${lat.toFixed(6)},${lng.toFixed(6)}`,
+          p_latitude: lat,
+          p_longitude: lng,
+          p_primary_gwb: primaryGwb,
+          p_groundwater_bodies: gwbs,
+          p_query_params: queryParams,
+          p_analysis_version: 1
+        }
+      );
+
+      if (error) throw error;
+
+      analysisId = String(data?.[0]?.analysis_id || "");
+
+      if (!analysisId) {
+        throw new Error("ADMIN_ANALYSIS_ID_MISSING");
+      }
+    }
 
     let analysis: {
       id: string;
@@ -293,6 +372,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       ok: true,
       kind,
+      analysis_id: analysis.id,
       storage_path: storagePath,
       size: pdf.byteLength,
     });

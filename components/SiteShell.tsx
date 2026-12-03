@@ -52,6 +52,63 @@ export default function SiteShell({
 }) {
   const pathname = usePathname();
 
+  useEffect(() => {
+
+    if (
+      window !== window.top ||
+      !(window as any).SondiNativePush
+    ) return;
+
+    const path = window.location.pathname;
+
+    if (path === "/mobile") return;
+
+    const params = new URLSearchParams();
+
+    if ([
+      "/expert-access",
+      "/pro",
+      "/depth-structure",
+      "/geology/report"
+    ].includes(path)) {
+
+      params.set("view", path + window.location.search);
+
+    } else if (
+      path === "/forum" ||
+      path.startsWith("/forum/")
+    ) {
+
+      params.set("tab", "forum");
+      params.set("view", path + window.location.search);
+
+    } else if (
+      path === "/admin" ||
+      (path.startsWith("/admin/") &&
+       path !== "/admin/login")
+    ) {
+
+      params.set("tab", "profile");
+      params.set("view", path + window.location.search);
+
+    } else if (path === "/account") {
+
+      params.set("tab", "profile");
+
+    } else if (![
+      "/", "/map", "/explore"
+    ].includes(path)) {
+
+      return;
+    }
+
+    window.location.replace(
+      "/mobile" +
+      (params.size ? "?" + params.toString() : "")
+    );
+
+  }, [pathname]);
+
   const [mobileCommunityFrame, setMobileCommunityFrame] =
     useState(false);
 

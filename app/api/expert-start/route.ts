@@ -121,14 +121,46 @@ export async function POST(request: Request) {
         .maybeSingle();
 
     if (adminRow) {
+
+      const admin = createAdminClient();
+
+      const queryParams =
+        body.queryParams &&
+        typeof body.queryParams === "object" &&
+        !Array.isArray(body.queryParams)
+          ? body.queryParams
+          : {};
+
+      const { data, error } = await admin.rpc(
+        "create_sondi_admin_analysis",
+        {
+          p_user_id: user.id,
+          p_analysis_key: buildAnalysisKey(lat, lng),
+          p_latitude: lat,
+          p_longitude: lng,
+          p_primary_gwb: primaryGwb || null,
+          p_groundwater_bodies: groundwaterBodies,
+          p_query_params: queryParams,
+          p_analysis_version: CURRENT_EXPERT_VERSION
+        }
+      );
+
+      if (error) throw error;
+
+      const record = Array.isArray(data) ? data[0] : null;
+
+      if (!record?.analysis_id) {
+        throw new Error("ADMIN_ANALYSIS_ID_MISSING");
+      }
+
       return NextResponse.json({
         ok: true,
         admin: true,
         unlimited: true,
         access_type: "admin",
+        analysis_id: record.analysis_id,
         charged_cents: 0,
-        current_version:
-          CURRENT_EXPERT_VERSION,
+        current_version: CURRENT_EXPERT_VERSION
       });
     }
 

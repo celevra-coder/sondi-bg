@@ -354,6 +354,7 @@ export function syncNativePush(userId: string | null) {
           method: "POST",
           credentials: "same-origin",
           cache: "no-store",
+          signal: AbortSignal.timeout(6000),
           headers: {
             "Content-Type": "application/json"
           },

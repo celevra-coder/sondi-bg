@@ -20,6 +20,7 @@ export default function MobileApp() {
   const [forumOpened, setForumOpened] = useState(false);
   const [forumVersion, setForumVersion] = useState(0);
   const [adminOpen, setAdminOpen] = useState(false);
+  const [adminUrl, setAdminUrl] = useState("/admin");
   const communityFrame = useRef<HTMLIFrameElement>(null);
   const adminFrame = useRef<HTMLIFrameElement>(null);
 
@@ -54,6 +55,53 @@ export default function MobileApp() {
 
       setForumOpened(true);
       setTab("forum");
+    }
+
+    const view = params.get("view");
+
+    if (view) {
+
+      try {
+
+        const url = new URL(view, window.location.origin);
+
+        if (url.origin === window.location.origin) {
+
+          const target = url.pathname + url.search;
+
+          if ([
+            "/expert-access",
+            "/pro",
+            "/depth-structure",
+            "/geology/report"
+          ].includes(url.pathname)) {
+
+            setAnalysisUrl(target);
+
+          } else if (
+            url.pathname === "/forum" ||
+            url.pathname.startsWith("/forum/")
+          ) {
+
+            setForumUrl(target);
+            setForumOpened(true);
+            setTab("forum");
+
+          } else if (
+            url.pathname === "/admin" ||
+            (url.pathname.startsWith("/admin/") &&
+             url.pathname !== "/admin/login")
+          ) {
+
+            setAdminUrl(target);
+            setAdminOpen(true);
+            setTab("profile");
+          }
+        }
+
+      } catch {
+        // Ignore invalid destinations.
+      }
     }
 
     function receive(event: MessageEvent) {
@@ -146,9 +194,30 @@ export default function MobileApp() {
       style={{
         position: "fixed",
         inset: 0,
-        height: "100dvh",
+        height: "auto",
+        width: "100%",
+        maxHeight: "100%",
         boxSizing: "border-box"
       }}>
+
+      <style>{`
+        [data-sondi-mobile-app] button,
+        [data-sondi-mobile-app] a {
+          touch-action: manipulation;
+          -webkit-tap-highlight-color: rgba(23,127,152,.20);
+          transition: background-color .12s, opacity .12s,
+                      transform .12s;
+        }
+        [data-sondi-mobile-app] button:active:not(:disabled),
+        [data-sondi-mobile-app] a:active {
+          opacity: .70;
+          transform: scale(.97);
+        }
+        [data-sondi-mobile-app] button:disabled {
+          opacity: .55;
+          cursor: wait;
+        }
+      `}</style>
 
       <header className="flex shrink-0 items-center gap-3 border-b border-[#cde5eb] bg-white px-4 py-2">
         <img
@@ -264,7 +333,10 @@ export default function MobileApp() {
           >
             <MobileProfile
               point={point}
-              onOpenAdmin={() => setAdminOpen(true)}
+              onOpenAdmin={() => {
+                setAdminUrl("/admin");
+                setAdminOpen(true);
+              }}
               onSelectPoint={() => {
                 setAnalysisUrl(null);
                 setTab("map");
@@ -290,7 +362,7 @@ export default function MobileApp() {
             <iframe
               ref={adminFrame}
               name="sondi_mobile_admin"
-              src="/admin"
+              src={adminUrl}
               title="Административен център"
               className="min-h-0 w-full flex-1 border-0"
             />
@@ -354,6 +426,7 @@ export default function MobileApp() {
         className="grid grid-cols-3 border-t border-[#cde5eb] bg-white"
         style={{
           position: "relative", flexShrink: 0,
+          touchAction: "manipulation",
           display: "grid",
           gridTemplateColumns: "1fr 1fr 1fr",
           minHeight: 64,

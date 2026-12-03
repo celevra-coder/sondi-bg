@@ -689,12 +689,7 @@ const response=await fetch(
     const analysisId =
       parameters.get("analysis_id")?.trim() || "";
 
-    if (!analysisId) {
-      window.alert(
-        "\u041b\u0438\u043f\u0441\u0432\u0430 analysis_id \u0437\u0430 \u0442\u043e\u0437\u0438 \u0430\u043d\u0430\u043b\u0438\u0437."
-      );
-      return;
-    }
+
 
     const kind =
       isLithology ? "lithology" : isPro ? "expert" : "driller";
@@ -742,8 +737,13 @@ const response =
                 "application/json",
             },
             body: JSON.stringify({
-              analysis_id:
-                analysisId,
+              analysis_id: analysisId,
+              report_context: {
+                lat: parameters.get("lat"),
+                lng: parameters.get("lng") ||
+                     parameters.get("lon"),
+                query: parameters.toString()
+              },
               kind,
               html,
             }),
