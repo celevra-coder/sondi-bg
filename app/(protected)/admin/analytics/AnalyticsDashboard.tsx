@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect,useState,useRef } from "react";
+import AnalyticsArchive from "./AnalyticsArchive";
 
 type Metric = {
   metricName:string;
@@ -8,6 +9,9 @@ type Metric = {
 };
 
 type Snapshot = {
+  id:number;
+  period_days:number;
+  dimension:string;
   fetched_at:string;
   metrics:Metric[];
 };
@@ -102,6 +106,7 @@ export default function AnalyticsDashboard() {
   const [loading,setLoading] = useState(true);
   const [message,setMessage] = useState("");
   const lock = useRef(false);
+  const [archiveRevision,setArchiveRevision] = useState(0);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -137,7 +142,7 @@ export default function AnalyticsDashboard() {
       });
 
     return () => controller.abort();
-  },[days,dimension]);
+  },[days,dimension,archiveRevision]);
 
   useEffect(()=>{
     const timer = window.setInterval(
@@ -313,6 +318,12 @@ export default function AnalyticsDashboard() {
 
         {message && <p role="status" className="mt-4 rounded-xl bg-[#e5f2f4] p-4 text-sm text-[#14596a]">{message}</p>}
       </section>
+
+      <AnalyticsArchive
+        current={snapshot}
+        labels={labels}
+        onDeleted={()=>setArchiveRevision(n=>n+1)}
+      />
 
       {loading && <p className="text-[#60757b]">Зареждане на запазения анализ...</p>}
 
