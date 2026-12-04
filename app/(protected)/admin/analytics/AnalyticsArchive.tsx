@@ -117,6 +117,176 @@ export default function AnalyticsArchive({
     return data.snapshot;
   }
 
+  function downloadPdf(id:number) {
+    void run(async()=>{
+      const snapshot = await read(id);
+
+      const imported = await import("html2pdf.js");
+      const html2pdf = imported.default;
+
+      const root = document.createElement("div");
+
+      root.style.cssText =
+        "width:190mm;padding:8mm;background:#ffffff;color:#123c48;font-family:Arial,sans-serif;font-size:12px;box-sizing:border-box;";
+
+      function element(
+        tag:string,
+        value:string,
+        css = ""
+      ) {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        node.style.cssText = css;
+        return node;
+      }
+
+      root.appendChild(element(
+        "div",
+        "SONDI.BG",
+        "font-size:28px;font-weight:bold;color:#177f98;"
+      ));
+
+      root.appendChild(element(
+        "h1",
+        "Анализ на посещаемостта",
+        "font-size:22px;margin:12px 0;"
+      ));
+
+      root.appendChild(element(
+        "p",
+        "Източник: Microsoft Clarity",
+        "color:#60757b;"
+      ));
+
+      root.appendChild(element(
+        "p",
+        "Дата на анализа: "+date(snapshot.fetched_at)
+      ));
+
+      root.appendChild(element(
+        "p",
+        "Период: последните "+snapshot.period_days*24+" часа"
+      ));
+
+      root.appendChild(element(
+        "p",
+        "Вид: "+(kinds[snapshot.dimension] || snapshot.dimension)
+      ));
+
+      root.appendChild(element(
+        "p",
+        "Архивен номер: "+snapshot.id
+      ));
+
+      for (const metric of snapshot.metrics) {
+        const rows = metric.information;
+        if (!rows.length) continue;
+
+        root.appendChild(element(
+          "h2",
+          labels[metric.metricName] || metric.metricName,
+          "background:#123c48;color:white;padding:10px;font-size:15px;margin-top:22px;break-after:avoid;"
+        ));
+
+        const table = document.createElement("table");
+
+        table.style.cssText =
+          "width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px;";
+
+        const columns = [...new Set(
+          rows.flatMap(row=>Object.keys(row))
+        )];
+
+        const cellStyle =
+          "padding:7px;border:1px solid #d9e7e9;overflow-wrap:anywhere;vertical-align:top;";
+
+        if (rows.length === 1) {
+          for (const [key,value] of Object.entries(rows[0])) {
+            const tr = table.insertRow();
+            tr.style.breakInside = "avoid";
+
+            tr.appendChild(element(
+              "td",
+              labels[key] || key,
+              cellStyle+"background:#f2f8f8;"
+            ));
+
+            tr.appendChild(element(
+              "td",
+              format(value),
+              cellStyle+"font-weight:bold;"
+            ));
+          }
+        } else {
+          const head = table.createTHead();
+          const heading = head.insertRow();
+
+          for (const key of columns) {
+            heading.appendChild(element(
+              "th",
+              labels[key] || key,
+              cellStyle+"background:#e5f2f4;"
+            ));
+          }
+
+          const body = table.createTBody();
+
+          for (const row of rows) {
+            const tr = body.insertRow();
+            tr.style.breakInside = "avoid";
+
+            for (const key of columns) {
+              tr.appendChild(element(
+                "td",
+                row[key] === undefined ? "—":format(row[key]),
+                cellStyle
+              ));
+            }
+          }
+        }
+
+        root.appendChild(table);
+      }
+
+      root.appendChild(element(
+        "p",
+        "SONDI.BG | Архив на статистическите анализи",
+        "margin-top:24px;color:#60757b;font-size:10px;"
+      ));
+
+      const filename =
+        "SONDI-Analytics-"+snapshot.id+"-"+
+        snapshot.fetched_at.slice(0,10)+".pdf";
+
+      await document.fonts.ready;
+
+      await html2pdf()
+        .set({
+          margin:8,
+          filename,
+          image:{type:"jpeg",quality:0.98},
+          html2canvas:{
+            scale:2,
+            useCORS:true,
+            backgroundColor:"#ffffff"
+          },
+          jsPDF:{
+            unit:"mm",
+            format:"a4",
+            orientation:"portrait"
+          },
+          pagebreak:{
+            mode:["css","legacy"],
+            avoid:["tr"]
+          }
+        })
+        .from(root)
+        .save();
+
+      setMessage("PDF документът е генериран успешно.");
+    });
+  }
+
   function save() {
     if (!current) return;
 
@@ -318,6 +488,13 @@ export default function AnalyticsArchive({
           className="rounded-xl bg-[#177f98] px-4 py-2 text-sm font-bold text-white disabled:opacity-50">
           Запази анализа
         </button>
+
+        <button type="button"
+          disabled={disabled || !current}
+          onClick={()=>current && downloadPdf(current.id)}
+          className="rounded-xl border border-[#177f98] px-4 py-2 text-sm font-bold text-[#177f98] disabled:opacity-50">
+          Изтегли PDF
+        </button>
       </div>
 
       <p className="mt-2 text-xs text-[#60757b]">
@@ -366,6 +543,13 @@ export default function AnalyticsArchive({
                 className="rounded-lg border border-[#177f98] px-3 py-2 text-xs font-bold text-[#177f98]">
                 {selected.some(s=>s.id===item.id)
                   ? "Избран":"Сравни"}
+              </button>
+
+              <button type="button"
+                disabled={disabled}
+                onClick={()=>downloadPdf(item.id)}
+                className="rounded-lg border border-[#177f98] px-3 py-2 text-xs font-bold text-[#177f98]">
+                Изтегли PDF
               </button>
 
               <button type="button"
