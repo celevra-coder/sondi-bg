@@ -11,15 +11,9 @@ export async function getManagedAdSenseSettings() {
     publisher: PUBLISHER,
   };
 
-  // Google approval and production activation
-  // are separate from the administrator switch.
-
-  if (
-    process.env.SONDI_ADSENSE_APPROVED !== "1" ||
-    process.env.SONDI_ADSENSE_MANAGED_ENABLED !== "1"
-  ) {
-    return disabled;
-  }
+  // AdSense availability is controlled by the
+  // administrator. Google independently controls
+  // site approval and actual advertisement delivery.
 
   try {
 

@@ -52,6 +52,16 @@ export default function AdSenseGate() {
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
 
+    // Keep the Android application and embedded
+    // mobile views free of Google advertisements.
+    if (
+      window.self !== window.top ||
+      "SondiNativePush" in window ||
+      "SondiAndroidBilling" in window ||
+      pathname === "/mobile" ||
+      pathname.startsWith("/mobile/")
+    ) return;
+
     if (
       window.location.hostname !== "www.sondi.bg" &&
       window.location.hostname !== "sondi.bg"

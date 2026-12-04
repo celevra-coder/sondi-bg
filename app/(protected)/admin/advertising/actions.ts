@@ -142,10 +142,9 @@ export async function saveAdvertisingSettings(
     advertising_enabled: enabled,
     direct_ads_enabled: direct,
 
-    // Activation is blocked until the advertising
-    // consent integration is completed.
-
-    adsense_enabled: false,
+    adsense_enabled:
+      checked(data, "adsense_enabled") &&
+      publisher === "ca-pub-9282527731238854",
 
     adsense_publisher_id: publisher || null,
   };

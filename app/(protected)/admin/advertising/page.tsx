@@ -865,6 +865,15 @@ export default async function AdvertisingAdminPage({
 
               </label>
 
+              <label className="flex items-center gap-3">
+                <input
+                  type="checkbox"
+                  name="adsense_enabled"
+                  defaultChecked={settings.adsense_enabled}
+                />
+                Разреши Google AdSense
+              </label>
+
               <label className={labelClass}>
 
                 AdSense Publisher ID
@@ -880,9 +889,9 @@ export default async function AdvertisingAdminPage({
 
               <p className="rounded-xl bg-[#f2f8f8] p-4 text-sm text-[#60757b]">
 
-                Новите AdSense позиции остават изключени
-                до завършване на интеграцията за
-                рекламно съгласие.
+                AdSense се управлява от този панел.
+                Показването на реклами зависи от одобрението
+                на Google и приложимото рекламно съгласие.
 
               </p>
 
