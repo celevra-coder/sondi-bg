@@ -112,12 +112,7 @@ export default function SettlementGeologyContent({
           Геология и подземни води в района на {name}
         </h2>
 
-        <p className="mt-4 leading-7 text-[#4f6970]">
-          Анализът е изготвен по координатите на населеното място
-          и наличните картографски и документални данни.
-          Той представя регионален контекст, а не проучване
-          на конкретен имот.
-        </p>
+
 
         <div className="mt-8 grid gap-6">
 
@@ -163,8 +158,7 @@ export default function SettlementGeologyContent({
 
               <p className="mt-4 text-sm text-[#657e84]">
                 Източници: GEM и МРРБ, според представените данни.
-                Близостта до разлом не доказва наличие на
-                подземна или минерална вода.
+
               </p>
 
               <a href="/knowledge/geology/faults-fractures-groundwater"
@@ -196,10 +190,7 @@ export default function SettlementGeologyContent({
                 </div>
               ))}
 
-              <p className="mt-4 text-sm text-[#657e84]">
-                Регионалните сведения не представляват
-                потвърден геоложки разрез за конкретен имот.
-              </p>
+
 
               <a href="/knowledge/geology"
                  className="mt-4 inline-block font-semibold underline">
@@ -301,10 +292,7 @@ export default function SettlementGeologyContent({
                   </div>
                 );
               })}
-              <p className="mt-5 text-sm text-[#657e84]">
-                Температурите и дълбочините се отнасят до
-                описаните съоръжения, а не до произволен имот.
-              </p>
+
             </article>
           )}
 
@@ -331,11 +319,7 @@ export default function SettlementGeologyContent({
                   )}
                 </div>
               ))}
-              <p className="mt-5 text-sm text-[#657e84]">
-                Сондажните колонки описват собствените си
-                местоположения. Те не определят автоматично
-                дълбочината на водата в {name}.
-              </p>
+
             </article>
           )}
 
