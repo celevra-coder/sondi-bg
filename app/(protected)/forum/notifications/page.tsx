@@ -1,3 +1,5 @@
+import EditorialAuthor from "../EditorialAuthor";
+import { loadEditorialPublicProfiles } from "@/lib/sondi-forum-editorial-public";
 import MessageBell from "../MessageBell";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -36,13 +38,20 @@ export default async function ForumNotificationsPage({
   const { data, error, count } = await supabase
     .from("forum_notifications")
     .select(
-      "id,event_type,is_read,created_at,actor:forum_profiles!forum_notifications_actor_id_fkey(username),topic:forum_topics(title)",
+      "id,event_type,is_read,created_at,editorial_actor_id,actor:forum_profiles!forum_notifications_actor_id_fkey(username),topic:forum_topics(title)",
       { count: "exact" }
     )
     .eq("recipient_id", user.id)
     .order("created_at", { ascending: false })
     .order("id", { ascending: false })
     .range((page - 1) * 30, page * 30 - 1);
+
+  const editorialProfiles =
+    await loadEditorialPublicProfiles(
+      (data ?? []).map(
+        item => item.editorial_actor_id
+      )
+    );
 
   return (
     <main className="min-h-screen bg-[#f2f8f8] px-4 py-10">
@@ -136,7 +145,16 @@ export default async function ForumNotificationsPage({
                   <span className="min-w-0 flex-1">
 
                     <span className="block break-words text-sm text-[#344f55]">
-                      <strong>{actor?.username ?? "Потребител"}</strong>
+                      {item.editorial_actor_id ? (
+  <EditorialAuthor
+    profile={editorialProfiles.get(item.editorial_actor_id)}
+    compact
+    showAvatar={false}
+    linkProfile={false}
+  />
+) : (
+  <strong>{actor?.username ?? "Потребител"}</strong>
+)}
                       {" "}{message}
                     </span>
 

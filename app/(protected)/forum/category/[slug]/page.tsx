@@ -1,3 +1,5 @@
+import EditorialAuthor from "../../EditorialAuthor";
+import { loadEditorialPublicProfiles } from "@/lib/sondi-forum-editorial-public";
 import MessageBell from "@/app/(protected)/forum/MessageBell";
 import NotificationBell from "@/app/(protected)/forum/NotificationBell";
 import {
@@ -106,7 +108,7 @@ export default async function ForumCategoryPage({
     supabase
       .from("forum_topics")
       .select(
-        "id,title,created_at,is_pinned,is_locked,author:forum_profiles(username)",
+        "id,title,created_at,is_pinned,is_locked,editorial_persona_id,author:forum_profiles(username)",
         { count: "exact" }
       )
       .eq("category_id", category.id)
@@ -127,6 +129,13 @@ export default async function ForumCategoryPage({
   ]);
 
   const user = auth.data.user;
+
+  const editorialProfiles =
+    await loadEditorialPublicProfiles(
+      (topics.data ?? []).map(
+        topic => topic.editorial_persona_id
+      )
+    );
 
   return (
     <main className="min-h-screen bg-[#f2f8f8] px-4 py-10">
@@ -235,7 +244,15 @@ export default async function ForumCategoryPage({
                   </h3>
 
                   <p className="mt-2 text-sm text-[#60757b]">
-                    {author?.username ?? "Бивш потребител"}
+                    {topic.editorial_persona_id ? (
+  <EditorialAuthor
+    profile={editorialProfiles.get(topic.editorial_persona_id)}
+    compact
+    linkProfile={false}
+  />
+) : (
+  author?.username ?? "Бивш потребител"
+)}
                     {" · "}
                     {new Date(topic.created_at).toLocaleDateString("bg-BG")}
                   </p>

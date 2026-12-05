@@ -143,14 +143,14 @@ export default async function ForumAdminPage({
   let topics = supabase
     .from("forum_topics")
     .select(
-      "id,title,body,status,is_locked,is_pinned,created_at",
+      "id,title,body,status,is_locked,is_pinned,created_at,editorial_persona_id",
       { count: "exact" }
     );
 
   let posts = supabase
     .from("forum_posts")
     .select(
-      "id,topic_id,body,status,created_at",
+      "id,topic_id,body,status,created_at,editorial_persona_id",
       { count: "exact" }
     );
 
@@ -237,14 +237,14 @@ export default async function ForumAdminPage({
     reportedTopicIds.length
       ? supabase
           .from("forum_topics")
-          .select("id,title,body,status,is_locked")
+          .select("id,title,body,status,is_locked,editorial_persona_id")
           .in("id", reportedTopicIds)
       : Promise.resolve({ data: [], error: null }),
 
     reportedPostIds.length
       ? supabase
           .from("forum_posts")
-          .select("id,topic_id,body,status")
+          .select("id,topic_id,body,status,editorial_persona_id")
           .in("id", reportedPostIds)
       : Promise.resolve({ data: [], error: null })
 
@@ -450,6 +450,7 @@ export default async function ForumAdminPage({
 
             <div className="text-xs font-bold text-[#177f98]">
               {labels[target.status] ?? target.status}
+{target.editorial_persona_id ? " · Редакционна публикация" : ""}
               {topic?.is_locked ? " · Заключена тема" : ""}
             </div>
 
@@ -519,6 +520,7 @@ export default async function ForumAdminPage({
 
               <div className="text-xs font-bold text-[#177f98]">
                 Тема · {labels[topic.status] ?? topic.status}
+{topic.editorial_persona_id ? " · Редакционна публикация" : ""}
                 {topic.is_locked ? " · Заключена" : ""}
                 {topic.is_pinned ? " · Закачена" : ""}
               </div>
@@ -575,6 +577,7 @@ export default async function ForumAdminPage({
 
               <div className="text-xs font-bold text-[#177f98]">
                 Коментар · {labels[post.status] ?? post.status}
+{post.editorial_persona_id ? " · Редакционна публикация" : ""}
               </div>
 
               <p className="mt-3 whitespace-pre-wrap break-words text-[#344f55]">

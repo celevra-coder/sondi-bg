@@ -1,3 +1,5 @@
+import EditorialAuthor from "../../EditorialAuthor";
+import { loadEditorialPublicProfiles } from "@/lib/sondi-forum-editorial-public";
 import MessageBell from "@/app/(protected)/forum/MessageBell";
 import UserChatLink from "@/app/(protected)/forum/UserChatLink";
 import {
@@ -128,7 +130,7 @@ export default async function ForumTopicPage({
   const { data: topic, error } = await supabase
     .from("forum_topics")
     .select(
-      "id,title,body,author_id,created_at,updated_at,is_locked,is_pinned,author:forum_profiles(user_id,username,has_avatar,updated_at),category:forum_categories!inner(name,slug,is_active)"
+      "id,title,body,author_id,editorial_persona_id,created_at,updated_at,is_locked,is_pinned,author:forum_profiles(user_id,username,has_avatar,updated_at),category:forum_categories!inner(name,slug,is_active)"
     )
     .eq("id", id)
     .eq("status", "published")
@@ -155,7 +157,7 @@ export default async function ForumTopicPage({
     supabase
       .from("forum_posts")
       .select(
-        "id,body,author_id,created_at,reply_to_post_id,author:forum_profiles(user_id,username,has_avatar,updated_at)",
+        "id,body,author_id,editorial_persona_id,created_at,reply_to_post_id,author:forum_profiles(user_id,username,has_avatar,updated_at)",
         { count: "exact" }
       )
       .eq("topic_id", id)
@@ -208,12 +210,31 @@ export default async function ForumTopicPage({
     ? await createPublicForumClient()
         .from("forum_posts")
         .select(
-          "id,body,author:forum_profiles(username)"
+          "id,body,editorial_persona_id,author:forum_profiles(username)"
         )
         .eq("topic_id", id)
         .eq("status", "published")
         .in("id", parentIds)
     : null;
+
+  const editorialProfiles =
+    await loadEditorialPublicProfiles([
+      topic.editorial_persona_id,
+      ...pagePosts.map(post => post.editorial_persona_id),
+      ...(parentResult?.data ?? []).map(
+        post => post.editorial_persona_id
+      )
+    ]);
+
+  const editorialTopicProfile =
+    topic.editorial_persona_id
+      ? editorialProfiles.get(topic.editorial_persona_id)
+      : undefined;
+
+  const editorialName = (id: string) =>
+    (editorialProfiles.get(id)?.username ??
+      "Редакционен участник") +
+    " (виртуален редакционен участник)";
 
   const quoteMap = new Map(
     (parentResult?.data ?? []).map(
@@ -353,6 +374,7 @@ export default async function ForumTopicPage({
     !query.error &&
     !query.reported &&
     !posts.error &&
+    !topic.editorial_persona_id &&
     !!author?.username
       ? {
           "@context": "https://schema.org",
@@ -386,7 +408,7 @@ export default async function ForumTopicPage({
                   ? post.author[0]
                   : post.author;
 
-              if (!postAuthor?.username) {
+              if (post.editorial_persona_id || !postAuthor?.username) {
                 return [];
               }
 
@@ -442,7 +464,11 @@ export default async function ForumTopicPage({
           <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[#60757b]">
 
 
-      {author?.user_id ? (
+      {topic.editorial_persona_id ? (
+  <EditorialAuthor profile={editorialTopicProfile} />
+) : (
+  <>
+{author?.user_id ? (
         <Link
           href={"/forum/user/" + author.user_id}
           aria-label={"Профил на " + author.username}
@@ -483,6 +509,8 @@ export default async function ForumTopicPage({
       </span>
 
             </strong>
+  </>
+)}
             {" · "}
             {new Date(topic.created_at).toLocaleString("bg-BG", {
               timeZone: "Europe/Sofia",
@@ -557,7 +585,9 @@ export default async function ForumTopicPage({
               hasIdentity={hasIdentity}
               isOwner={!!user && topic.author_id === user.id}
               locked={topic.is_locked}
-              author={author?.username ?? "Бивш потребител"}
+              author={topic.editorial_persona_id
+  ? editorialName(topic.editorial_persona_id)
+  : author?.username ?? "Бивш потребител"}
               body={topic.body}
               identityHref={forumIdentityHref(identityDestination)}
             />
@@ -636,7 +666,7 @@ export default async function ForumTopicPage({
               >
                 <div className="flex items-center gap-3">
 
-      {postAuthor?.user_id ? (
+      {post.editorial_persona_id ? null : postAuthor?.user_id ? (
         <Link
           href={"/forum/user/" + postAuthor.user_id}
           aria-label={"Профил на " + postAuthor.username}
@@ -664,7 +694,12 @@ export default async function ForumTopicPage({
                   <div>
                     <div className="font-bold text-[#14596a]">
 
-      <span className="inline-flex flex-wrap items-center gap-2">
+      {post.editorial_persona_id ? (
+  <EditorialAuthor
+    profile={editorialProfiles.get(post.editorial_persona_id)}
+  />
+) : (
+<span className="inline-flex flex-wrap items-center gap-2">
         {postAuthor?.user_id ? (
           <Link
             href={"/forum/user/" + postAuthor.user_id}
@@ -679,6 +714,7 @@ export default async function ForumTopicPage({
           currentUserId={user?.id}
         />
       </span>
+)}
 
                     </div>
 
@@ -710,7 +746,9 @@ export default async function ForumTopicPage({
                     <strong className="block text-[#14596a]">
                       {quote
                         ? "В отговор на " +
-                          (quoteAuthor?.username ?? "Бивш потребител")
+                          (quote.editorial_persona_id
+  ? editorialName(quote.editorial_persona_id)
+  : quoteAuthor?.username ?? "Бивш потребител")
                         : "Оригиналният коментар не е достъпен"}
                     </strong>
 
@@ -766,7 +804,9 @@ export default async function ForumTopicPage({
                     hasIdentity={hasIdentity}
                     isOwner={!!user && post.author_id === user.id}
                     locked={topic.is_locked}
-                    author={postAuthor?.username ?? "Бивш потребител"}
+                    author={post.editorial_persona_id
+  ? editorialName(post.editorial_persona_id)
+  : postAuthor?.username ?? "Бивш потребител"}
                     body={post.body}
                     identityHref={forumIdentityHref(identityDestination)}
                   />

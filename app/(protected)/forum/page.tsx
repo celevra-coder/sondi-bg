@@ -10,6 +10,8 @@ import { forumIdentityHref } from "@/lib/sondi-forum-profile-return";
 import { Fragment } from "react";
 import SondiAdSlot from "@/components/SondiAdSlot";
 import ForumAvatar from "./ForumAvatar";
+import EditorialAuthor from "./EditorialAuthor";
+import { loadEditorialPublicProfiles } from "@/lib/sondi-forum-editorial-public";
 import NotificationBell from "./NotificationBell";
 import AdminLink from "./AdminLink";
 import { createClient } from "@/lib/supabase-server";
@@ -112,7 +114,7 @@ export default async function ForumPage({
   let discussionsQuery = supabase
     .from("forum_topics")
     .select(
-      "id,title,body,created_at,is_locked,is_pinned,author:forum_profiles(user_id,username,has_avatar,updated_at),category:forum_categories!inner(name,slug,is_active)"
+      "id,title,body,created_at,is_locked,is_pinned,editorial_persona_id,author:forum_profiles(user_id,username,has_avatar,updated_at),category:forum_categories!inner(name,slug,is_active)"
     )
     .eq("status", "published")
     .eq("category.is_active", true)
@@ -128,6 +130,13 @@ export default async function ForumPage({
   }
 
   const discussions = await discussionsQuery;
+
+  const editorialProfiles =
+    await loadEditorialPublicProfiles(
+      (discussions.data ?? []).map(
+        topic => topic.editorial_persona_id
+      )
+    );
 
   const categories =
     (categoryResult.data ?? []) as Category[];
@@ -372,6 +381,16 @@ export default async function ForumPage({
                 ? topic.author[0]
                 : topic.author;
 
+              const isEditorial =
+                Boolean(topic.editorial_persona_id);
+
+              const editorialProfile =
+                topic.editorial_persona_id
+                  ? editorialProfiles.get(
+                      topic.editorial_persona_id
+                    )
+                  : undefined;
+
               const category = Array.isArray(topic.category)
                 ? topic.category[0]
                 : topic.category;
@@ -385,7 +404,22 @@ export default async function ForumPage({
 
                   <div className="flex gap-4">
 
-                    {author?.user_id ? (
+                    {isEditorial ? (
+                      <div className="shrink-0">
+                        {editorialProfile?.avatar_url ? (
+                          <img
+                            src={editorialProfile.avatar_url}
+                            alt=""
+                            className="h-12 w-12 rounded-full object-cover"
+                            loading="lazy"
+                          />
+                        ) : (
+                          <ForumAvatar
+                            username={editorialProfile?.username ?? "Р"}
+                          />
+                        )}
+                      </div>
+                    ) : author?.user_id ? (
       <Link
         href={"/forum/user/" + author.user_id}
         aria-label={"Профил на " + author.username}
@@ -439,21 +473,29 @@ export default async function ForumPage({
                       <div className="mt-3 flex flex-wrap gap-2 text-xs text-[#789096]">
 
                         <span className="font-semibold">
-                          <span className="inline-flex flex-wrap items-center gap-2">
-    {author?.user_id ? (
-      <Link
-        href={"/forum/user/" + author.user_id}
-        className="hover:underline"
-      >
-        {author.username}
-      </Link>
-    ) : "Бивш потребител"}
+                          {isEditorial ? (
+                            <EditorialAuthor
+                              profile={editorialProfile}
+                              compact
+                              showAvatar={false}
+                            />
+                          ) : (
+                            <span className="inline-flex flex-wrap items-center gap-2">
+                              {author?.user_id ? (
+                                <Link
+                                  href={"/forum/user/" + author.user_id}
+                                  className="hover:underline"
+                                >
+                                  {author.username}
+                                </Link>
+                              ) : "Бивш потребител"}
 
-    <UserChatLink
-      userId={author?.user_id}
-      currentUserId={user?.id}
-    />
-  </span>
+                              <UserChatLink
+                                userId={author?.user_id}
+                                currentUserId={user?.id}
+                              />
+                            </span>
+                          )}
                         </span>
 
                         <span>·</span>
@@ -610,6 +652,18 @@ export default async function ForumPage({
             Потребителските мнения и споделеният практически
             опит се разграничават от официалните геоложки
             данни на портала.
+            В дискусиите могат да участват и обозначени
+            виртуални редакционни участници на SONDI.BG.
+            Техните публикации могат да бъдат подготвени
+            с помощта на изкуствен интелект и не представляват
+            независими потребителски отзиви.
+            {" "}
+            <Link
+              href="/forum/editorial-messages"
+              className="font-semibold underline"
+            >
+              Редакционни разговори
+            </Link>
           </p>
 
         </section>
