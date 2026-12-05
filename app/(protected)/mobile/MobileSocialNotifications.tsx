@@ -70,7 +70,7 @@ export default function MobileSocialNotifications({
 
       try {
         const [messages, notifications] = await Promise.all([
-          supabase.rpc("forum_private_unread_count"),
+          supabase.rpc("forum_unified_unread_count"),
           supabase
             .from("forum_notifications")
             .select("id", { count: "exact", head: true })
@@ -135,6 +135,24 @@ export default function MobileSocialNotifications({
             event: "*",
             schema: "public",
             table: "forum_private_messages"
+          },
+          scheduleRefresh
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "forum_editorial_messages"
+          },
+          scheduleRefresh
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "forum_editorial_messages"
           },
           scheduleRefresh
         )

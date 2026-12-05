@@ -6,6 +6,7 @@ type Props = {
   userId?: string | null;
   username?: string | null;
   hasAvatar?: boolean;
+  editorialAvatarUrl?: string | null;
   version?: string | null;
   size?: "small" | "normal" | "large";
 };
@@ -14,15 +15,24 @@ export default function ForumAvatar({
   userId,
   username,
   hasAvatar,
+  editorialAvatarUrl,
   version,
   size = "normal",
 }: Props) {
 
-  const url = userId && hasAvatar
-    ? "/api/forum/media/" + userId +
-      "?kind=avatar&v=" +
-      encodeURIComponent(version ?? "1")
-    : null;
+  const safeEditorialAvatar =
+    editorialAvatarUrl &&
+    /^\/forum-avatars\/(water|funny|animals|professions)\/(0[1-9]|1[0-2])\.webp$/.test(editorialAvatarUrl)
+      ? editorialAvatarUrl
+      : null;
+
+  const url =
+    safeEditorialAvatar ??
+    (userId && hasAvatar
+      ? "/api/forum/media/" + userId +
+        "?kind=avatar&v=" +
+        encodeURIComponent(version ?? "1")
+      : null);
 
   const [failedUrl, setFailedUrl] =
     useState<string | null>(null);

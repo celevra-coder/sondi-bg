@@ -238,11 +238,34 @@ export async function editorialInboxAction(
         fail("CONFIRMATION_REQUIRED");
       }
 
+      const attachmentIds = form
+        .getAll("attachment_id")
+        .map(value => String(value));
+
+      if (
+        attachmentIds.length > 4 ||
+        new Set(attachmentIds).size !== attachmentIds.length ||
+        attachmentIds.some(value => !UUID.test(value))
+      ) fail("INVALID_ATTACHMENT");
+
+      const selectedDraft = await db
+        .from("forum_editorial_message_drafts")
+        .select("id,conversation_id,status")
+        .eq("id", id)
+        .eq("conversation_id", conversation)
+        .maybeSingle();
+
+      if (
+        selectedDraft.error ||
+        selectedDraft.data?.status !== "approved"
+      ) fail("DRAFT_NOT_APPROVED");
+
       response = await db.rpc(
-        "forum_editorial_send_approved_message",
+        "forum_editorial_send_approved_with_files",
         {
           p_draft_id: id,
-          p_admin_id: user.id
+          p_admin_id: user.id,
+          p_attachment_ids: attachmentIds
         }
       );
 
@@ -301,6 +324,7 @@ export async function editorialInboxAction(
   revalidatePath(PAGE);
   revalidatePath("/admin/forum-personas");
   revalidatePath("/forum/editorial-messages");
+  revalidatePath("/forum/messages");
 
   redirect(destination);
 }

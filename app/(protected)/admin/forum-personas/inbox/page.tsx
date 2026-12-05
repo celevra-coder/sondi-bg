@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 
 import { editorialInboxAction } from "./actions";
+import ApprovedFileSend from "./ApprovedFileSend";
 
 import { createAdminClient } from "@/lib/supabase-admin";
 
@@ -166,6 +167,16 @@ export default async function EditorialInboxPage({
       ])
     : [null, null];
 
+  const editorialFiles = conversation
+    ? await db
+        .from("forum_editorial_attachments")
+        .select("id,message_id,attachment_kind,original_filename,file_size")
+        .eq("conversation_id", conversation.id)
+        .not("message_id", "is", null)
+        .not("verified_at", "is", null)
+        .limit(400)
+    : null;
+
   const incoming =
     (messages?.data ?? []).filter(
       row => row.sender_type === "user"
@@ -178,7 +189,7 @@ export default async function EditorialInboxPage({
     unread.error ||
     active?.error ||
     messages?.error ||
-    drafts?.error;
+    drafts?.error || editorialFiles?.error;
 
   return (
 
@@ -427,6 +438,23 @@ export default async function EditorialInboxPage({
                       <p className="mt-2 whitespace-pre-wrap break-words text-sm">
                         {message.body}
                       </p>
+
+                      {(editorialFiles?.data ?? [])
+                        .filter(file => file.message_id === message.id)
+                        .map(file => (
+                          <div key={file.id} className="mt-2">
+                            <a
+                              href={"/api/forum/editorial-files/" + file.id}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-sm font-bold text-[#177f98]"
+                            >
+                              {file.attachment_kind === "image"
+                                ? "Отвори снимката"
+                                : file.original_filename || "Изтегли документа"}
+                            </a>
+                          </div>
+                        ))}
 
                       <p className="mt-2 text-xs text-[#60757b]">
                         {new Date(message.created_at)
@@ -685,12 +713,9 @@ export default async function EditorialInboxPage({
                       settings.data?.enabled &&
                       settings.data?.private_messages_enabled && (
 
-                      <Action
-                        operation="send"
-                        id={draft.id}
-                        conversation={conversation.id}
-                        label="Изпрати одобрения отговор"
-                        confirmation
+                      <ApprovedFileSend
+                        draftId={draft.id}
+                        conversationId={conversation.id}
                       />
 
                     )}

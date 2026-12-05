@@ -59,7 +59,7 @@ export async function editorialUserMessageAction(
       }
 
       destination =
-        PAGE + "?conversation=" + response.data;
+        "/forum/messages?to=" + encodeURIComponent(id);
 
       break;
     }
@@ -146,6 +146,7 @@ export async function editorialUserMessageAction(
   }
 
   revalidatePath(PAGE);
+  revalidatePath("/forum/messages");
 
   if (errorCode) {
     const safeCode =

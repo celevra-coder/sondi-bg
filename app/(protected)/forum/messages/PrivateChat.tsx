@@ -12,6 +12,8 @@ import {
 import ForumAvatar from "../ForumAvatar";
 
 type Profile = {
+  editorial_avatar_url?: string | null;
+  conversation_kind?: "private" | "editorial";
   user_id: string;
   username: string;
   has_avatar: boolean;
@@ -19,6 +21,10 @@ type Profile = {
 };
 
 type Conversation = {
+  conversation_kind?: "private" | "editorial";
+  avatar_url?: string | null;
+  conversation_status?: string;
+  ai_processing_allowed?: boolean;
   id: string;
   participant_a: string;
   participant_b: string;
@@ -37,6 +43,7 @@ type Conversation = {
 };
 
 type Message = {
+  ai_assisted?: boolean;
   id: string;
   conversation_id: string;
   sender_id: string;
@@ -58,6 +65,7 @@ type ChatAttachment = {
 };
 
 type PendingChatPhoto = {
+  editorial?: boolean;
   key: string;
   file: File;
   preview: string;
@@ -67,6 +75,8 @@ type PendingChatPhoto = {
 
 
 type PrivateSendAttempt = {
+  kind?: "private" | "editorial";
+  conversationId?: string;
   requestId: string;
   recipientId: string;
   body: string;
@@ -475,11 +485,15 @@ export default function PrivateChat({
   ): Promise<Response> {
 
     let attachmentId: string | null = null;
+    const editorial = isEditorial;
+    const editorialConversation = conversationId;
 
     try {
 
       const reservation = await fetch(
-        "/api/forum/messages/documents/reserve",
+        editorial
+          ? "/api/forum/editorial-files"
+          : "/api/forum/messages/documents/reserve",
         {
           method: "POST",
           credentials: "same-origin",
@@ -488,6 +502,10 @@ export default function PrivateChat({
           },
           body: JSON.stringify({
             recipient_id: target,
+            ...(editorial ? {
+              action: "reserve",
+              conversation_id: editorialConversation
+            } : {}),
             filename: file.name,
             file_size: file.size
           })
@@ -524,7 +542,9 @@ export default function PrivateChat({
       }
 
       const uploaded = await supabase.storage
-        .from("forum-private-documents")
+        .from(editorial
+          ? "forum-editorial-documents"
+          : "forum-private-documents")
         .uploadToSignedUrl(
           data.storage_path,
           data.upload_token,
@@ -556,7 +576,9 @@ export default function PrivateChat({
       }
 
       const completed = await fetch(
-        "/api/forum/messages/documents/complete",
+        editorial
+          ? "/api/forum/editorial-files"
+          : "/api/forum/messages/documents/complete",
         {
           method: "POST",
           credentials: "same-origin",
@@ -564,7 +586,8 @@ export default function PrivateChat({
             "Content-Type": "application/json"
           },
           body: JSON.stringify({
-            attachment_id: attachmentId
+            attachment_id: attachmentId,
+            ...(editorial ? { action: "complete" } : {})
           })
         }
       );
@@ -604,7 +627,9 @@ export default function PrivateChat({
       if (attachmentId) {
 
         await fetch(
-          "/api/forum/messages/media/" +
+          (editorial
+            ? "/api/forum/editorial-files/"
+            : "/api/forum/messages/media/") +
             encodeURIComponent(attachmentId),
           {
             method: "DELETE",
@@ -629,6 +654,15 @@ export default function PrivateChat({
   }
 
   async function addPhotos(files: File[]) {
+    if (
+      isEditorial &&
+      (
+        !conversationId ||
+        editorialClosed ||
+        editorialBlocked ||
+        !editorialBlockReady
+      )
+    ) return;
 
     if (
       photoLock.current ||
@@ -692,6 +726,7 @@ export default function PrivateChat({
           ...photoRef.current,
           {
             key: crypto.randomUUID(),
+            editorial: isEditorial,
             file: prepared,
             kind: document ? "document" : "image",
             preview: document
@@ -726,7 +761,9 @@ export default function PrivateChat({
       try {
 
         await fetch(
-          "/api/forum/messages/media/" +
+          (photo.editorial
+            ? "/api/forum/editorial-files/"
+            : "/api/forum/messages/media/") +
             encodeURIComponent(photo.attachmentId),
           {
             method: "DELETE",
@@ -826,6 +863,10 @@ export default function PrivateChat({
   const [sendUncertain, setSendUncertain] =
     useState(false);
 
+  const conversationRoutes = useRef<
+    Record<string, { kind: "private" | "editorial"; personaId: string }>
+  >({});
+
   const inboxVersion = useRef(0);
   const historyVersion = useRef(0);
 
@@ -874,9 +915,7 @@ export default function PrivateChat({
 
   function otherPerson(item: Conversation) {
 
-    return item.participant_a === userId
-      ? item.participant_b
-      : item.participant_a;
+    return item.other_user_id;
 
   }
 
@@ -885,8 +924,59 @@ export default function PrivateChat({
       otherPerson(item) === recipient
     );
 
+  const isEditorial =
+    activeConversation?.conversation_kind === "editorial";
+
+  const [editorialBlocked, setEditorialBlocked] =
+    useState(false);
+
+  const [editorialBlockReady, setEditorialBlockReady] =
+    useState(false);
+
+  const editorialClosed =
+    isEditorial &&
+    activeConversation?.conversation_status !== "open";
+
   const conversationId =
     activeConversation?.id ?? null;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    setEditorialBlocked(false);
+    setEditorialBlockReady(false);
+
+    if (!isEditorial || !conversationId) return;
+
+    async function refreshEditorialBlock() {
+      const result = await supabase.rpc(
+        "forum_editorial_is_user_blocked",
+        { p_conversation_id: conversationId }
+      );
+
+      if (cancelled || !activeSession.current) return;
+
+      if (result.error) {
+        setEditorialBlockReady(false);
+        return;
+      }
+
+      setEditorialBlocked(result.data === true);
+      setEditorialBlockReady(true);
+    }
+
+    void refreshEditorialBlock();
+
+    const timer = setInterval(
+      () => void refreshEditorialBlock(),
+      15000
+    );
+
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [supabase, isEditorial, conversationId]);
 
   const currentProfile =
     recipient ? profiles[recipient] : null;
@@ -904,7 +994,7 @@ export default function PrivateChat({
     const [inboxResult, counter] = await Promise.all([
 
       supabase.rpc(
-        "forum_private_inbox",
+        "forum_unified_inbox",
         {
           p_limit: Math.min(100, limit + 1),
           p_recipient_id: selected
@@ -912,7 +1002,7 @@ export default function PrivateChat({
       ),
 
       supabase.rpc(
-        "forum_private_unread_count"
+        "forum_unified_unread_count"
       )
 
     ]);
@@ -936,6 +1026,21 @@ export default function PrivateChat({
     const rows = (
       inboxResult.data ?? []
     ) as Conversation[];
+
+    const routeKinds = new Map<string, string>();
+
+    for (const row of rows) {
+      const kind = row.conversation_kind ?? "private";
+      const previous = routeKinds.get(row.other_user_id);
+
+      if (previous && previous !== kind) {
+        setError("Разговорът не може да бъде идентифициран безопасно.");
+        setLoading(false);
+        return;
+      }
+
+      routeKinds.set(row.other_user_id, kind);
+    }
 
     const visible = rows.slice(0, limit);
 
@@ -967,13 +1072,15 @@ export default function PrivateChat({
 
     for (const row of visible) {
 
-      if (!row.username) continue;
+      if (!row.username && row.conversation_kind !== "editorial") continue;
 
       nextProfiles[row.other_user_id] = {
 
         user_id: row.other_user_id,
 
-        username: row.username,
+        username: row.username ?? "Потребител",
+        editorial_avatar_url: row.avatar_url,
+        conversation_kind: row.conversation_kind,
 
         has_avatar: row.has_avatar,
 
@@ -1027,6 +1134,16 @@ export default function PrivateChat({
 
     setProfiles(nextProfiles);
 
+    conversationRoutes.current = Object.fromEntries(
+      visible.map(row => [
+        row.id,
+        {
+          kind: row.conversation_kind ?? "private",
+          personaId: row.other_user_id
+        }
+      ])
+    );
+
     setConversations(visible);
 
     if (!counter.error) {
@@ -1068,10 +1185,24 @@ export default function PrivateChat({
 
     const version = ++historyVersion.current;
 
+    const route = conversationRoutes.current[id];
+
+    if (!route) {
+      setError("Разговорът временно не е достъпен.");
+      return;
+    }
+    const editorial = route?.kind === "editorial";
+
     let query = supabase
-      .from("forum_private_messages")
+      .from(
+        editorial
+          ? "forum_editorial_messages"
+          : "forum_private_messages"
+      )
       .select(
-        "id,conversation_id,sender_id,body,created_at,read_at"
+        editorial
+          ? "id,conversation_id,sender_type,body,created_at,read_at,ai_assisted"
+          : "id,conversation_id,sender_id,body,created_at,read_at"
       )
       .eq("conversation_id", id);
 
@@ -1102,7 +1233,19 @@ export default function PrivateChat({
 
     }
 
-    const rows = (data ?? []) as Message[];
+    const rawRows = (data ?? []) as unknown as Array<
+      Message & { sender_type?: string }
+    >;
+
+    const rows: Message[] = editorial
+      ? rawRows.map(row => ({
+          ...row,
+          sender_id:
+            row.sender_type === "user"
+              ? userId
+              : route.personaId
+        }))
+      : rawRows;
 
 
     const page = rows.slice(0, PAGE_SIZE).reverse();
@@ -1116,7 +1259,9 @@ export default function PrivateChat({
       try {
 
         const reported = await supabase.rpc(
-          "forum_private_reported_messages",
+          editorial
+              ? "forum_editorial_reported_messages"
+              : "forum_private_reported_messages",
           {
             p_message_ids: incomingIds
           }
@@ -1176,7 +1321,9 @@ export default function PrivateChat({
     if (page.length) {
 
       const mediaResult = await supabase
-        .from("forum_private_attachments")
+        .from(editorial
+          ? "forum_editorial_attachments"
+          : "forum_private_attachments")
         .select("id,message_id,width,height,attachment_kind,original_filename,file_extension,file_size")
         .in("message_id", page.map(item => item.id))
         .order("created_at", { ascending: true })
@@ -1497,6 +1644,33 @@ export default function PrivateChat({
         },
         refresh
       )
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "forum_editorial_messages"
+        },
+        refresh
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "forum_editorial_messages"
+        },
+        refresh
+      )
+      .on(
+        "postgres_changes",
+        {
+          event: "UPDATE",
+          schema: "public",
+          table: "forum_editorial_conversations"
+        },
+        refresh
+      )
       .subscribe(status => {
 
         if (!subscriptionActive) return;
@@ -1650,7 +1824,9 @@ export default function PrivateChat({
 
       const { data, error } =
         await supabase.rpc(
-          "forum_report_private_message",
+          isEditorial
+            ? "forum_editorial_report_message"
+            : "forum_report_private_message",
           {
             p_message_id: target.id,
             p_reason: reportReason,
@@ -1660,7 +1836,7 @@ export default function PrivateChat({
 
       if (!activeSession.current) return;
 
-      if (error || data?.ok !== true) {
+      if (error || (isEditorial ? data !== true : data?.ok !== true)) {
 
         const code = error?.message ?? "";
 
@@ -1748,7 +1924,10 @@ export default function PrivateChat({
       ) return;
 
       void supabase.rpc(
-        "forum_mark_private_messages_read",
+        (conversationId !== null &&
+          conversationRoutes.current[conversationId]?.kind === "editorial")
+          ? "forum_editorial_mark_read_through"
+          : "forum_mark_private_messages_read",
         {
           p_conversation_id: conversationId,
           p_through_message_id: newestMessage.id
@@ -1829,10 +2008,8 @@ export default function PrivateChat({
     setEmojiOpen(false);
     setError("");
 
-    await Promise.allSettled([
-      loadInbox(),
-      loadHistory(result.conversation_id)
-    ]);
+    await loadInbox();
+    await loadHistory(result.conversation_id);
 
   }
 
@@ -1843,7 +2020,9 @@ export default function PrivateChat({
 
     const { data, error } =
       await supabase.rpc(
-        "forum_private_send_status",
+        attempt.kind === "editorial"
+          ? "forum_editorial_send_status"
+          : "forum_private_send_status",
         {
           p_request_id: attempt.requestId
         }
@@ -2015,6 +2194,19 @@ export default function PrivateChat({
 
         const attachmentIds: string[] = [];
 
+        if (
+          isEditorial &&
+          (
+            editorialClosed ||
+            editorialBlocked ||
+            !editorialBlockReady ||
+            !conversationId
+          )
+        ) {
+          setError("Съобщението не може да бъде изпратено.");
+          return;
+        }
+
         for (const photo of [...photoRef.current]) {
 
           if (!activeSession.current) return;
@@ -2040,12 +2232,17 @@ export default function PrivateChat({
           const form = new FormData();
 
           form.set("recipient_id", target);
+          if (isEditorial && conversationId) {
+            form.set("conversation_id", conversationId);
+          }
           form.set("file", photo.file);
 
           const response = photo.kind === "document"
             ? await uploadChatDocument(photo.file, target)
             : await fetch(
-            "/api/forum/messages/media/upload",
+            isEditorial
+              ? "/api/forum/editorial-files"
+              : "/api/forum/messages/media/upload",
             {
               method: "POST",
               credentials: "same-origin",
@@ -2094,6 +2291,8 @@ export default function PrivateChat({
         attempt = {
 
           requestId: crypto.randomUUID(),
+          kind: isEditorial ? "editorial" : "private",
+          conversationId: conversationId ?? undefined,
 
           recipientId: target,
 
@@ -2113,16 +2312,25 @@ export default function PrivateChat({
       // Text and photographs use one atomic RPC.
 
       const { data, error: sendError } =
-        await supabase.rpc(
-          "forum_send_private_message_once",
-          {
-            p_request_id: attempt.requestId,
-            p_recipient_id: attempt.recipientId,
-            p_body: attempt.body,
-            p_attachment_ids:
-              attempt.attachmentIds
-          }
-        );
+        attempt.kind === "editorial"
+          ? await supabase.rpc(
+              "forum_editorial_send_with_attachments",
+              {
+                p_request_id: attempt.requestId,
+                p_conversation_id: attempt.conversationId,
+                p_body: attempt.body,
+                p_attachment_ids: attempt.attachmentIds
+              }
+            )
+          : await supabase.rpc(
+              "forum_send_private_message_once",
+              {
+                p_request_id: attempt.requestId,
+                p_recipient_id: attempt.recipientId,
+                p_body: attempt.body,
+                p_attachment_ids: attempt.attachmentIds
+              }
+            );
 
       if (!activeSession.current) return;
 
@@ -2141,10 +2349,38 @@ export default function PrivateChat({
 
       const code = sendError?.message ?? "";
 
+      if (
+        attempt.kind === "editorial" &&
+        (
+          code.includes("CONVERSATION_UNAVAILABLE") ||
+          code.includes("EDITORIAL_MESSAGES_DISABLED") ||
+          code.includes("EDITORIAL_USER_BLOCKED") ||
+          code.includes("EDITORIAL_PERSONA_UNAVAILABLE") ||
+          code.includes("INVALID_MESSAGE")
+        )
+      ) {
+        resetSendAttempt();
+        setError("Изпращането на съобщения в този разговор не е достъпно.");
+        return;
+      }
+
+      if (
+        attempt.kind === "editorial" &&
+        (
+          code.includes("REQUEST_CONTENT_MISMATCH") ||
+          code.includes("REQUEST_MESSAGE_UNAVAILABLE")
+        )
+      ) {
+        setUncertainDelivery();
+        return;
+      }
+
       // A definitive database rejection means that
       // the current transaction did not commit.
 
       if (
+        (attempt.kind === "editorial" &&
+          code.includes("INVALID_ATTACHMENT")) ||
         code.includes(
           "PRIVATE_ATTACHMENT_UNAVAILABLE"
         ) ||
@@ -2338,7 +2574,149 @@ export default function PrivateChat({
 
   }
 
+  async function closeEditorialConversation() {
+    if (
+      !isEditorial ||
+      !conversationId ||
+      editorialClosed ||
+      busy ||
+      sendLock.current ||
+      photoLock.current ||
+      pendingSend.current ||
+      !activeSession.current
+    ) return;
+
+    if (!window.confirm(
+      "Да прекратим ли този разговор? Историята ще остане достъпна."
+    )) return;
+
+    sendLock.current = true;
+    setBusy(true);
+
+    try {
+      const result = await supabase.rpc(
+        "forum_editorial_close_conversation",
+        { p_conversation_id: conversationId }
+      );
+
+      if (!activeSession.current) return;
+
+      if (result.error || result.data !== true) {
+        setError("Разговорът не може да бъде прекратен.");
+        return;
+      }
+
+      clearPhotos(true);
+      setBody("");
+      setMenuOpen(false);
+      await loadInbox();
+
+    } finally {
+      sendLock.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function toggleEditorialConsent() {
+    if (
+      !isEditorial ||
+      !conversationId ||
+      !activeSession.current ||
+      busy
+    ) return;
+
+    const allowed =
+      activeConversation?.ai_processing_allowed === true;
+
+    if (
+      !allowed &&
+      (
+        editorialClosed ||
+        editorialBlocked ||
+        !editorialBlockReady
+      )
+    ) return;
+
+    if (
+      !allowed &&
+      !window.confirm(
+        "Разрешаваш ли обработване на прегледани откъси от съобщенията ти чрез OpenAI за подготовка на отговори? Разрешението е доброволно и може да бъде оттеглено."
+      )
+    ) return;
+
+    setBusy(true);
+
+    try {
+      const response = await supabase.rpc(
+        "forum_editorial_set_ai_consent",
+        {
+          p_conversation_id: conversationId,
+          p_allowed: !allowed
+        }
+      );
+
+      if (!activeSession.current) return;
+
+      if (response.error || response.data !== true) {
+        setError("Настройката не може да бъде променена.");
+        return;
+      }
+
+      await loadInbox();
+      setMenuOpen(false);
+
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function toggleBlock() {
+    if (isEditorial) {
+      if (
+        !conversationId ||
+        !editorialBlockReady ||
+        !activeSession.current ||
+        busy ||
+        sendLock.current
+      ) return;
+
+      const next = !editorialBlocked;
+
+      if (
+        next &&
+        !window.confirm(
+          "Искаш ли да блокираш този участник?"
+        )
+      ) return;
+
+      setBusy(true);
+
+      try {
+        const response = await supabase.rpc(
+          "forum_editorial_set_user_block",
+          {
+            p_conversation_id: conversationId,
+            p_blocked: next
+          }
+        );
+
+        if (!activeSession.current) return;
+
+        if (response.error || response.data !== true) {
+          setError("Настройката не може да бъде променена.");
+          return;
+        }
+
+        setEditorialBlocked(next);
+        await loadInbox();
+        setMenuOpen(false);
+
+      } finally {
+        setBusy(false);
+      }
+
+      return;
+    }
 
     if (
       !recipient ||
@@ -2412,7 +2790,7 @@ export default function PrivateChat({
 
 
 
-    <div className="grid gap-4 md:grid-cols-[320px_minmax(0,1fr)]">
+    <div data-clarity-mask="true" className="grid gap-4 md:grid-cols-[320px_minmax(0,1fr)]">
 
       {reportTarget && (
 
@@ -2735,6 +3113,7 @@ export default function PrivateChat({
                   userId={personId}
                   username={person?.username}
                   hasAvatar={!!person?.has_avatar}
+                  editorialAvatarUrl={person?.editorial_avatar_url}
                   version={person?.updated_at}
                   size="small"
                 />
@@ -2897,6 +3276,7 @@ export default function PrivateChat({
                 userId={recipient}
                 username={currentProfile?.username}
                 hasAvatar={!!currentProfile?.has_avatar}
+                editorialAvatarUrl={currentProfile?.editorial_avatar_url}
                 version={currentProfile?.updated_at}
               />
 
@@ -2934,14 +3314,61 @@ export default function PrivateChat({
 
 
 
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => void toggleBlock()}
-                    className="block w-full rounded-lg p-3 text-left text-sm text-red-700 hover:bg-red-50"
-                  >
-                    {blocked ? "Отблокирай" : "Блокирай"}
-                  </button>
+                  {isEditorial ? (
+                    <>
+                      <p className="px-3 py-2 text-xs text-[#60757b]">
+                        Разговор с редакционен профил
+                      </p>
+                      <button
+                        type="button"
+                        disabled={
+                          busy ||
+                          (
+                            editorialClosed &&
+                            !activeConversation?.ai_processing_allowed
+                          )
+                        }
+                        onClick={() => void toggleEditorialConsent()}
+                        className="block w-full rounded-lg p-3 text-left text-sm text-[#14596a] hover:bg-[#edf5f6]"
+                      >
+                        {activeConversation?.ai_processing_allowed
+                          ? "Оттегли AI разрешението"
+                          : "Разреши AI подпомагане"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={
+                          busy ||
+                          !editorialBlockReady
+                        }
+                        onClick={() => void toggleBlock()}
+                        className="block w-full rounded-lg p-3 text-left text-sm text-red-700 hover:bg-red-50"
+                      >
+                        {editorialBlocked
+                          ? "Отблокирай"
+                          : "Блокирай"}
+                      </button>
+                      {!editorialClosed && (
+                        <button
+                          type="button"
+                          disabled={busy || photoBusy || sendUncertain}
+                          onClick={() => void closeEditorialConversation()}
+                          className="block w-full rounded-lg p-3 text-left text-sm text-red-700 hover:bg-red-50"
+                        >
+                          Прекрати разговора
+                        </button>
+                      )}
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => void toggleBlock()}
+                      className="block w-full rounded-lg p-3 text-left text-sm text-red-700 hover:bg-red-50"
+                    >
+                      {blocked ? "Отблокирай" : "Блокирай"}
+                    </button>
+                  )}
 
                 </div>
 
@@ -3016,7 +3443,9 @@ export default function PrivateChat({
                           {attachments[item.id].map(photo => {
 
                             const url =
-                              "/api/forum/messages/media/" +
+                              (isEditorial
+                                ? "/api/forum/editorial-files/"
+                                : "/api/forum/messages/media/") +
                               encodeURIComponent(photo.id);
 
                             if (
@@ -3028,7 +3457,9 @@ export default function PrivateChat({
                                 <a
                                   key={photo.id}
                                   href={
-                                    "/api/forum/messages/documents/" +
+                                    (isEditorial
+                                      ? "/api/forum/editorial-files/"
+                                      : "/api/forum/messages/documents/") +
                                     encodeURIComponent(photo.id)
                                   }
                                   download={
@@ -3137,6 +3568,11 @@ export default function PrivateChat({
                           ? "text-[#d5edf1]"
                           : "text-[#60757b]")
                       }>
+                        {item.ai_assisted && !own && (
+                          <span className="mr-2">
+                            AI подпомогнат отговор
+                          </span>
+                        )}
                         {dateLabel(item.created_at)}
                         {" · "}
                         {timeLabel(item.created_at)}
@@ -3286,7 +3722,27 @@ export default function PrivateChat({
 
           )}
 
-          {blocked ? (
+          {isEditorial && !editorialBlockReady ? (
+            <div className="p-4 text-center text-sm text-[#60757b]">
+              Проверка на достъпа до разговора...
+            </div>
+          ) : isEditorial && editorialBlocked ? (
+            <div className="p-4 text-center text-sm text-[#60757b]">
+              Блокирал си този потребител.
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void toggleBlock()}
+                className="ml-2 font-bold text-[#177f98]"
+              >
+                Отблокирай
+              </button>
+            </div>
+          ) : editorialClosed ? (
+            <div className="p-4 text-center text-sm text-[#60757b]">
+              Разговорът е затворен.
+            </div>
+          ) : blocked ? (
 
             <div className="p-4 text-center text-sm text-[#60757b]">
               Блокирал си този потребител.

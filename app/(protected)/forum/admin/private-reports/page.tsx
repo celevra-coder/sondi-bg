@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase-server";
 import { createAdminClient } from "@/lib/supabase-admin";
 
 import ReviewForm from "./ReviewForm";
+import EditorialReviewForm from "./EditorialReviewForm";
 
 export const dynamic = "force-dynamic";
 
@@ -74,6 +75,16 @@ export default async function PrivateReportsPage({
   // after verifying the current user's role.
 
   const admin = createAdminClient();
+
+  const editorialReports = await admin
+    .from("forum_editorial_message_reports")
+    .select(
+      "id,reporter_id,persona_id,reason,details,message_snapshot,message_created_at,ai_assisted,status,created_at,reviewed_at,moderator_note",
+      { count: "exact" }
+    )
+    .eq("status", "pending")
+    .order("created_at", { ascending: false })
+    .limit(100);
 
   const query = await searchParams;
 
@@ -265,6 +276,83 @@ export default async function PrivateReportsPage({
           Останалата лична кореспонденция
           не е включена в този панел.
         </p>
+
+        <section className="mb-6 rounded-2xl border border-[#d9e7e9] bg-white p-5">
+
+          <h2 className="text-lg font-bold text-[#14596a]">
+            Сигнали за редакционни разговори
+          </h2>
+
+          <p className="mt-1 text-sm text-[#60757b]">
+            Чакащи преглед: {editorialReports.count ?? 0}
+          </p>
+
+          {editorialReports.error ? (
+            <p className="mt-3 text-red-700">
+              Сигналите не могат да бъдат заредени.
+            </p>
+          ) : !editorialReports.data?.length ? (
+            <p className="mt-3 text-sm text-[#60757b]">
+              Няма чакащи сигнали.
+            </p>
+          ) : (
+            <div className="mt-4 grid gap-4">
+              {editorialReports.data.map(report => (
+                <article
+                  key={report.id}
+                  className="rounded-xl border border-[#d9e7e9] p-4"
+                >
+                  <h3 className="font-bold text-[#14596a]">
+                    {reasons[report.reason] ?? "Сигнал"}
+                  </h3>
+
+                  <p className="mt-2 text-xs text-[#60757b]">
+                    {dateLabel(report.created_at)}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap gap-4 text-sm">
+                    {report.reporter_id && (
+                      <Link
+                        href={"/forum/user/" + report.reporter_id}
+                        className="font-bold text-[#177f98]"
+                      >
+                        Докладващ потребител
+                      </Link>
+                    )}
+
+                    {report.persona_id && (
+                      <Link
+                        href={"/forum/editorial/" + report.persona_id}
+                        className="font-bold text-[#177f98]"
+                      >
+                        Докладван участник
+                      </Link>
+                    )}
+                  </div>
+
+                  <p className="mt-3 whitespace-pre-wrap break-words rounded-xl bg-[#f5fafa] p-4">
+                    {report.message_snapshot}
+                  </p>
+
+                  {report.ai_assisted && (
+                    <p className="mt-2 text-xs text-[#60757b]">
+                      AI подпомогнат отговор
+                    </p>
+                  )}
+
+                  {report.details && (
+                    <p className="mt-3 whitespace-pre-wrap break-words text-sm">
+                      {report.details}
+                    </p>
+                  )}
+
+                  <EditorialReviewForm reportId={report.id} />
+                </article>
+              ))}
+            </div>
+          )}
+
+        </section>
 
         <nav className="mb-5 flex flex-wrap gap-2">
 

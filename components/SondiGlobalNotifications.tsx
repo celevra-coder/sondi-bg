@@ -60,7 +60,7 @@ export default function SondiGlobalNotifications({
           await Promise.all([
 
             supabase.rpc(
-              "forum_private_unread_count"
+              "forum_unified_unread_count"
             ),
 
             supabase
@@ -153,6 +153,24 @@ export default function SondiGlobalNotifications({
             event: "*",
             schema: "public",
             table: "forum_private_messages"
+          },
+          scheduleRefresh
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "forum_editorial_messages"
+          },
+          scheduleRefresh
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "forum_editorial_messages"
           },
           scheduleRefresh
         )

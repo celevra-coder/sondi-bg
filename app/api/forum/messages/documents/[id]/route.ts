@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase-server";
+import { getEditorialFile } from "@/lib/sondi-forum-editorial-files";
 import { createAdminClient } from "@/lib/supabase-admin";
 
 import {
@@ -56,11 +57,12 @@ export async function GET(
     .eq("id", id)
     .maybeSingle();
 
-  if (
-    allowed.error ||
-    !allowed.data?.message_id
-  ) {
+  if (allowed.error) {
     return unavailable();
+  }
+
+  if (!allowed.data?.message_id) {
+    return getEditorialFile(id, true);
   }
 
   const admin = createAdminClient();

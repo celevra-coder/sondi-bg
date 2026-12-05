@@ -35,7 +35,7 @@ export default function MessageBell() {
       const expectedUser = userId;
 
       const { data, error } = await supabase.rpc(
-        "forum_private_unread_count"
+        "forum_unified_unread_count"
       );
 
       if (
@@ -108,6 +108,24 @@ export default function MessageBell() {
             event: "UPDATE",
             schema: "public",
             table: "forum_private_messages"
+          },
+          scheduleRefresh
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "INSERT",
+            schema: "public",
+            table: "forum_editorial_messages"
+          },
+          scheduleRefresh
+        )
+        .on(
+          "postgres_changes",
+          {
+            event: "UPDATE",
+            schema: "public",
+            table: "forum_editorial_messages"
           },
           scheduleRefresh
         )

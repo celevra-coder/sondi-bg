@@ -658,10 +658,10 @@ export default async function ForumPage({
             независими потребителски отзиви.
             {" "}
             <Link
-              href="/forum/editorial-messages"
+              href="/forum/messages"
               className="font-semibold underline"
             >
-              Редакционни разговори
+              Лични разговори
             </Link>
           </p>
 

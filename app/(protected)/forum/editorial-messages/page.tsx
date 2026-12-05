@@ -80,10 +80,28 @@ export default async function EditorialMessagesPage({
 
   const conversation = active?.data;
 
+  if (active?.data) {
+    redirect(
+      "/forum/messages?to=" +
+      encodeURIComponent(active.data.persona_id)
+    );
+  }
+
   const requestedPersona =
     UUID.test(params.persona ?? "")
       ? params.persona
       : undefined;
+
+  const existingConversation = (conversations.data ?? []).find(
+    item => item.persona_id === requestedPersona
+  );
+
+  if (existingConversation) {
+    redirect(
+      "/forum/messages?to=" +
+      encodeURIComponent(existingConversation.persona_id)
+    );
+  }
 
   const profiles =
     await loadEditorialPublicProfiles([

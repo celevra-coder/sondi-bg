@@ -201,6 +201,103 @@ async function processPrivateDocuments(
 
 }
 
+async function processEditorialAttachmentCleanup() {
+
+  const admin = createAdminClient();
+  const started = Date.now();
+
+  try {
+
+    const expired = await admin.rpc(
+      "forum_expire_editorial_attachments",
+      { p_limit: 100 }
+    );
+
+    if (expired.error) {
+      console.error("EDITORIAL_ATTACHMENT_EXPIRATION_FAILED");
+      return;
+    }
+
+    const jobs = await admin
+      .from("forum_editorial_attachment_cleanup")
+      .select("bucket_id,storage_path,attempts")
+      .lte("next_attempt_at", new Date().toISOString())
+      .lte(
+        "created_at",
+        new Date(Date.now() - 3 * 3600000).toISOString()
+      )
+      .order("created_at")
+      .limit(20);
+
+    if (jobs.error) return;
+
+    for (const job of jobs.data ?? []) {
+
+      if (Date.now() - started > 8000) break;
+
+      try {
+
+        if (![
+          "forum-editorial-images",
+          "forum-editorial-documents"
+        ].includes(job.bucket_id)) {
+          throw new Error("INVALID_BUCKET");
+        }
+
+        if (!/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.(webp|bin)$/i
+          .test(job.storage_path)) {
+          throw new Error("INVALID_PATH");
+        }
+
+        const reference = await admin
+          .from("forum_editorial_attachments")
+          .select("id", { count: "exact", head: true })
+          .eq("storage_path", job.storage_path);
+
+        if (
+          reference.error ||
+          reference.count === null
+        ) throw new Error("REFERENCE_CHECK_FAILED");
+
+        if (reference.count > 0) continue;
+
+        const removed = await admin.storage
+          .from(job.bucket_id)
+          .remove([job.storage_path]);
+
+        if (removed.error) {
+          throw new Error("STORAGE_REMOVE_FAILED");
+        }
+
+        const completed = await admin
+          .from("forum_editorial_attachment_cleanup")
+          .delete()
+          .eq("bucket_id", job.bucket_id)
+          .eq("storage_path", job.storage_path);
+
+        if (completed.error) {
+          throw new Error("QUEUE_UPDATE_FAILED");
+        }
+
+      } catch {
+
+        await admin
+          .from("forum_editorial_attachment_cleanup")
+          .update({
+            attempts: Number(job.attempts ?? 0) + 1,
+            next_attempt_at:
+              new Date(Date.now() + 3600000).toISOString()
+          })
+          .eq("bucket_id", job.bucket_id)
+          .eq("storage_path", job.storage_path);
+      }
+    }
+
+  } catch {
+    console.error("EDITORIAL_ATTACHMENT_CLEANUP_FAILED");
+  }
+}
+
 export async function processForumPrivateImageCleanup(
   limit = 20
 ) {
@@ -225,6 +322,8 @@ export async function processForumPrivateImageCleanup(
   };
 
   const started = Date.now();
+
+  await processEditorialAttachmentCleanup();
 
   // Expire technical send receipts older than seven days.
   // Original messages and images remain untouched.
