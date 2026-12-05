@@ -55,9 +55,11 @@ export default function DeleteAccountPage() {
           Изтриването е необратимо. След обработването на заявката
           ще загубите достъп до акаунта и свързаното с него съдържание.
           Изтеглете необходимите документи предварително.
-          Проверете и прекратете активните си абонаменти чрез
-          съответния платежен доставчик. Самото подаване на заявка
-          не прекратява автоматично абонаментите.
+          SONDI.BG е безплатна платформа и не изисква
+          платен абонамент. При въпроси относно евентуални
+          предходни платежни отношения се свържете с info@sondi.bg.
+          Ако имате стар активен абонамент при външен доставчик,
+          той трябва да бъде прекратен отделно.
         </section>
 
         <section className="mt-8 text-[#526c73]">
@@ -108,8 +110,12 @@ export default function DeleteAccountPage() {
             analyses, profiles, messages and uploaded content are
             subject to deletion, except where retention is legally
             justified. Requests are processed within applicable
-            legal time limits. Active subscriptions should be
-            cancelled separately.
+            legal time limits. SONDI.BG is free to use and
+            does not require paid subscriptions. Any legacy
+            subscription still active with an external
+            payment provider must be cancelled separately.
+            For questions about historical payment arrangements,
+            contact info@sondi.bg.
           </p>
         </section>
 

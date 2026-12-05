@@ -286,7 +286,7 @@ export default function MobileProfile({
 
               {!account.google_play_subscription && account.subscription && (
                 <p className="mt-2 text-sm">
-                  Абонамент: {account.subscription.plan === "yearly"
+                  {account.public_free_access ? "Предходен абонамент: " : "Абонамент: "}{account.subscription.plan === "yearly"
                     ? "Годишен"
                     : "Месечен"}
                   {" - "}{account.subscription.status}
@@ -298,7 +298,8 @@ export default function MobileProfile({
             {account.google_play_subscription && (
               <div className="rounded-2xl border border-[#cde5eb] bg-white p-4 text-sm">
                 <p className="font-semibold text-[#177f98]">
-                  Google Play - {account.google_play_subscription.plan === "yearly" ? "Годишен" : "Месечен"} абонамент
+                  {account.public_free_access ? "Предходен абонамент в Google Play – " : "Google Play – "}
+                  {account.google_play_subscription.plan === "yearly" ? "годишен" : "месечен"}
                 </p>
                 <p className="mt-2">
                   Достъп до: {new Date(account.google_play_subscription.current_period_end).toLocaleDateString("bg-BG")}

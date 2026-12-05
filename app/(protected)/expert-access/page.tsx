@@ -919,7 +919,7 @@ export default function ExpertAccessPage() {
           status?.authenticated &&
           !status.admin && (
             <>
-              {status?.unlimited && (
+              {!status.public_free_access && status?.unlimited && (
                 <div className="mt-8 rounded-2xl border border-[#b9dfd4] bg-[#eaf8f3] px-5 py-4 text-sm text-[#17634f]">
                   <div className="font-bold">
                     {"SONDI EXPERT \u0430\u043a\u0442\u0438\u0432\u0435\u043d"}

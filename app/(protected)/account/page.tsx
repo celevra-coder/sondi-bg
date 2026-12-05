@@ -1618,7 +1618,10 @@ export default function AccountPage() {
         {!loading &&
           expertData &&
           !expertData.admin &&
-          (expertData.payment_v2_enabled || expertData.billing_customer_available || subscription !== null) && (
+          ((!expertData.public_free_access && expertData.payment_v2_enabled) ||
+            expertData.billing_customer_available ||
+            subscription !== null ||
+            expertData.paid_balance_cents > 0) && (
 
           <section className="mt-8 rounded-[24px] border border-[#d9e7e9] bg-[#f7fbfb] p-5 sm:p-6">
 
@@ -1628,9 +1631,11 @@ export default function AccountPage() {
 
             <h2 className="mt-2 text-2xl font-bold text-[#173f48]">
 
-              {expertData.unlimited
-                ? "Активен EXPERT достъп"
-                : "Вашият EXPERT достъп"}
+              {expertData.public_free_access
+                ? "Предходни платежни отношения"
+                : expertData.unlimited
+                  ? "Активен EXPERT достъп"
+                  : "Вашият EXPERT достъп"}
 
             </h2>
 
@@ -1640,17 +1645,19 @@ export default function AccountPage() {
 
                 <div className="text-lg font-bold text-[#173f48]">
 
+                  {expertData.public_free_access ? "Предходен абонамент – " : ""}
                   {subscription.plan === "yearly"
-                    ? "Годишен абонамент"
-                    : "Месечен абонамент"}
+                    ? "годишен"
+                    : "месечен"}
 
                 </div>
 
                 <div>
 
-                  {subscription.plan === "yearly"
-                    ? "35 EUR / година"
-                    : "5 EUR / месец"}
+                  {!expertData.public_free_access &&
+                    (subscription.plan === "yearly"
+                      ? "35 EUR / година"
+                      : "5 EUR / месец")}
 
                 </div>
 
@@ -1721,7 +1728,7 @@ export default function AccountPage() {
 
             )}
 
-            {expertData.unlimited && (
+            {!expertData.public_free_access && expertData.unlimited && (
 
               <div className="mt-4 rounded-xl border border-[#b9dfd4] bg-[#eaf8f3] p-4 text-sm font-bold text-[#17634f]">
 
