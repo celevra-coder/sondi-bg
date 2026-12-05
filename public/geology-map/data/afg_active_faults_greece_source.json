@@ -1,0 +1,26 @@
+{
+    "dataset":  "AFG - Active Faults Greece",
+    "version":  "AFG_v1_2025",
+    "authors":  [
+                    "John G. Begg",
+                    "Vasiliki Mouslopoulou",
+                    "David Heron",
+                    "Andy Nicol"
+                ],
+    "year":  2025,
+    "scale":  "1:25000",
+    "license":  "CC BY 4.0",
+    "license_url":  "https://creativecommons.org/licenses/by/4.0/",
+    "dataset_doi":  "https://doi.org/10.5880/fidgeo.2025.047",
+    "publication_doi":  "https://doi.org/10.1038/s41597-025-06283-z",
+    "service_url":  "https://services2.arcgis.com/T7iULq65Kp9Elquk/arcgis/rest/services/Active_Faults_Greece/FeatureServer/0",
+    "retrieved_at":  "2026-12-05T17:54:20.8499307Z",
+    "feature_count":  3814,
+    "coordinate_system":  "WGS84 / EPSG:4326",
+    "modifications":  [
+                          "Converted to GeoJSON",
+                          "Added SONDI source identification",
+                          "Preserved original source attributes",
+                          "Requested original geometries without simplification"
+                      ]
+}

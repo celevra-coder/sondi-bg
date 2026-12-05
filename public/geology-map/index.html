@@ -12497,6 +12497,169 @@ async function loadFaults(){
 
     gemLayer.addTo(faultsLayer);
 
+    // SONDI_GREECE_FAULTS_VISUAL_ONLY
+    // Separate visualization; no analytical index changes.
+
+    try {
+
+      const afgResponse = await fetch(
+        "/geology-map/data/afg_active_faults_greece.geojson"
+      );
+
+      if (!afgResponse.ok) {
+        throw new Error(
+          "AFG HTTP " + afgResponse.status
+        );
+      }
+
+      const afgData = await afgResponse.json();
+
+      if (
+        afgData.type !== "FeatureCollection" ||
+        !Array.isArray(afgData.features)
+      ) {
+        throw new Error("INVALID_AFG_DATA");
+      }
+
+      const afgActivityLabels = {
+        "active": "\u0410\u043a\u0442\u0438\u0432\u0435\u043d",
+        "probably active": "\u0412\u0435\u0440\u043e\u044f\u0442\u043d\u043e \u0430\u043a\u0442\u0438\u0432\u0435\u043d",
+        "historically active": "\u0418\u0441\u0442\u043e\u0440\u0438\u0447\u0435\u0441\u043a\u0438 \u0430\u043a\u0442\u0438\u0432\u0435\u043d",
+        "uncertain": "\u041d\u0435\u043e\u043f\u0440\u0435\u0434\u0435\u043b\u0435\u043d\u0430 \u0430\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442"
+      };
+
+      const afgLayer = L.geoJSON(afgData, {
+
+        pane: gemLayer.options.pane || "overlayPane",
+
+        style: feature => {
+
+          const activity =
+            String(feature.properties?.Activity || "");
+
+          const existingStyle =
+            typeof gemLayer.options.style === "function"
+              ? gemLayer.options.style(feature)
+              : gemLayer.options.style || {};
+
+          return {
+            ...existingStyle,
+            weight: 2,
+            fill: false,
+            opacity: activity === "uncertain" ? 0.55 : 0.9,
+            dashArray:
+              activity === "probably active" ||
+              activity === "uncertain"
+                ? "5 4"
+                : null
+          };
+        },
+
+        onEachFeature: (feature, layer) => {
+
+          const p = feature.properties || {};
+
+          const popup = document.createElement("div");
+
+          popup.style.minWidth = "200px";
+
+          const title = document.createElement("strong");
+
+          title.textContent =
+            p.FaultName || "AFG Greece";
+
+          popup.appendChild(title);
+
+          function row(label, value) {
+
+            if (
+              value === null ||
+              value === undefined ||
+              value === "" ||
+              value === "na"
+            ) return;
+
+            const element = document.createElement("div");
+
+            element.style.marginTop = "5px";
+
+            element.textContent =
+              label + ": " + String(value);
+
+            popup.appendChild(element);
+          }
+
+          row(
+            "\u0410\u043a\u0442\u0438\u0432\u043d\u043e\u0441\u0442",
+            afgActivityLabels[p.Activity] || p.Activity
+          );
+
+          row(
+            "\u0420\u0430\u0437\u043b\u043e\u043c\u043d\u0430 \u0441\u0438\u0441\u0442\u0435\u043c\u0430",
+            p.FaultSyst
+          );
+
+          row(
+            "\u0422\u0438\u043f",
+            p.Type
+          );
+
+          row(
+            "\u0414\u044a\u043b\u0436\u0438\u043d\u0430 (km)",
+            p.FaultL_km
+          );
+
+          row(
+            "\u041f\u043e\u0441\u043e\u043a\u0430",
+            p.DipDir
+          );
+
+          row(
+            "\u041b\u0438\u0442\u0435\u0440\u0430\u0442\u0443\u0440\u0430",
+            p.Literature
+          );
+
+          row(
+            "\u0418\u0437\u0442\u043e\u0447\u043d\u0438\u043a",
+            "AFG v1 2025 - Begg, Mouslopoulou, Heron, Nicol"
+          );
+
+          const source = document.createElement("a");
+
+          source.href =
+            "/geology-map/data/afg_active_faults_greece_source.json";
+
+          source.target = "_blank";
+          source.rel = "noopener noreferrer";
+          source.textContent = "AFG / CC BY 4.0";
+
+          popup.appendChild(source);
+
+          layer.bindPopup(popup, {
+            maxWidth: 360
+          });
+        }
+      });
+
+      afgLayer.addTo(faultsLayer);
+
+      console.info(
+        "SONDI AFG Greece:",
+        afgData.features.length
+      );
+
+    } catch (afgError) {
+
+      console.warn(
+        "AFG Greece visualization unavailable",
+        afgError
+      );
+
+    }
+
+    // END SONDI_GREECE_FAULTS_VISUAL_ONLY
+
+
     if (window.innerWidth <= 700) {
       const mobileGemTouchLayer =
         L.geoJSON(
