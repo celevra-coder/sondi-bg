@@ -198,7 +198,7 @@ Generate exactly the requested number.
 
   const result = await runEditorialAI({
     operation: "persona_generation",
-    instructions,
+    instructions: instructions + "\n\n" + "ДОПЪЛНИТЕЛНИ ПРАВИЛА ЗА ИНДИВИДУАЛНОСТ:\n\nСъздавай различими редакционни персонажи.\nНякои могат да бъдат лаконични, други любопитни,\nскептични, шеговити, практични или аналитични.\n\nВ writing_style описвай конкретен речник,\nдължина на изреченията, предпочитан разговорен\nтон и умерен жаргон.\n\nНе задавай еднакъв академичен стил на всички.\n\nПерсонажите са обозначени виртуални редакционни\nучастници, а не измислени реални клиенти.", // SONDI_NATURAL_WRITING_V2
     input: JSON.stringify({
       requested_count: count,
       thematic_direction: direction
