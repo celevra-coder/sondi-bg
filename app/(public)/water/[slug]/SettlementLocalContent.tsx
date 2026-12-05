@@ -1,3 +1,4 @@
+import SettlementGeologyContent from "./SettlementGeologyContent";
 import localContentRaw from "@/data/settlements_local_content.json";
 import waterContentRaw from "@/data/settlements_water_content.json";
 
@@ -90,11 +91,10 @@ export default function SettlementLocalContent({
 
   const displayName = matchedLocal?.name || water?.name || item?.name || slug;
 
-  if (!story && !fact && !image) {
-    return null;
-  }
+  if (!story && !fact && !image) { return <SettlementGeologyContent slug={slug} />; }
 
   return (
+    <>
     <section className="border-t border-[#dbe8eb] bg-white">
       <div className="mx-auto max-w-[1320px] px-7 py-12 lg:px-10 lg:py-16">
         <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-start">
@@ -191,5 +191,7 @@ export default function SettlementLocalContent({
         </div>
       </div>
     </section>
+    <SettlementGeologyContent slug={slug} />
+    </>
   );
 }

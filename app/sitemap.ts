@@ -6,6 +6,7 @@ import { getIndexableSettlements } from "@/lib/settlements";
 const BASE_URL = "https://www.sondi.bg";
 
 const EXCLUDED_PREFIXES = [
+  "/delete-account",
   "/account",
   "/admin",
   "/login",
@@ -30,7 +31,7 @@ function getPageRoutes(dir: string, appDir: string): string[] {
     if (entry.isDirectory()) {
       if (
         entry.name.startsWith("[") ||
-        entry.name.startsWith("(") ||
+        (entry.name.startsWith("(") && entry.name !== "(public)") ||
         entry.name.startsWith("_")
       ) {
         continue;
@@ -46,9 +47,9 @@ function getPageRoutes(dir: string, appDir: string): string[] {
 
     const relativeDir = path.relative(appDir, dir);
     const route =
-      relativeDir === ""
+      relativeDir === "" || relativeDir === "(public)"
         ? "/"
-        : "/" + relativeDir.split(path.sep).join("/");
+        : "/" + relativeDir.split(path.sep).filter((part) => part !== "(public)").join("/");
 
     const excluded =
       route === "/geology" ||

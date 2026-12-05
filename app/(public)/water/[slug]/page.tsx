@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import WaterCityClarityTracker from "./WaterCityClarityTracker";
 import SettlementLocalContent from "./SettlementLocalContent";
+import SettlementGeologyContent from "./SettlementGeologyContent";
 import waterSeoContentRaw from "@/data/settlements_water_content.json";
 
 import {
@@ -584,6 +585,7 @@ const mapParams = new URLSearchParams({
           }}
         />
         <BerkovitsaPage settlement={settlement} mapHref={mapHref} />
+        <SettlementGeologyContent slug={settlement.slug} />
         <NearbySettlementLinks settlement={settlement} />
       </>
     );
