@@ -102,3 +102,51 @@ export async function loadEditorialPublicProfiles(
 
   return result;
 }
+
+export async function loadEditorialPublicationModes(
+  topicIds: string[]
+): Promise<Map<string, "manual" | "scheduled">> {
+
+  const result = new Map<string, "manual" | "scheduled">();
+
+  const ids = [...new Set(
+    topicIds.filter(id => UUID.test(id))
+  )];
+
+  if (!ids.length) return result;
+
+  const supabase = await createClient();
+
+  for (let offset = 0; offset < ids.length; offset += 50) {
+
+    const response = await supabase
+      .from("forum_editorial_publication_modes")
+      .select("topic_id,post_id,content_type,publication_mode")
+      .in("topic_id", ids.slice(offset, offset + 50));
+
+    if (response.error) {
+      console.error(
+        "EDITORIAL_PUBLICATION_MODE_LOAD_FAILED",
+        response.error.code
+      );
+      continue;
+    }
+
+    for (const row of response.data ?? []) {
+
+      const id = row.content_type === "topic"
+        ? row.topic_id
+        : row.post_id;
+
+      if (
+        typeof id === "string" &&
+        UUID.test(id) &&
+        ["manual", "scheduled"].includes(row.publication_mode)
+      ) {
+        result.set(id, row.publication_mode);
+      }
+    }
+  }
+
+  return result;
+}

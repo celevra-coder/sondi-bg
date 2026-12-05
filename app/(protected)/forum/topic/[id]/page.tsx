@@ -1,5 +1,5 @@
 import EditorialAuthor from "../../EditorialAuthor";
-import { loadEditorialPublicProfiles } from "@/lib/sondi-forum-editorial-public";
+import { loadEditorialPublicProfiles, loadEditorialPublicationModes } from "@/lib/sondi-forum-editorial-public";
 import MessageBell from "@/app/(protected)/forum/MessageBell";
 import UserChatLink from "@/app/(protected)/forum/UserChatLink";
 import {
@@ -216,6 +216,10 @@ export default async function ForumTopicPage({
         .eq("status", "published")
         .in("id", parentIds)
     : null;
+
+  const editorialModes = await loadEditorialPublicationModes(
+    [topic.id]
+  );
 
   const editorialProfiles =
     await loadEditorialPublicProfiles([
@@ -465,7 +469,7 @@ export default async function ForumTopicPage({
 
 
       {topic.editorial_persona_id ? (
-  <EditorialAuthor profile={editorialTopicProfile} />
+  <EditorialAuthor profile={editorialTopicProfile} compactIdentity publicationMode={editorialModes.get(topic.id)} />
 ) : (
   <>
 {author?.user_id ? (
@@ -696,7 +700,7 @@ export default async function ForumTopicPage({
 
       {post.editorial_persona_id ? (
   <EditorialAuthor
-    profile={editorialProfiles.get(post.editorial_persona_id)}
+    profile={editorialProfiles.get(post.editorial_persona_id)} compactIdentity publicationMode={editorialModes.get(post.id)}
   />
 ) : (
 <span className="inline-flex flex-wrap items-center gap-2">

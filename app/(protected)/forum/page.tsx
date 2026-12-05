@@ -11,7 +11,7 @@ import { Fragment } from "react";
 import SondiAdSlot from "@/components/SondiAdSlot";
 import ForumAvatar from "./ForumAvatar";
 import EditorialAuthor from "./EditorialAuthor";
-import { loadEditorialPublicProfiles } from "@/lib/sondi-forum-editorial-public";
+import { loadEditorialPublicProfiles, loadEditorialPublicationModes } from "@/lib/sondi-forum-editorial-public";
 import NotificationBell from "./NotificationBell";
 import AdminLink from "./AdminLink";
 import { createClient } from "@/lib/supabase-server";
@@ -130,6 +130,12 @@ export default async function ForumPage({
   }
 
   const discussions = await discussionsQuery;
+
+  const editorialModes = await loadEditorialPublicationModes(
+    (discussions.data ?? [])
+      .filter(topic => !!topic.editorial_persona_id)
+      .map(topic => topic.id)
+  );
 
   const editorialProfiles =
     await loadEditorialPublicProfiles(
@@ -475,7 +481,7 @@ export default async function ForumPage({
                         <span className="font-semibold">
                           {isEditorial ? (
                             <EditorialAuthor
-                              profile={editorialProfile}
+                              profile={editorialProfile} compactIdentity publicationMode={editorialModes.get(topic.id)}
                               compact
                               showAvatar={false}
                             />

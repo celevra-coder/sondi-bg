@@ -56,7 +56,7 @@ function parseProposal(value: unknown): Proposal {
   if (
     username.length < 3 ||
     /[\x00-\x1f\x7f]/.test(username) ||
-    !username.startsWith("Редакция:")
+    !/^[\p{L}\p{N}][\p{L}\p{N} _.-]{2,39}$/u.test(username)
   ) {
     throw new Error("INVALID_GENERATED_USERNAME");
   }
@@ -169,8 +169,20 @@ Possible themes:
 - practical questions and educational discussions
 
 Give each character a distinct editorial role.
-Every username MUST start with "Редакция:".
-Use descriptive names rather than real identities.
+Generate varied fictional display names for
+clearly identified editorial profiles.
+
+Use a mixture of short nicknames, Latin-script
+aliases, Bulgarian first names and combinations
+of letters and numbers.
+
+Examples: Wolf, Celevra, Git, Raven, Nitro,
+Orion, Alex77, Петър, Георги, София, Мария.
+
+Names do not need to relate to the forum topic.
+Do not use thematic category names as usernames.
+Do not impersonate an existing person or account.
+Keep editorial identity explicit in the profile.
 
 Do not fabricate professional qualifications,
 customer experiences, drilling successes,
@@ -185,7 +197,7 @@ No markdown and no surrounding commentary.
 Each object must contain exactly:
 
 {
-  "username": "Редакция: тематично име",
+  "username": "fictional nickname or first name",
   "bio": "Description of editorial role",
   "personality": "Discussion approach",
   "writing_style": "Language and writing style",

@@ -1,5 +1,5 @@
 import EditorialAuthor from "../../EditorialAuthor";
-import { loadEditorialPublicProfiles } from "@/lib/sondi-forum-editorial-public";
+import { loadEditorialPublicProfiles, loadEditorialPublicationModes } from "@/lib/sondi-forum-editorial-public";
 import MessageBell from "@/app/(protected)/forum/MessageBell";
 import NotificationBell from "@/app/(protected)/forum/NotificationBell";
 import {
@@ -130,6 +130,12 @@ export default async function ForumCategoryPage({
 
   const user = auth.data.user;
 
+  const editorialModes = await loadEditorialPublicationModes(
+    (topics.data ?? [])
+      .filter(topic => !!topic.editorial_persona_id)
+      .map(topic => topic.id)
+  );
+
   const editorialProfiles =
     await loadEditorialPublicProfiles(
       (topics.data ?? []).map(
@@ -246,7 +252,7 @@ export default async function ForumCategoryPage({
                   <p className="mt-2 text-sm text-[#60757b]">
                     {topic.editorial_persona_id ? (
   <EditorialAuthor
-    profile={editorialProfiles.get(topic.editorial_persona_id)}
+    profile={editorialProfiles.get(topic.editorial_persona_id)} compactIdentity publicationMode={editorialModes.get(topic.id)}
     compact
     linkProfile={false}
   />

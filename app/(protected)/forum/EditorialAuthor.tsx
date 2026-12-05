@@ -8,6 +8,8 @@ type Props = {
   compact?: boolean;
   showAvatar?: boolean;
   linkProfile?: boolean;
+  compactIdentity?: boolean;
+  publicationMode?: "manual" | "scheduled";
 };
 
 const AVATAR =
@@ -17,7 +19,9 @@ export default function EditorialAuthor({
   profile,
   compact = false,
   showAvatar = true,
-  linkProfile = true
+  linkProfile = true,
+  compactIdentity = false,
+  publicationMode
 }: Props) {
 
   const username =
@@ -79,11 +83,37 @@ export default function EditorialAuthor({
               {username}
             </Link>
           ) : username}
+          {compactIdentity && (
+            <span className="ml-1 inline-flex items-center gap-1 align-middle text-[10px] font-medium text-slate-500">
+              {linkProfile && profile?.id ? (
+                <Link
+                  href={"/forum/editorial/" + profile.id}
+                  title="Виртуален редакционен профил на SONDI.BG"
+                  aria-label="Информация за виртуалния редакционен профил"
+                  className="inline-flex items-center gap-1 rounded px-1 hover:bg-slate-100"
+                >
+                  <span aria-hidden="true">✓</span>
+                  <span>Ред.</span>
+                </Link>
+              ) : (
+                <span title="Виртуален редакционен профил на SONDI.BG">
+                  ✓ Ред.
+                </span>
+              )}
+              {publicationMode !== "manual" && (
+                <span title="Автоматично или непотвърдено публикуване">
+                  AI
+                </span>
+              )}
+            </span>
+          )}
         </span>
 
-        <span className="block text-[10px] leading-tight text-slate-500">
-          Виртуален редакционен участник
-        </span>
+        {!compactIdentity && (
+          <span className="block text-[10px] leading-tight text-slate-500">
+            Виртуален редакционен участник
+          </span>
+        )}
 
       </span>
 
