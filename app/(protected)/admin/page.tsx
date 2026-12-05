@@ -72,6 +72,15 @@ const sections = [
     button: "Към анализа",
   },
 
+  {
+    title: "Статистика на SONDI.BG",
+    description:
+      "Използване на картите, дълбочинни анализи, Луна, регистрации, форумна активност и сравнение между периоди.",
+    href: "/admin/analytics/native",
+    icon: "📈",
+    button: "Към статистиката",
+  },
+
 ];
 
 export default async function SondiAdminCenter() {
