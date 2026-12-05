@@ -103,7 +103,7 @@ export default async function PublicForumProfile({
   // SONDI_PROFILE_PRIVACY_V1
   if (!user) notFound();
 
-  if (user.id !== id) {
+  { // SONDI_ADMIN_ONLY_REAL_PROFILE
     const membership = await supabase
       .from("admin_users")
       .select("user_id")

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { createClient } from "@/lib/supabase-server";
 
 import EditorialAuthor from "../../EditorialAuthor";
 
@@ -33,6 +34,26 @@ export default async function EditorialProfilePage({
   const query = await searchParams;
 
   if (!UUID.test(id)) notFound();
+
+  // SONDI_ADMIN_ONLY_EDITORIAL_PROFILE
+  const authClient = await createClient();
+
+  const {
+    data: { user },
+    error: authError
+  } = await authClient.auth.getUser();
+
+  if (authError || !user) notFound();
+
+  const membership = await authClient
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (membership.error || !membership.data) {
+    notFound();
+  }
 
   const profiles =
     await loadEditorialPublicProfiles([id]);
