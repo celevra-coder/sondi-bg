@@ -4,22 +4,29 @@ import Link from "next/link";
 export default function UserChatLink({
   userId,
   currentUserId,
-  expanded = false
+  expanded = false,
+  editorial = false
 }: {
   userId?: string | null;
   currentUserId?: string | null;
   expanded?: boolean;
+  editorial?: boolean;
 }) {
 
-  if (!userId || userId === currentUserId) {
+  if (!userId || (!editorial && userId === currentUserId)) {
     return null;
   }
 
   return (
     <Link
-      href={"/forum/messages?to=" + encodeURIComponent(userId)}
-      title="Изпрати лично съобщение"
-      aria-label="Изпрати лично съобщение"
+      href={
+        (editorial
+          ? "/forum/editorial-messages?persona="
+          : "/forum/messages?to=") +
+        encodeURIComponent(userId)
+      }
+      title={editorial ? "Разговор с виртуален редакционен участник" : "Изпрати лично съобщение"}
+      aria-label={editorial ? "Разговор с виртуален редакционен участник" : "Изпрати лично съобщение"}
       className={
         expanded
           ? "flex w-full items-center justify-center gap-2 rounded-xl bg-[#177f98] px-4 py-3 font-bold text-white"

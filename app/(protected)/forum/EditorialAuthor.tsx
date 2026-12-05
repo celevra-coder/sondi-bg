@@ -1,3 +1,4 @@
+import UserChatLink from "./UserChatLink";
 import type {
   EditorialPublicProfile
 } from "@/lib/sondi-forum-editorial-public";
@@ -93,6 +94,13 @@ export default function EditorialAuthor({
         )}
 
       </span>
+
+      {compactIdentity && profile?.id && (
+        <UserChatLink
+          userId={profile.id}
+          editorial
+        />
+      )}
 
     </span>
   );
