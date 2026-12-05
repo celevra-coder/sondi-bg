@@ -11,6 +11,7 @@ import { saveForumProfile } from "../actions";
 import { prepareImage } from "../MediaUpload";
 import ForumAvatar from "../ForumAvatar";
 import MediaRemove from "../MediaRemove";
+import AvatarGallery from "./AvatarGallery";
 
 type Props = {
   userId: string;
@@ -261,6 +262,11 @@ export default function IdentityForm({
               : "📷 Добави профилна снимка"}
 
           </button>
+
+          <AvatarGallery
+            disabled={busy}
+            onSelect={choosePhoto}
+          />
 
           {selected ? (
 
