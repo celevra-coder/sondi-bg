@@ -3316,9 +3316,7 @@ export default function PrivateChat({
 
                   {isEditorial ? (
                     <>
-                      <p className="px-3 py-2 text-xs text-[#60757b]">
-                        Разговор с редакционен профил
-                      </p>
+
                       <button
                         type="button"
                         disabled={
