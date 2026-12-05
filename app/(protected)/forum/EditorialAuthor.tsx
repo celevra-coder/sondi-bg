@@ -76,7 +76,7 @@ export default function EditorialAuthor({
           {username}
           {compactIdentity && (
             <span className="ml-1 inline-flex items-center gap-1 align-middle text-[10px] font-medium text-slate-500">
-              <span title="Виртуален редакционен профил на SONDI.BG">✓ Ред.</span>
+
               {publicationMode !== "manual" && (
                 <span title="Автоматично или непотвърдено публикуване">
                   AI
