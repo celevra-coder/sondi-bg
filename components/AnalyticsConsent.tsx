@@ -1,9 +1,25 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { createClient } from "@/lib/supabase-browser";
+import {
+  isSensitiveAnalyticsPath
+} from "@/lib/sondi-analytics-policy";
+
+// SONDI_ANALYTICS_NAVIGATION_V2
+import {
+  refreshAnalyticsEligibility,
+  resetAnalyticsEligibility,
+  canUseAnalytics,
+  getAnalyticsUserType,
+  clarityTag
+} from "@/lib/clarity-client";
+
+// SONDI_ANALYTICS_CONSENT_V2
 
 const CLARITY_ID = "ye4vsbb4fe";
-const STORAGE_KEY = "sondi_analytics_consent";
+const STORAGE_KEY = "sondi_analytics_consent_v2";
 
 declare global {
   interface Window {
@@ -11,7 +27,27 @@ declare global {
   }
 }
 
-function loadClarity() {
+function isRecordingReleaseEnabled(): boolean { return true; }
+async function loadClarity() {
+  if (
+    process.env.NEXT_PUBLIC_SONDI_CLARITY_ENABLED !== "true"
+  ) {
+    return;
+  }
+
+  if (!(await refreshAnalyticsEligibility())) {
+    return;
+  }
+
+  if (!canUseAnalytics()) {
+    return;
+  }
+
+  // Session recording remains disabled until
+  // navigation privacy tests are completed.
+  if (!isRecordingReleaseEnabled()) {
+    return;
+  }
   if (process.env.NEXT_PUBLIC_SONDI_CLARITY_ENABLED !== "true") {
     return;
   }
@@ -50,16 +86,41 @@ function loadClarity() {
   script.async = true;
   script.src = `https://www.clarity.ms/tag/${CLARITY_ID}`;
 
-  document.head.appendChild(script);
+    document.head.appendChild(script);
+
+  const userType = getAnalyticsUserType();
+
+  if (userType !== "unknown") {
+    clarityTag("user_type", userType);
+  }
+}
+
+function syncAnalyticsConsentCookie(
+  value: string | null
+) {
+  if (
+    !["sondi.bg","www.sondi.bg"]
+      .includes(window.location.hostname)
+  ) return;
+
+  if (value === "granted") {
+    document.cookie =
+      "sondi_analytics_consent_v2=granted; Path=/; Max-Age=15552000; SameSite=Lax; Secure";
+  } else {
+    document.cookie =
+      "sondi_analytics_consent_v2=; Path=/; Max-Age=0; SameSite=Lax; Secure";
+  }
 }
 
 export default function AnalyticsConsent() {
+  const pathname = usePathname();
   const [choice, setChoice] =
     useState<"granted" | "denied" | null>(null);
 
   useEffect(() => {
     const stored =
       window.localStorage.getItem(STORAGE_KEY);
+    syncAnalyticsConsentCookie(stored);
 
     if (
       stored === "granted" ||
@@ -68,9 +129,76 @@ export default function AnalyticsConsent() {
       setChoice(stored);
 
       if (stored === "granted") {
-        loadClarity();
+        void loadClarity();
       }
     }
+  }, []);
+
+
+  useEffect(() => {
+    resetAnalyticsEligibility();
+
+    if (!pathname || isSensitiveAnalyticsPath(pathname)) {
+      return;
+    }
+
+    void loadClarity();
+
+    return () => {
+      resetAnalyticsEligibility();
+    };
+  }, [pathname]);
+
+  useEffect(() => {
+    const supabase = createClient();
+
+    function invalidate() {
+      resetAnalyticsEligibility();
+    }
+
+    function onStorage(event: StorageEvent) {
+      if (
+        event.key === STORAGE_KEY ||
+        event.key === null
+      ) {
+        invalidate();
+
+        const stored = window.localStorage.getItem(
+          STORAGE_KEY
+        );
+    syncAnalyticsConsentCookie(stored);
+
+        setChoice(
+          stored === "granted" || stored === "denied"
+            ? stored
+            : null
+        );
+
+        if (stored === "granted") {
+          void loadClarity();
+        }
+      }
+    }
+
+    const {
+      data: { subscription }
+    } = supabase.auth.onAuthStateChange(() => {
+      invalidate();
+    });
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("popstate", invalidate);
+    window.addEventListener("hashchange", invalidate);
+    window.addEventListener("pagehide", invalidate);
+
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("popstate", invalidate);
+      window.removeEventListener("hashchange", invalidate);
+      window.removeEventListener("pagehide", invalidate);
+      invalidate();
+    };
   }, []);
 
   function saveChoice(
@@ -80,19 +208,54 @@ export default function AnalyticsConsent() {
       STORAGE_KEY,
       value
     );
+    syncAnalyticsConsentCookie(value);
 
+    resetAnalyticsEligibility();
     setChoice(value);
 
     if (value === "granted") {
-      loadClarity();
-
-      window.dispatchEvent(
-        new StorageEvent("storage", {
-          key: STORAGE_KEY,
-          newValue: value,
-        })
-      );
+      void loadClarity();
     }
+
+    window.dispatchEvent(
+      new StorageEvent("storage", {
+        key: STORAGE_KEY,
+        newValue: value
+      })
+    );
+  }
+
+  if (!pathname || isSensitiveAnalyticsPath(pathname)) {
+    return null;
+  }
+
+  if (pathname === "/cookies" && choice !== null) {
+    return (
+      <div className="fixed inset-x-0 bottom-0 z-[9999] p-4">
+        <div className="mx-auto max-w-3xl rounded-2xl border border-[#cfe0e3] bg-white p-4 shadow-xl">
+          <div className="text-sm font-bold text-[#173f48]">
+            Настройки за аналитична статистика
+          </div>
+          <p className="mt-2 text-xs">
+            Текущ избор: {choice === "granted"
+              ? "Разрешена статистика"
+              : "Само необходими технологии"}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button"
+              onClick={() => saveChoice("denied")}
+              className="rounded-xl border px-4 py-2 text-sm">
+              Отказвам аналитичната статистика
+            </button>
+            <button type="button"
+              onClick={() => saveChoice("granted")}
+              className="rounded-xl bg-[#173f48] px-4 py-2 text-sm text-white">
+              Разрешавам статистиката
+            </button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   if (choice !== null) {
@@ -108,7 +271,7 @@ export default function AnalyticsConsent() {
           </div>
 
           <p className="mt-1 max-w-2xl text-xs leading-5 text-[#617a81]">
-            {"SONDI.BG \u0438\u0437\u043f\u043e\u043b\u0437\u0432\u0430 \u0442\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438 \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u0438 \u0442\u0435\u0445\u043d\u043e\u043b\u043e\u0433\u0438\u0438. \u0421 \u0432\u0430\u0448\u0435 \u0441\u044a\u0433\u043b\u0430\u0441\u0438\u0435 \u0438\u0437\u043f\u043e\u043b\u0437\u0432\u0430\u043c\u0435 Microsoft Clarity, \u0437\u0430 \u0434\u0430 \u0430\u043d\u0430\u043b\u0438\u0437\u0438\u0440\u0430\u043c\u0435 \u043a\u0430\u043a \u0441\u0435 \u0438\u0437\u043f\u043e\u043b\u0437\u0432\u0430 \u0441\u0430\u0439\u0442\u044a\u0442 \u0438 \u0434\u0430 \u0433\u043e \u043f\u043e\u0434\u043e\u0431\u0440\u044f\u0432\u0430\u043c\u0435."}
+            {"SONDI.BG използва технически необходими технологии. С ваше съгласие отчитаме статистически събития за използването на картите, анализите, Луна и форума. Собствената статистика не включва текстове на разговори, точни координати или имейл адреси. Microsoft Clarity може да се използва за анализ на посещенията и потребителските взаимодействия след съгласие и активиране на услугата. Можете да промените избора си от страницата за бисквитки."}
             {" "}
             <a
               href="/cookies"

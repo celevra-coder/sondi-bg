@@ -19,7 +19,24 @@ export default async function AnalyticsPage() {
       <SondiAdminNavigation active="analytics"/>
       <main data-clarity-mask="true" className="min-h-screen bg-[#f2f8f8] px-4 py-8">
         <div className="mx-auto max-w-7xl">
-          <AnalyticsDashboard/>
+          <>
+  <a
+    href="/admin/analytics/native"
+    style={{
+      display:"inline-block",
+      margin:"16px 0",
+      padding:"12px 20px",
+      borderRadius:12,
+      background:"#164e63",
+      color:"#ffffff",
+      fontWeight:700,
+      textDecoration:"none"
+    }}
+  >
+    SONDI Analytics - собствена статистика
+  </a>
+<AnalyticsDashboard/>
+</>
         </div>
       </main>
     </>

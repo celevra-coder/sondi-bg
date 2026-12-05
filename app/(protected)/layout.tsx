@@ -1,3 +1,5 @@
+import AnalyticsConsent from "@/components/AnalyticsConsent";
+import NativeAnalyticsRouteTracker from "@/components/NativeAnalyticsRouteTracker";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "../globals.css";
@@ -104,6 +106,8 @@ export default function RootLayout({
 
         <AdSenseGate />
         {process.env.SONDI_LUNA_ASSISTANT_ENABLED === "1" && <LunaAssistantHost /> }
+        <AnalyticsConsent />
+        <NativeAnalyticsRouteTracker />
       </body>
     </html>
   );

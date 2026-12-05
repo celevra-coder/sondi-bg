@@ -1,5 +1,7 @@
 "use client";
 
+import { recordNativeAnalytics } from "@/lib/sondi-native-analytics-client";
+
 import {
   clarityEvent,
   clarityTag,
@@ -329,6 +331,11 @@ export default function ExpertAccessPage() {
           `/geology/report?${proParams.toString()}`
         );
       } else if (target === "depth-structure") {
+        void recordNativeAnalytics({
+          event: "depth_analysis_start",
+          section: "depth_analysis"
+        });
+
         window.location.replace(
           `/depth-structure?${proParams.toString()}`
         );
@@ -497,6 +504,13 @@ export default function ExpertAccessPage() {
             : target === "depth-structure"
               ? "/depth-structure"
               : "/pro";
+
+        if (target === "depth-structure") {
+          void recordNativeAnalytics({
+            event: "depth_analysis_reopen",
+            section: "depth_analysis"
+          });
+        }
 
         window.location.replace(
           `${path}?${reportParams.toString()}`

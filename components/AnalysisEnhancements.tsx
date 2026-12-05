@@ -1,5 +1,7 @@
 "use client";
 
+import { recordNativeAnalytics } from "@/lib/sondi-native-analytics-client";
+
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
@@ -509,6 +511,10 @@ const response=await fetch(
       ){
         throw new Error("INVALID_PDF_RESPONSE");
       }
+      void recordNativeAnalytics({
+        event: "report_download",
+        section: isLithology ? "depth_analysis" : "other"
+      });
 
       
 

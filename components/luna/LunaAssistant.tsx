@@ -1,5 +1,7 @@
 "use client";
 
+import { recordNativeAnalytics } from "@/lib/sondi-native-analytics-client";
+
 import {
   useEffect,
   useLayoutEffect,
@@ -1112,6 +1114,11 @@ export default function LunaAssistant(props: Props) {
         return;
       }
 
+      void recordNativeAnalytics({
+        event: "luna_question",
+        section: "luna"
+      }, requestId);
+
       scrollToNewAnswer.current = true;
 
       setTurns(previousTurns => {
@@ -1236,6 +1243,12 @@ export default function LunaAssistant(props: Props) {
   }, [loaded, available, open, welcomeSessionKey]);
 
   function openLunaChat() {
+    if (!open) {
+      void recordNativeAnalytics({
+        event: "luna_open",
+        section: "luna"
+      });
+    }
     finishWelcomeIntroduction();
     setWelcomeVisible(false);
     setOpen(true);
@@ -1249,6 +1262,13 @@ export default function LunaAssistant(props: Props) {
     if (!props.mobileMode || !loaded || !available) return;
 
     function handleMobileOpen() {
+      if (!open) {
+        void recordNativeAnalytics({
+          event: "luna_open",
+          section: "luna",
+          platform: "mobile_web"
+        });
+      }
       finishWelcomeIntroduction();
     setWelcomeVisible(false);
       setOpen(true);
@@ -1265,7 +1285,7 @@ export default function LunaAssistant(props: Props) {
         handleMobileOpen
       );
     };
-  }, [props.mobileMode, loaded, available]);
+  }, [props.mobileMode, loaded, available, open]);
 
   if (!loaded || !available) {
     if (!props.mobileMode) return null;

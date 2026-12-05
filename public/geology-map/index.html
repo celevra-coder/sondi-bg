@@ -670,6 +670,69 @@ html, body {
 <link rel="stylesheet"
 href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
 <!-- SONDI_REGIONAL_UI_CLEANUP_V1 -->
+<script>
+/* SONDI_MAP_ANALYTICS_EMITTER_V1 */
+(function () {
+  "use strict";
+  const events = new Set(["map_open","map_layer_select","location_search","depth_analysis_start","borehole_view","mineral_water_view"]);
+  const types = new Set(["geology","groundwater","mineral_water","faults","seismic","boreholes","monitoring","water_abstraction","hydrogeology","soil","terrain","other"]);
+  window.sondiMapAnalytics = function(eventName, mapType) {
+    try {
+      if (window.parent === window) return;
+      if (!events.has(eventName)) return;
+      if (!["sondi.bg","www.sondi.bg"].includes(location.hostname)) return;
+      if (localStorage.getItem("sondi_analytics_consent_v2") !== "granted") return;
+      if (new URLSearchParams(location.search).get("admin") === "1") return;
+      const payload = {type:"SONDI_MAP_ANALYTICS_V1",event:eventName};
+      if (mapType !== undefined) {
+        if (!types.has(mapType)) return;
+        payload.map_type = mapType;
+      }
+      window.parent.postMessage(payload, location.origin);
+    } catch {}
+  };
+  window.addEventListener("load", function() {
+    window.sondiMapAnalytics("map_open");
+  }, {once:true});
+})();
+</script>
+<script>
+/* SONDI_MAP_LAYER_ANALYTICS_V1 */
+(function () {
+  const layerTypes = Object.freeze({
+    "layer-danube-wells": "water_abstraction",
+    "layer-ordinary-wells": "water_abstraction",
+    "layer-east-aegean-wells": "water_abstraction",
+    "layer-western-aegean-wells": "water_abstraction",
+    "layer-wells": "mineral_water",
+    "layer-springs": "mineral_water",
+    "layer-monitoring": "monitoring",
+    "layer-inactive": "mineral_water",
+    "layer-other": "mineral_water",
+    "layer-bd-danube": "groundwater",
+    "layer-bd-bs": "groundwater",
+    "layer-bd-ibr": "groundwater",
+    "layer-bd-wabd": "groundwater",
+    "layer-groundwater": "groundwater",
+    "layer-research-boreholes": "boreholes",
+    "layer-geology-age": "geology",
+    "layer-quant-monitoring": "monitoring",
+    "layer-faults": "faults",
+    "layer-fault-corridors": "faults"
+  });
+  document.addEventListener("change", function(event) {
+    try {
+      if (!event.isTrusted) return;
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      if (target.type !== "checkbox") return;
+      if (!target.checked || target.disabled) return;
+      if (!Object.prototype.hasOwnProperty.call(layerTypes,target.id)) return;
+      window.sondiMapAnalytics("map_layer_select",layerTypes[target.id]);
+    } catch {}
+  }, true);
+})();
+</script>
 </head>
 <body>
 
@@ -960,7 +1023,7 @@ href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/esri-leaflet@3.0.15/dist/esri-leaflet.js"></script>
 <script>
 (function initMapClarityConsent(){
-  const STORAGE_KEY = "sondi_analytics_consent";
+  const STORAGE_KEY = "sondi_analytics_consent_v2";
   const CLARITY_ID = "ye4vsbb4fe";
 
   function loadClarity(){
@@ -7732,7 +7795,8 @@ async function loadResearchBoreholes() {
         }
       };
 
-      marker.bindPopup(
+      marker.on("popupopen",function(){window.sondiMapAnalytics("borehole_view","boreholes");});
+marker.bindPopup(
         researchBoreholePopupHtml(
           popupRecord
         ),
@@ -12916,7 +12980,8 @@ function renderMineralMarkers(){
           p
         );
 
-      m.bindPopup(
+      m.on("popupopen",function(){window.sondiMapAnalytics("mineral_water_view","mineral_water");});
+m.bindPopup(
         `<b>${mineralEsc(mineralName)}</b><br>
          <b>Тип:</b> ${mineralEsc(mineralType)}<br>
          <b>Населено място:</b> ${mineralEsc(settlement)}<br>
@@ -21858,6 +21923,7 @@ async function searchCoordinates() {
     return;
   }
 
+  window.sondiMapAnalytics("location_search");
   const coordinates = parseCoordinates(query);
 
   if (coordinates) {

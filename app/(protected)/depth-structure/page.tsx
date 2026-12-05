@@ -1,3 +1,5 @@
+import DepthAnalyticsTracker from "@/components/DepthAnalyticsTracker";
+import { resolveNationalDocumentaryRegion as resolveAnalyticsRegion } from "@/lib/sondi-national-depth-engine";
 import { getSharedLithologyProfile } from "@/lib/sondi-shared-lithology-profile";
 import { getRavnoPolePilot } from "@/lib/sondi-ravno-pole-local-pilot";
 import { resolveNationalEvidence } from "@/lib/sondi-national-evidence-engine";
@@ -774,6 +776,10 @@ const material = point.material
         borderRadius: 16,
         color: "#173f49"
       }}>
+        <DepthAnalyticsTracker
+          region="unknown"
+          outcome="unavailable"
+        />
         <h1 style={{ fontSize: 24 }}>
           Геоложки анализ
         </h1>
@@ -1562,6 +1568,30 @@ const material = point.material
   // Keep the special summary code available for future review.
   const sofiaThreeCardView = false;
 
+  // SONDI_DEPTH_NATIVE_ANALYTICS_V1
+  let analyticsRegion = "unknown";
+
+  try {
+    const regionName = resolveAnalyticsRegion(lat, lng);
+
+    if (regionName) {
+      analyticsRegion = regionName === "Sofia"
+        ? "sofia_region"
+        : regionName.toLowerCase().replace(/\s+/g, "_");
+    }
+  } catch {
+    // Analytics must not interrupt geological reports.
+  }
+
+  const analyticsOutcome =
+    exactDocumentedIntervals.length > 0
+      ? "documented" as const
+      : automaticIntervalRows.length > 0 ||
+        interimConditionalRows.length > 0 ||
+        uniqueSpatialRows.length > 0
+        ? "predicted" as const
+        : "regional" as const;
+
   const title =
     params.location_label?.trim() ||
     `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
@@ -1574,6 +1604,10 @@ const material = point.material
         padding: "36px 16px 60px",
       }}
     >
+      <DepthAnalyticsTracker
+        region={analyticsRegion}
+        outcome={analyticsOutcome}
+      />
       <section
         className="sondi-lithology-print-report"
         style={{

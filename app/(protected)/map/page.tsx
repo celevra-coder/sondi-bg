@@ -1,3 +1,4 @@
+import MapAnalyticsBridge from "@/components/MapAnalyticsBridge";
 // SONDI_FORUM_MAP_BRIDGE_V1
 import MapShareBridge from "@/app/(protected)/forum/MapShareBridge";
 import { createClient } from "@/lib/supabase-server";
@@ -198,6 +199,7 @@ export default async function GeologyPage({
         }}
       />
           <MapShareBridge />
+          <MapAnalyticsBridge />
         </>
     </>
   );
