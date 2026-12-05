@@ -240,10 +240,7 @@ export default async function ForumUsersPage({
               className="flex items-center gap-3 rounded-2xl border border-[#cde5eb] bg-white p-3 sm:p-4"
             >
 
-              <Link
-                href={"/forum/user/" + person.user_id}
-                className="flex min-w-0 flex-1 items-center gap-3"
-              >
+              <span className="flex min-w-0 flex-1 items-center gap-3">
 
                 <ForumAvatar
                   userId={person.user_id}
@@ -258,13 +255,11 @@ export default async function ForumUsersPage({
                     {person.username}
                   </strong>
 
-                  <span className="text-xs text-[#60757b]">
-                    Виж профила
-                  </span>
+
 
                 </span>
 
-              </Link>
+              </span>
 
               <Link
                 href={

@@ -5,6 +5,16 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
 
+
+type PrivateForumProfile = {
+  user_id: string;
+  username: string;
+  bio: string;
+  has_avatar: boolean | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export const dynamic = "force-dynamic";
 
 export const metadata = {
@@ -90,11 +100,24 @@ export default async function PublicForumProfile({
     data: { user }
   } = await supabase.auth.getUser();
 
+  // SONDI_PROFILE_PRIVACY_V1
+  if (!user) notFound();
+
+  if (user.id !== id) {
+    const membership = await supabase
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (membership.error || !membership.data) {
+      notFound();
+    }
+  }
+
   const profileResult = await supabase
-    .from("forum_profiles")
-    .select("user_id,username,bio,has_avatar,created_at,updated_at")
-    .eq("user_id", id)
-    .maybeSingle();
+    .rpc("forum_get_private_profile", { p_user_id: id })
+    .maybeSingle<PrivateForumProfile>();
 
   if (profileResult.error) {
     throw new Error("FORUM_PROFILE_LOAD_FAILED");
@@ -204,7 +227,7 @@ export default async function PublicForumProfile({
                 <ForumAvatar
                   userId={profile.user_id}
                   username={profile.username}
-                  hasAvatar={profile.has_avatar}
+                  hasAvatar={!!profile.has_avatar}
                   version={profile.updated_at}
                   size="large"
                 />

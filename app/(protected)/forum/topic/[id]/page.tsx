@@ -473,18 +473,14 @@ export default async function ForumTopicPage({
 ) : (
   <>
 {author?.user_id ? (
-        <Link
-          href={"/forum/user/" + author.user_id}
-          aria-label={"Профил на " + author.username}
-          className="shrink-0 rounded-full"
-        >
+        <span className="shrink-0 rounded-full">
           <ForumAvatar
               userId={author?.user_id}
               username={author?.username}
               hasAvatar={!!author?.has_avatar}
               version={author?.updated_at}
             />
-        </Link>
+        </span>
       ) : (
         <ForumAvatar
               userId={author?.user_id}
@@ -498,12 +494,9 @@ export default async function ForumTopicPage({
 
       <span className="inline-flex flex-wrap items-center gap-2">
         {author?.user_id ? (
-          <Link
-            href={"/forum/user/" + author.user_id}
-            className="hover:underline"
-          >
+          <span className="">
             {author.username}
-          </Link>
+          </span>
         ) : "Бивш потребител"}
 
         <UserChatLink
@@ -671,11 +664,7 @@ export default async function ForumTopicPage({
                 <div className="flex items-center gap-3">
 
       {post.editorial_persona_id ? null : postAuthor?.user_id ? (
-        <Link
-          href={"/forum/user/" + postAuthor.user_id}
-          aria-label={"Профил на " + postAuthor.username}
-          className="shrink-0 rounded-full"
-        >
+        <span className="shrink-0 rounded-full">
           <ForumAvatar
                     userId={postAuthor?.user_id}
                     username={postAuthor?.username}
@@ -683,7 +672,7 @@ export default async function ForumTopicPage({
                     version={postAuthor?.updated_at}
                     size="small"
                   />
-        </Link>
+        </span>
       ) : (
         <ForumAvatar
                     userId={postAuthor?.user_id}
@@ -705,12 +694,9 @@ export default async function ForumTopicPage({
 ) : (
 <span className="inline-flex flex-wrap items-center gap-2">
         {postAuthor?.user_id ? (
-          <Link
-            href={"/forum/user/" + postAuthor.user_id}
-            className="hover:underline"
-          >
+          <span className="">
             {postAuthor.username}
-          </Link>
+          </span>
         ) : "Бивш потребител"}
 
         <UserChatLink

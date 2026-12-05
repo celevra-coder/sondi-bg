@@ -215,10 +215,7 @@ export default function EmailSearch() {
 
             <article className="mt-4 flex items-center gap-3 rounded-xl border border-[#d9e7e9] p-3">
 
-              <Link
-                href={"/forum/user/" + person.user_id}
-                className="flex min-w-0 flex-1 items-center gap-3"
-              >
+              <span className="flex min-w-0 flex-1 items-center gap-3">
 
                 <ForumAvatar
                   userId={person.user_id}
@@ -233,13 +230,11 @@ export default function EmailSearch() {
                     {person.username}
                   </strong>
 
-                  <span className="text-xs text-[#60757b]">
-                    Виж профила
-                  </span>
+
 
                 </span>
 
-              </Link>
+              </span>
 
               <Link
                 href={

@@ -2891,10 +2891,7 @@ export default function PrivateChat({
               ←
             </button>
 
-            <Link
-              href={"/forum/user/" + recipient}
-              className="flex min-w-0 flex-1 items-center gap-3"
-            >
+            <span className="flex min-w-0 flex-1 items-center gap-3">
 
               <ForumAvatar
                 userId={recipient}
@@ -2917,7 +2914,7 @@ export default function PrivateChat({
 
               </span>
 
-            </Link>
+            </span>
 
             <div className="relative">
 
@@ -2935,12 +2932,7 @@ export default function PrivateChat({
 
                 <div className="absolute right-0 top-full z-10 mt-2 w-52 rounded-xl border border-[#d9e7e9] bg-white p-2 shadow-lg">
 
-                  <Link
-                    href={"/forum/user/" + recipient}
-                    className="block rounded-lg p-3 text-sm text-[#14596a] hover:bg-[#edf5f6]"
-                  >
-                    Преглед на профила
-                  </Link>
+
 
                   <button
                     type="button"

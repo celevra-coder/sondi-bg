@@ -9,6 +9,16 @@ import {
 import IdentityForm from "./IdentityForm";
 import DiscoverySettings from "./DiscoverySettings";
 
+
+type PrivateForumProfile = {
+  user_id: string;
+  username: string;
+  bio: string;
+  has_avatar: boolean | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export const dynamic = "force-dynamic";
 
 export const metadata = {
@@ -36,10 +46,8 @@ export default async function ForumProfilePage({
 
   const { data: profile, error } =
     await supabase
-      .from("forum_profiles")
-      .select("username,bio,has_avatar,updated_at")
-      .eq("user_id", user.id)
-      .maybeSingle();
+      .rpc("forum_get_private_profile", { p_user_id: user.id })
+      .maybeSingle<PrivateForumProfile>();
 
   return (
 
