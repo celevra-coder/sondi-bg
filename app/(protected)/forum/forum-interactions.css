@@ -41,21 +41,29 @@
   background: #dceff2;
 }
 
-.sondi-forum-ui .sondi-topic-main-link::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
+
+
+
+
+
+/* SONDI_CLICKABLE_TOPIC_CARD_V2 */
+
+.sondi-forum-ui .sondi-topic-card {
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: rgba(23, 127, 152, .18);
 }
 
-.sondi-forum-ui .sondi-topic-card a:not(.sondi-topic-main-link),
-.sondi-forum-ui .sondi-topic-card button,
-.sondi-forum-ui .sondi-topic-card input {
-  position: relative;
-  z-index: 2;
+.sondi-forum-ui .sondi-topic-card:hover {
+  background: #eaf5f6;
 }
 
-.sondi-forum-ui .sondi-topic-main-link:focus-visible::after {
-  outline: 3px solid #177f98;
-  outline-offset: -3px;
+.sondi-forum-ui .sondi-topic-card:active {
+  background: #d3ebef;
+}
+
+.sondi-forum-ui .sondi-topic-pending {
+  background: #e0f0f3;
+  box-shadow: inset 3px 0 0 #177f98;
+  cursor: progress;
 }

@@ -1,3 +1,4 @@
+import ClickableTopicCard from "./ClickableTopicCard";
 import UserChatLink from "@/app/(protected)/forum/UserChatLink";
 import MessageBell from "@/app/(protected)/forum/MessageBell";
 import type { Metadata } from "next";
@@ -404,9 +405,7 @@ export default async function ForumPage({
               return (
 
                 <Fragment key={topic.id}>
-                <article
-                  className="sondi-topic-card relative isolate border-b border-[#e6eeee] p-5 last:border-0"
-                >
+                <ClickableTopicCard href={"/forum/topic/" + topic.id}>
 
                   <div className="flex gap-4">
 
@@ -456,7 +455,7 @@ export default async function ForumPage({
 
                       <h3 className="mt-1 break-words text-base font-bold text-[#123c48]">
 
-                        <Link className="sondi-topic-main-link" href={"/forum/topic/" + topic.id}>
+                        <Link href={"/forum/topic/" + topic.id}>
 
                           {topic.is_pinned ? "📌 " : ""}
                           {topic.is_locked ? "🔒 " : ""}
@@ -511,7 +510,7 @@ export default async function ForumPage({
 
                   </div>
 
-                </article>
+                </ClickableTopicCard>
 
                 {!search && index === 2 && (
                   <SondiAdSlot
