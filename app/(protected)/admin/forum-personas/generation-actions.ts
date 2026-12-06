@@ -132,6 +132,21 @@ export async function generatePersonaProposals(
       EDITORIAL_API_KEY_MISSING:
         "AI интеграцията не е конфигурирана.",
 
+      DUPLICATE_GENERATED_NAMES:
+        "AI предложи вече използвано име. Партидата не е записана.",
+
+      INVALID_PERSONA_GENDER:
+        "AI резултатът съдържа невалидна характеристика на персонажа.",
+
+      USERNAME_HISTORY_UNAVAILABLE:
+        "Историята на използваните имена не е достъпна.",
+
+      MATCHING_AVATARS_EXHAUSTED:
+        "Няма достатъчно подходящи свободни аватари.",
+
+      AVATAR_LIBRARY_UNAVAILABLE:
+        "Библиотеката с аватари не е достъпна.",
+
       INVALID_GENERATED_JSON:
         "Полученият AI резултат не е валиден.",
 

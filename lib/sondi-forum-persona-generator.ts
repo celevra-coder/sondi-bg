@@ -14,6 +14,7 @@ const avatarCategories = [
 
 type Proposal = {
   username: string;
+  persona_gender: "male" | "female" | "neutral";
   bio: string;
   personality: string;
   writing_style: string;
@@ -71,10 +72,21 @@ function parseProposal(value: unknown): Proposal {
       .filter(Boolean)
   )).slice(0, 20);
 
+  const gender = item.persona_gender;
+
+  if (
+    gender !== "male" &&
+    gender !== "female" &&
+    gender !== "neutral"
+  ) {
+    throw new Error("INVALID_PERSONA_GENDER");
+  }
+
   const bio = cleanText(item.bio, 900);
 
   return {
     username,
+    persona_gender: gender,
     bio: "Виртуален редакционен персонаж. " + bio,
     personality: cleanText(item.personality, 2000),
     writing_style: cleanText(item.writing_style, 2000),
@@ -141,6 +153,76 @@ export async function generateEditorialPersonas(
     throw new Error("INVALID_GENERATION_DIRECTION");
   }
 
+  function nameKey(value: string) {
+    return value
+      .normalize("NFKC")
+      .trim()
+      .toLowerCase()
+      .replace(/[\s_.-]+/g, "");
+  }
+
+  async function loadNames(
+    table:
+      | "forum_editorial_personas"
+      | "forum_editorial_persona_proposals"
+      | "forum_profiles"
+  ): Promise<string[]> {
+
+    const names: string[] = [];
+
+    for (let offset = 0; ; offset += 500) {
+
+      const result = await db
+        .from(table)
+        .select("username")
+        .order("id")
+        .range(offset, offset + 499);
+
+      if (result.error) {
+        throw new Error("USERNAME_HISTORY_UNAVAILABLE");
+      }
+
+      const rows = result.data ?? [];
+
+      for (const row of rows) {
+        if (typeof row.username === "string") {
+          names.push(row.username);
+        }
+      }
+
+      if (rows.length < 500) break;
+    }
+
+    return names;
+  }
+
+  const [
+    existingNames,
+    historicalNames,
+    realUserNames
+  ] = await Promise.all([
+    loadNames("forum_editorial_personas"),
+    loadNames("forum_editorial_persona_proposals"),
+    loadNames("forum_profiles")
+  ]);
+
+  const editorialHistory = Array.from(
+    new Set([...existingNames, ...historicalNames])
+  );
+
+  const forbiddenNames = new Set(
+    [
+      ...editorialHistory,
+      ...realUserNames
+    ].map(nameKey)
+  );
+
+  // Only editorial names may be included in AI context.
+  // Real user names remain local.
+
+  const promptHistory =
+    editorialHistory.slice(-200);
+
   const instructions = `
 Create clearly identified fictional editorial
 characters for the Bulgarian SONDI.BG forum.
@@ -168,8 +250,22 @@ Use a mixture of short nicknames, Latin-script
 aliases, Bulgarian first names and combinations
 of letters and numbers.
 
-Examples: Wolf, Celevra, Git, Raven, Nitro,
-Orion, Alex77, Петър, Георги, София, Мария.
+Invent fresh and distinctive fictional nicknames.
+
+Do not reuse names from the supplied editorial
+username history.
+
+Do not create minor variations of previous names
+by changing capitalization, spaces, punctuation
+or simply adding numbers.
+
+Use varied nickname structures and languages.
+
+For each character explicitly select a fictional
+persona_gender: male, female or neutral.
+
+The nickname, biography and grammatical gender
+must be consistent with that fictional character.
 
 Names do not need to relate to the forum topic.
 Do not use thematic category names as usernames.
@@ -190,6 +286,7 @@ Each object must contain exactly:
 
 {
   "username": "fictional nickname or first name",
+  "persona_gender": "male|female|neutral",
   "bio": "Description of editorial role",
   "personality": "Discussion approach",
   "writing_style": "Language and writing style",
@@ -205,7 +302,8 @@ Generate exactly the requested number.
     instructions: instructions + "\n\n" + "ДОПЪЛНИТЕЛНИ ПРАВИЛА ЗА ИНДИВИДУАЛНОСТ:\n\nСъздавай различими редакционни персонажи.\nНякои могат да бъдат лаконични, други любопитни,\nскептични, шеговити, практични или аналитични.\n\nВ writing_style описвай конкретен речник,\nдължина на изреченията, предпочитан разговорен\nтон и умерен жаргон.\n\nНе задавай еднакъв академичен стил на всички.\n\nПерсонажите са обозначени виртуални редакционни\nучастници, а не измислени реални клиенти.", // SONDI_NATURAL_WRITING_V2
     input: JSON.stringify({
       requested_count: count,
-      thematic_direction: direction
+      thematic_direction: direction,
+      excluded_editorial_usernames: promptHistory
     })
   });
 
@@ -223,37 +321,90 @@ Generate exactly the requested number.
 
   const proposals = parsed.map(parseProposal);
 
-  const available = await db
-    .from("forum_avatar_library")
-    .select("id,image_url,category")
-    .eq("status", "available")
-    .in("category", avatarCategories)
-    .limit(1000);
-
-  if (available.error) {
-    throw new Error("AVATAR_LIBRARY_UNAVAILABLE");
-  }
-
-  const pool = [...(available.data ?? [])];
+  // Validate usernames against all previous
+  // proposals, existing personas and real users.
 
   for (const proposal of proposals) {
 
-    if (!pool.length) break;
+    const key = nameKey(proposal.username);
 
-    const index = randomInt(pool.length);
+    if (!key || forbiddenNames.has(key)) {
+      throw new Error("DUPLICATE_GENERATED_NAMES");
+    }
 
-    const [avatar] = pool.splice(index, 1);
-
-    proposal.avatar_url = avatar.image_url;
+    forbiddenNames.add(key);
   }
 
-  const names = proposals.map(
-    item => item.username.toLowerCase()
+  const [available, pending] = await Promise.all([
+
+    db
+      .from("forum_avatar_library")
+      .select("id,image_url,category,avatar_gender")
+      .eq("status", "available")
+      .in("category", avatarCategories)
+      .in("avatar_gender", ["male", "female", "neutral"])
+      .limit(1000),
+
+    db
+      .from("forum_editorial_persona_proposals")
+      .select("avatar_url")
+      .eq("status", "pending")
+      .limit(1000)
+
+  ]);
+
+  if (available.error || pending.error) {
+    throw new Error("AVATAR_LIBRARY_UNAVAILABLE");
+  }
+
+  const proposedUrls = new Set(
+    (pending.data ?? [])
+      .map(row => row.avatar_url)
+      .filter(Boolean)
   );
 
-  if (new Set(names).size !== names.length) {
-    throw new Error("DUPLICATE_GENERATED_NAMES");
+  const pool = (available.data ?? []).filter(
+    avatar => !proposedUrls.has(avatar.image_url)
+  );
+
+  // Neutral characters have fewer possible choices.
+  // Give them priority over male/female characters.
+
+  const selectionOrder = [...proposals].sort(
+    (a, b) =>
+      Number(b.persona_gender === "neutral") -
+      Number(a.persona_gender === "neutral")
+  );
+
+  for (const proposal of selectionOrder) {
+
+    let candidates = pool.filter(
+      avatar =>
+        avatar.avatar_gender === proposal.persona_gender
+    );
+
+    if (!candidates.length) {
+      candidates = pool.filter(
+        avatar => avatar.avatar_gender === "neutral"
+      );
+    }
+
+    if (!candidates.length) {
+      throw new Error("MATCHING_AVATARS_EXHAUSTED");
+    }
+
+    const avatar =
+      candidates[randomInt(candidates.length)];
+
+    proposal.avatar_url = avatar.image_url;
+
+    const index = pool.findIndex(
+      item => item.id === avatar.id
+    );
+
+    pool.splice(index, 1);
   }
+
 
   const rows = proposals.map(item => ({
     ...item,

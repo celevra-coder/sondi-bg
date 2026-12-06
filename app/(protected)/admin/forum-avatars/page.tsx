@@ -1,3 +1,4 @@
+import AvatarGenderManager from "./AvatarGenderManager";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 
@@ -134,6 +135,8 @@ export default async function AvatarLibraryPage() {
 
           </div>
         )}
+
+        <AvatarGenderManager />
 
         {pending.error ? (
           <p className="mt-5 text-red-700">
