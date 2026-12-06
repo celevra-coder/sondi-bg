@@ -235,7 +235,7 @@ export default function AdSenseGate() {
 
       type="button"
 
-      className="fixed bottom-2 left-2 z-40 rounded-md border border-[#cbdedf] bg-white px-2 py-1 text-[10px] text-[#365d66] shadow-sm"
+      className="fixed left-2 top-1/2 z-40 -translate-y-1/2 max-w-[125px] [@media(max-height:700px)]:top-20 [@media(max-height:700px)]:translate-y-0 rounded-md border border-[#cbdedf] bg-white px-2 py-1 text-[10px] text-[#365d66] shadow-sm"
 
       onClick={() => {
 
@@ -248,14 +248,7 @@ export default function AdSenseGate() {
           };
         };
 
-        host.googlefc?.callbackQueue?.push({
-          CONSENT_API_READY: () => {
-
-            host.googlefc
-              ?.showRevocationMessage?.();
-
-          },
-        });
+        host.googlefc?.showRevocationMessage?.();
 
       }}
 

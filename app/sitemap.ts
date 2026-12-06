@@ -73,7 +73,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const routes = Array.from(
     new Set(
-      getPageRoutes(appDir, appDir),
+      ["/", ...getPageRoutes(appDir, appDir)],
     ),
   ).sort();
 

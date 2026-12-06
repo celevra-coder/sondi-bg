@@ -284,7 +284,7 @@ const [authReady, setAuthReady] = useState(false);
     }
 
     await supabase.auth.signOut();
-    window.location.href = "/explore";
+    window.location.href = "/";
   }
 
   function rememberAuthReturn() {
@@ -295,7 +295,7 @@ const [authReady, setAuthReady] = useState(false);
       `sondi_auth_next=${encodeURIComponent(target)}; path=/; max-age=3600; samesite=lax`;
   }
 
-  const keepHeaderVisible = pathname === "/explore";
+  const keepHeaderVisible = pathname === "/" || pathname === "/explore";
 
   const shellFreeRoutes = [
     "/",
@@ -368,7 +368,7 @@ const [authReady, setAuthReady] = useState(false);
         ].join(" ")}
       >
         <div className="mx-auto flex h-[86px] max-w-[1540px] items-center px-7 lg:px-10">
-          <Link href="/explore" className="group flex shrink-0 items-center gap-3">
+          <Link href="/" className="group flex shrink-0 items-center gap-3">
             <div className="relative h-14 w-14 overflow-hidden">
               <img
                 src="/sondi-mark.png"
@@ -392,7 +392,7 @@ const [authReady, setAuthReady] = useState(false);
 
           <nav className="ml-auto hidden h-full items-center gap-1 xl:flex">
             <Link
-              href="/explore"
+              href="/"
               className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
               НАЧАЛО
@@ -598,7 +598,7 @@ const [authReady, setAuthReady] = useState(false);
           <div className="max-h-[calc(100vh-86px)] overflow-y-auto border-t border-[#cde5eb] bg-[#f5fbfd] px-7 py-6 xl:hidden">
             <div className="grid gap-5 text-sm">
               <Link
-                href="/explore"
+                href="/"
                 onClick={() => setMobileOpen(false)}
                 className="font-medium text-[#294e59]"
               >

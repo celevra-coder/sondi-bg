@@ -28,6 +28,45 @@ declare global {
 }
 
 function isRecordingReleaseEnabled(): boolean { return true; }
+function signalClarityConsent(
+  granted: boolean
+) {
+  if (
+    typeof window.clarity !== "function"
+  ) return;
+
+  try {
+    window.clarity("consentv2", {
+      analytics_Storage: granted
+        ? "granted" : "denied",
+      ad_Storage: "denied"
+    });
+  } catch {
+    // Consent withdrawal must continue
+    // even if the external API is unavailable.
+  }
+}
+
+let clarityWithdrawalInProgress = false;
+
+function stopLoadedClarity() {
+  if (clarityWithdrawalInProgress) return;
+  const script = document.getElementById(
+    "sondi-clarity-script"
+  );
+
+  if (!script && typeof window.clarity !== "function") {
+    return;
+  }
+
+  clarityWithdrawalInProgress = true;
+
+  signalClarityConsent(false);
+  script?.remove();
+
+  window.location.reload();
+}
+
 async function loadClarity() {
   if (
     process.env.NEXT_PUBLIC_SONDI_CLARITY_ENABLED !== "true"
@@ -86,7 +125,9 @@ async function loadClarity() {
   script.async = true;
   script.src = `https://www.clarity.ms/tag/${CLARITY_ID}`;
 
-    document.head.appendChild(script);
+    signalClarityConsent(true);
+
+  document.head.appendChild(script);
 
   const userType = getAnalyticsUserType();
 
@@ -138,7 +179,10 @@ export default function AnalyticsConsent() {
   useEffect(() => {
     resetAnalyticsEligibility();
 
-    if (!pathname || isSensitiveAnalyticsPath(pathname)) {
+    if (!pathname) return;
+
+    if (isSensitiveAnalyticsPath(pathname)) {
+      stopLoadedClarity();
       return;
     }
 
@@ -176,6 +220,8 @@ export default function AnalyticsConsent() {
 
         if (stored === "granted") {
           void loadClarity();
+        } else {
+          stopLoadedClarity();
         }
       }
     }
@@ -215,6 +261,8 @@ export default function AnalyticsConsent() {
 
     if (value === "granted") {
       void loadClarity();
+    } else {
+      stopLoadedClarity();
     }
 
     window.dispatchEvent(
@@ -231,8 +279,8 @@ export default function AnalyticsConsent() {
 
   if (pathname === "/cookies" && choice !== null) {
     return (
-      <div className="fixed inset-x-0 bottom-0 z-[9999] p-4">
-        <div className="mx-auto max-w-3xl rounded-2xl border border-[#cfe0e3] bg-white p-4 shadow-xl">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[9999] p-4">
+        <div className="pointer-events-auto mx-auto max-w-3xl rounded-2xl border border-[#cfe0e3] bg-white p-4 shadow-xl">
           <div className="text-sm font-bold text-[#173f48]">
             Настройки за аналитична статистика
           </div>
@@ -263,8 +311,8 @@ export default function AnalyticsConsent() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[9999] px-4 pb-4 sm:px-6 sm:pb-6">
-      <div className="mx-auto max-w-4xl rounded-2xl border border-[#cfe0e3] bg-white p-5 shadow-[0_18px_60px_rgba(13,50,60,.22)] sm:flex sm:items-center sm:justify-between sm:gap-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[9999] px-4 pb-4 sm:px-6 sm:pb-6">
+      <div className="pointer-events-auto mx-auto max-w-4xl rounded-2xl border border-[#cfe0e3] bg-white p-5 shadow-[0_18px_60px_rgba(13,50,60,.22)] sm:flex sm:items-center sm:justify-between sm:gap-6">
         <div>
           <div className="text-sm font-bold text-[#173f48]">
             {"\u0411\u0438\u0441\u043a\u0432\u0438\u0442\u043a\u0438 \u0438 \u0430\u043d\u0430\u043b\u0438\u0437"}

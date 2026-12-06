@@ -1166,6 +1166,337 @@ function esc(value){
 
 /* SONDI_FORUM_ANALYSIS_CONTEXT_V1 */
 
+/* SONDI_ANALYSIS_AUTH_GATE_V1 */
+
+/* SONDI_PENDING_POINT_ANALYSIS_V1 */
+
+function sondiStorePendingPointAnalysis(context) {
+  try {
+    if (!context || context.type !== "point") {
+      return false;
+    }
+
+    const lat = Number(context.latitude);
+    const lng = Number(context.longitude);
+
+    if (
+      !Number.isFinite(lat) ||
+      !Number.isFinite(lng) ||
+      lat < -90 || lat > 90 ||
+      lng < -180 || lng > 180
+    ) {
+      return false;
+    }
+
+    const selection =
+      window.sondiSelectedGroundwaterSelection;
+
+    let groundwater = null;
+
+    if (
+      selection &&
+      typeof selection.code === "string" &&
+      selection.code.length <= 120 &&
+      Math.abs(Number(selection.lat) - lat) < 0.000001 &&
+      Math.abs(Number(selection.lng) - lng) < 0.000001
+    ) {
+      groundwater = {
+        code: selection.code,
+        lat,
+        lng
+      };
+    }
+
+    const payload = {
+      version: 1,
+      type: "point",
+      latitude: lat,
+      longitude: lng,
+      label: String(context.label || "").slice(0,200),
+      groundwater,
+      createdAt: Date.now()
+    };
+
+    sessionStorage.setItem(
+      "sondi_pending_point_analysis_v1",
+      JSON.stringify(payload)
+    );
+
+    return true;
+
+  } catch {
+    return false;
+  }
+}
+
+async function sondiRequireAnalysisAuth(context = null) {
+  let access;
+
+  try {
+    const response = await fetch("/api/access-status", {
+      credentials: "same-origin",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000)
+    });
+
+    if (!response.ok) {
+      throw new Error("ACCESS_CHECK_FAILED");
+    }
+
+    access = await response.json();
+
+    if (typeof access.authenticated !== "boolean") {
+      throw new Error("INVALID_ACCESS_RESPONSE");
+    }
+
+  } catch {
+    alert(
+      "\u041d\u0435 \u0443\u0441\u043f\u044f\u0445\u043c\u0435 \u0434\u0430 \u043f\u0440\u043e\u0432\u0435\u0440\u0438\u043c \u0434\u043e\u0441\u0442\u044a\u043f\u0430. \u041e\u043f\u0438\u0442\u0430\u0439\u0442\u0435 \u043e\u0442\u043d\u043e\u0432\u043e."
+    );
+
+    return false;
+  }
+
+  if (access.authenticated === true) {
+    return true;
+  }
+
+  const proceed = confirm(
+    "\u0417\u0430 \u0433\u0435\u043d\u0435\u0440\u0438\u0440\u0430\u043d\u0435 \u043d\u0430 \u0430\u043d\u0430\u043b\u0438\u0437 \u0435 \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u0430 \u0431\u0435\u0437\u043f\u043b\u0430\u0442\u043d\u0430 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f.\n\n\u0416\u0435\u043b\u0430\u0435\u0442\u0435 \u043b\u0438 \u0434\u0430 \u043f\u0440\u043e\u0434\u044a\u043b\u0436\u0438\u0442\u0435 \u043a\u044a\u043c \u0432\u0445\u043e\u0434?"
+  );
+
+  if (proceed) {
+    try {
+      sessionStorage.removeItem(
+        "sondi_pending_point_analysis_v1"
+      );
+    } catch {}
+
+    sondiStorePendingPointAnalysis(context);
+
+    let target = "/map";
+
+    try {
+      const current = new URL(window.top.location.href);
+
+      if (
+        current.origin === location.origin &&
+        ["/map", "/mobile"].includes(current.pathname)
+      ) {
+        target = current.pathname + current.search;
+      }
+    } catch {}
+
+    document.cookie =
+      "sondi_auth_next=" +
+      encodeURIComponent(target) +
+      "; path=/; max-age=3600; samesite=lax" +
+      (location.protocol === "https:" ? "; secure" : "");
+
+    window.top.location.href = "/login";
+  }
+
+  return false;
+}
+
+/* SONDI_ANALYSIS_AUTH_GATE_V1_END */
+
+/* SONDI_PENDING_POINT_RESTORE_V1 */
+
+let sondiPendingPointRestoreInProgress = false;
+
+async function sondiRestorePendingPointAnalysis() {
+  const key = "sondi_pending_point_analysis_v1";
+
+  if (sondiPendingPointRestoreInProgress) {
+    return false;
+  }
+
+  sondiPendingPointRestoreInProgress = true;
+
+  try {
+    let payload;
+
+    try {
+      const raw = sessionStorage.getItem(key);
+
+      if (!raw) return false;
+
+      payload = JSON.parse(raw);
+
+    } catch {
+      sessionStorage.removeItem(key);
+      return false;
+    }
+
+    const now = Date.now();
+
+    const valid =
+      payload &&
+      payload.version === 1 &&
+      payload.type === "point" &&
+      typeof payload.latitude === "number" &&
+      typeof payload.longitude === "number" &&
+      Number.isFinite(payload.latitude) &&
+      Number.isFinite(payload.longitude) &&
+      payload.latitude >= -90 &&
+      payload.latitude <= 90 &&
+      payload.longitude >= -180 &&
+      payload.longitude <= 180 &&
+      typeof payload.createdAt === "number" &&
+      Number.isFinite(payload.createdAt) &&
+      payload.createdAt <= now &&
+      now - payload.createdAt <= 3600000;
+
+    if (!valid) {
+      sessionStorage.removeItem(key);
+      return false;
+    }
+
+    let access;
+
+    try {
+      const response = await fetch(
+        "/api/access-status",
+        {
+          credentials: "same-origin",
+          cache: "no-store",
+          signal: AbortSignal.timeout(8000)
+        }
+      );
+
+      if (!response.ok) return false;
+
+      access = await response.json();
+
+    } catch {
+      return false;
+    }
+
+    if (!access || access.authenticated !== true) {
+      return false;
+    }
+
+    const lat = payload.latitude;
+    const lng = payload.longitude;
+
+    /* SONDI_PENDING_POINT_URL_PRIORITY_V1 */
+
+    const incomingParams =
+      new URLSearchParams(window.location.search);
+
+    const incomingLatRaw = incomingParams.get("lat");
+    const incomingLngRaw = incomingParams.get("lng");
+
+    const incomingLat = Number(incomingLatRaw);
+    const incomingLng = Number(incomingLngRaw);
+
+    const hasIncomingCoordinates =
+      incomingLatRaw !== null &&
+      incomingLngRaw !== null &&
+      incomingLatRaw.trim() !== "" &&
+      incomingLngRaw.trim() !== "" &&
+      Number.isFinite(incomingLat) &&
+      Number.isFinite(incomingLng) &&
+      incomingLat >= -90 &&
+      incomingLat <= 90 &&
+      incomingLng >= -180 &&
+      incomingLng <= 180;
+
+    const differentIncomingPoint =
+      hasIncomingCoordinates &&
+      (
+        Math.abs(incomingLat - lat) > 0.000001 ||
+        Math.abs(incomingLng - lng) > 0.000001
+      );
+
+    const hasSpecialIncomingContext = [
+      "mineral_id",
+      "forum_share",
+      "mode",
+      "legal_name",
+      "legal_type",
+      "legal_registry"
+    ].some(function (key) {
+      return Boolean(
+        String(incomingParams.get(key) || "").trim()
+      );
+    });
+
+    if (
+      differentIncomingPoint ||
+      hasSpecialIncomingContext
+    ) {
+      sessionStorage.removeItem(key);
+      return false;
+    }
+
+    /* SONDI_PENDING_POINT_URL_PRIORITY_V1_END */
+
+    const label =
+      typeof payload.label === "string"
+        ? payload.label.slice(0,200)
+        : "";
+
+    const selection = payload.groundwater;
+
+    window.sondiSelectedGroundwaterSelection = null;
+
+    if (
+      selection &&
+      typeof selection.code === "string" &&
+      selection.code.length > 0 &&
+      selection.code.length <= 120 &&
+      selection.lat === lat &&
+      selection.lng === lng
+    ) {
+      window.sondiSelectedGroundwaterSelection = {
+        code: selection.code,
+        lat,
+        lng
+      };
+    }
+
+    sessionStorage.removeItem(key);
+
+    map.setView(
+      [lat, lng],
+      Math.max(map.getZoom(), 14)
+    );
+
+    await startLocationAnalysis(
+      lat,
+      lng,
+      label || undefined
+    );
+
+    return true;
+
+  } catch (error) {
+    console.warn(
+      "SONDI pending point restoration failed"
+    );
+
+    return false;
+
+  } finally {
+    sondiPendingPointRestoreInProgress = false;
+  }
+}
+
+function sondiSchedulePendingPointRestoration() {
+  window.addEventListener("load", function () {
+    setTimeout(function () {
+      sondiRestorePendingPointAnalysis();
+    }, 1200);
+  }, { once: true });
+}
+
+sondiSchedulePendingPointRestoration();
+
+/* SONDI_PENDING_POINT_RESTORE_V1_END */
+
+
 function sondiForumAnalysisUrl(value) {
 
   try {
@@ -1610,12 +1941,16 @@ function sondiRestoreLayerState() {
 })();
 
 (async function initAdminMapTools(){
+  /* SONDI_ADMIN_MAP_VISIBILITY_V2 */
+  const adminTools = document.getElementById("sondi-admin-map-tools");
+  if (adminTools) adminTools.style.display = "none";
+
   try {
     const response = await fetch(
-      "/api/expert-account",
+      "/api/access-status",
       {
         credentials: "same-origin",
-        cache: "no-store"
+        cache: "no-store", signal: AbortSignal.timeout(8000)
       }
     );
 
@@ -1625,7 +1960,7 @@ function sondiRestoreLayerState() {
 
     const data = await response.json();
 
-    if (data && data.admin === true) {
+    if (data && data.authenticated === true && data.admin === true) {
       const tools =
         document.getElementById(
           "sondi-admin-map-tools"
@@ -1641,7 +1976,7 @@ function sondiRestoreLayerState() {
        * the admin=1 iframe flag.
        *
        * Once the authenticated account has been verified as
-       * admin by /api/expert-account, add the same flag once.
+       * admin by /api/access-status, add the same flag once.
        * This keeps depth-structure locked for normal users.
        */
       const adminParams =
@@ -3058,7 +3393,7 @@ async function loadWabdThematicPressureData() {
 
   try {
     const response = await fetch(
-      "/geology-map/data/bd_wabd_section2_pressure_risk.json"
+      "/geology-map/public-data/bd_wabd_section2_pressure_risk.json"
     );
 
     if (!response.ok) {
@@ -7874,7 +8209,7 @@ async function loadWesternAegeanGroundwaterWells() {
 
   try {
     const response = await fetch(
-      "/geology-map/data/bd_wabd_active_groundwater_facilities.geojson"
+      "/geology-map/public-data/bd_wabd_active_groundwater_facilities.geojson"
     );
 
     if (!response.ok) {
@@ -8018,7 +8353,7 @@ async function loadDanubeGroundwaterWells() {
 
   try {
     const response = await fetch(
-      "/geology-map/data/bd_danube_active_groundwater_facilities.geojson"
+      "/geology-map/public-data/bd_danube_active_groundwater_facilities.geojson"
     );
 
     if (!response.ok) {
@@ -8638,7 +8973,7 @@ async function loadBdWabdGroundwaterBodies() {
 
     const bg4GwbCurrentByCode =
       await gwbCompactProfiles(
-        "/geology-map/data/bd_wabd_current_groundwater_registers.json"
+        "/geology-map/public-data/bd_wabd_current_groundwater_registers.json"
       );
 
     const bg4GwbStatusByCode =
@@ -9911,7 +10246,7 @@ async function loadGemFaultOrdinaryRegionalData() {
     {
       code: "BG1",
       label: "\u0414\u0443\u043d\u0430\u0432\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d",
-      url: "/geology-map/data/bd_danube_active_groundwater_facilities.geojson"
+      url: "/geology-map/public-data/bd_danube_active_groundwater_facilities.geojson"
     },
     {
       code: "BG2",
@@ -9926,7 +10261,7 @@ async function loadGemFaultOrdinaryRegionalData() {
     {
       code: "BG4",
       label: "\u0417\u0430\u043f\u0430\u0434\u043d\u043e\u0431\u0435\u043b\u043e\u043c\u043e\u0440\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d",
-      url: "/geology-map/data/bd_wabd_active_groundwater_facilities.geojson"
+      url: "/geology-map/public-data/bd_wabd_active_groundwater_facilities.geojson"
     }
   ];
 
@@ -11887,6 +12222,8 @@ function renderGemFaultHumanSummary(
 }
 
 async function analyzeGemFault(encodedCatalogId) {
+  if (!(await sondiRequireAnalysisAuth())) return;
+
   const catalogId = decodeURIComponent(
     encodedCatalogId
   );
@@ -15633,10 +15970,9 @@ function analyzeSelectedGemFaultHypothesis() {
   );
 }
 
-function analyzeGemFaultHypothesis(
-  feature,
-  latlng
-) {
+async function analyzeGemFaultHypothesis(feature, latlng) {
+  if (!(await sondiRequireAnalysisAuth())) return;
+
   clearFaultHypothesis();
 
   const result =
@@ -20708,11 +21044,11 @@ async function loadSondiOrdinaryAnalysisData() {
           ),
 
       sondiFetchFeatureCollection(
-        "/geology-map/data/bd_wabd_active_groundwater_facilities.geojson"
+        "/geology-map/public-data/bd_wabd_active_groundwater_facilities.geojson"
       ),
 
       sondiFetchFeatureCollection(
-        "/geology-map/data/bd_danube_active_groundwater_facilities.geojson"
+        "/geology-map/public-data/bd_danube_active_groundwater_facilities.geojson"
       )
     ])
       .then(results => {
@@ -20769,6 +21105,13 @@ async function startLocationAnalysis(
   longitude,
   label = "Избрана точка"
 ) {
+  if (!(await sondiRequireAnalysisAuth({
+    type: "point",
+    latitude,
+    longitude,
+    label
+  }))) return;
+
   const lat = Number(latitude);
   const lon = Number(longitude);
 
@@ -20932,7 +21275,7 @@ async function getLegalMineralFeatureById(
 
   try {
     const response = await fetch(
-      "/geology-map/data/official_water_facilities.geojson",
+      "/geology-map/public-data/official_water_facilities.geojson",
       {
         cache: "no-store"
       }

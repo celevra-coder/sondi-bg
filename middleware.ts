@@ -4,16 +4,128 @@ import { createServerClient } from "@supabase/ssr";
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
   // SONDI_REGISTERED_GEOLOGY_ACCESS_V1
+    /* SONDI_PUBLIC_MAP_ASSETS_V1 */
+
+  const sondiPublicMapAssets = new Set([
+    "/geology-map/data/active_faults_master.json",
+    "/geology-map/data/active_faults_source_registry.json",
+    "/geology-map/data/afg_active_faults_greece.geojson",
+    "/geology-map/data/afg_active_faults_greece_source.json",
+    "/geology-map/data/bd_bs_additional_groundwater_registers.json",
+    "/geology-map/data/bd_bs_current_groundwater_registers.json",
+    "/geology-map/data/bd_bs_groundwater_bodies.geojson",
+    "/geology-map/data/bd_bs_hydrogeological_investigations.geojson",
+    "/geology-map/data/bd_bs_ordinary_groundwater_wells.geojson",
+    "/geology-map/data/bd_bs_regional_geology_profiles.json",
+    "/geology-map/data/bd_bs_sanitary_protection_zones.geojson",
+    "/geology-map/data/bd_bs_section1_profiles.json",
+    "/geology-map/data/bd_bs_section2_pressure_risk.json",
+    "/geology-map/data/bd_bs_section3_protected_zones.json",
+    "/geology-map/data/bd_bs_section4_monitoring_status.json",
+    "/geology-map/data/bd_bs_section5_environmental_objectives.json",
+    "/geology-map/data/bd_bs_section7_groundwater_measures.json",
+    "/geology-map/data/bd_danube_climate_scenarios.json",
+    "/geology-map/data/bd_danube_current_groundwater_resource.json",
+    "/geology-map/data/bd_danube_groundwater_bodies.geojson",
+    "/geology-map/data/bd_danube_quantitative_monitoring.geojson",
+    "/geology-map/data/bd_danube_section1_profiles.json",
+    "/geology-map/data/bd_danube_section2_pressure_risk.json",
+    "/geology-map/data/bd_danube_section3_protected_zones.json",
+    "/geology-map/data/bd_danube_section4_monitoring_status.json",
+    "/geology-map/data/bd_danube_section5_objectives.json",
+    "/geology-map/data/bd_ibr_abstraction_pressure.json",
+    "/geology-map/data/bd_ibr_climate_resource_forecast.json",
+    "/geology-map/data/bd_ibr_diffuse_source_pressure.json",
+    "/geology-map/data/bd_ibr_geology_2024_affine.json",
+    "/geology-map/data/bd_ibr_geology_2024_affine.png",
+    "/geology-map/data/bd_ibr_geology_direct_ids.png",
+    "/geology-map/data/bd_ibr_geology_lookup.json",
+    "/geology-map/data/bd_ibr_geology_reliable_ids.png",
+    "/geology-map/data/bd_ibr_geology_source_obscured.png",
+    "/geology-map/data/bd_ibr_groundwater_bodies.geojson",
+    "/geology-map/data/bd_ibr_groundwater_bodies_enriched.geojson",
+    "/geology-map/data/bd_ibr_integrated_risk_assessment.json",
+    "/geology-map/data/bd_ibr_monitoring_2019_2020.geojson",
+    "/geology-map/data/bd_ibr_ordinary_groundwater_wells.geojson",
+    "/geology-map/data/bd_ibr_point_source_pressure.json",
+    "/geology-map/data/bd_ibr_pollution_risk.json",
+    "/geology-map/data/bd_ibr_quantitative_risk.json",
+    "/geology-map/data/bd_ibr_section4_pro_profiles.json",
+    "/geology-map/data/bd_ibr_section5_environmental_objectives.json",
+    "/geology-map/data/bd_ibr_section7_groundwater_measures.json",
+    "/geology-map/data/bd_ibr_significant_pressure.json",
+    "/geology-map/data/bd_wabd_chemical_monitoring.geojson",
+    "/geology-map/data/bd_wabd_groundwater_bodies.geojson",
+    "/geology-map/data/bd_wabd_hydrogeological_investigations.geojson",
+    "/geology-map/data/bd_wabd_mineral_water_facilities.geojson",
+    "/geology-map/data/bd_wabd_mineral_water_facilities_master.json",
+    "/geology-map/data/bd_wabd_quantitative_monitoring.geojson",
+    "/geology-map/data/bd_wabd_section1_profiles.json",
+    "/geology-map/data/bd_wabd_section3_protected_zones.json",
+    "/geology-map/data/bd_wabd_section4_monitoring_status.json",
+    "/geology-map/data/bd_wabd_section5_environmental_objectives.json",
+    "/geology-map/data/gem_active_faults_bulgaria.geojson",
+    "/geology-map/data/groundwater_geology_profiles.json",
+    "/geology-map/data/mineral_water_free.geojson",
+    "/geology-map/data/mrrb_active_faults_master.geojson",
+    "/geology-map/data/plovdiv_three_maps_v1.json",
+    "/geology-map/data/research_boreholes.json",
+    "/geology-map/geology-ai.js",
+    "/geology-map/geology-ai-multibatch.js",
+    "/geology-map/index.html",
+    "/geology-map/plovdiv-three-maps.js",
+    "/geology-map/public-data/bd_danube_active_groundwater_facilities.geojson",
+    "/geology-map/public-data/bd_danube_active_groundwater_permits.json",
+    "/geology-map/public-data/bd_wabd_active_groundwater_facilities.geojson",
+    "/geology-map/public-data/bd_wabd_additional_groundwater_registers.json",
+    "/geology-map/public-data/bd_wabd_current_groundwater_registers.json",
+    "/geology-map/public-data/bd_wabd_section2_pressure_risk.json",
+    "/geology-map/public-data/bd_wabd_section7_groundwater_measures.json",
+    "/geology-map/public-data/official_water_facilities.geojson",
+    "/geology-map/vendor/leaflet.markercluster/leaflet.markercluster.js",
+    "/geology-map/vendor/leaflet.markercluster/MarkerCluster.css",
+    "/geology-map/vendor/leaflet.markercluster/MarkerCluster.Default.css",
+  ]);
+
+  const sondiIsPublicMapAsset =
+    sondiPublicMapAssets.has(pathname);
+
+  const sondiRegisteredMapAssets = new Set([
+    "/geology-map/data/bd_danube_active_groundwater_facilities.geojson",
+    "/geology-map/data/bd_danube_active_groundwater_permits.json",
+    "/geology-map/data/bd_wabd_active_groundwater_facilities.geojson",
+    "/geology-map/data/bd_wabd_additional_groundwater_registers.json",
+    "/geology-map/data/bd_wabd_current_groundwater_registers.json",
+    "/geology-map/data/bd_wabd_section2_pressure_risk.json",
+    "/geology-map/data/bd_wabd_section7_groundwater_measures.json",
+    "/geology-map/data/official_water_facilities.geojson",
+  ]);
+
+  const sondiIsRegisteredMapAsset =
+    sondiRegisteredMapAssets.has(pathname);
+
+  /* SONDI_PRIVATE_MAP_ASSET_BLOCK_V1 */
+
+  if (
+    pathname.startsWith("/geology-map/") && !sondiIsPublicMapAsset && !sondiIsRegisteredMapAsset) {
+    return new Response("Not Found", {
+      status: 404,
+      headers: {
+        "Cache-Control": "private, no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+
+
   const requiresSondiRegistration =
     pathname === "/forum/new" ||
     pathname === "/forum/profile" ||
     pathname === "/forum/notifications" ||
     pathname === "/forum/messages" ||
     pathname.startsWith("/forum/messages/") ||
-    pathname === "/map" ||
     pathname.startsWith("/map/") ||
-    pathname === "/explore" ||
-    pathname.startsWith("/explore/") ||
     pathname === "/mobile" ||
     pathname.startsWith("/mobile/") ||
     pathname === "/pro" ||
@@ -22,8 +134,13 @@ export async function middleware(request: NextRequest) {
     pathname.startsWith("/depth-structure/") ||
     pathname === "/geology/report" ||
     pathname.startsWith("/geology/report/") ||
-    pathname === "/geology-map" ||
-    pathname.startsWith("/geology-map/");
+    (
+      (
+        pathname === "/geology-map" ||
+        pathname.startsWith("/geology-map/")
+      ) &&
+      !sondiIsPublicMapAsset
+    );
 
   const isEnglishPath = pathname === "/en" || pathname.startsWith("/en/");
 

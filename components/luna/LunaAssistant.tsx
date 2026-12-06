@@ -413,12 +413,10 @@ const BG = {
     "\u041f\u043e-\u0441\u0442\u0430\u0440\u0438 \u0441\u044a\u043e\u0431\u0449\u0435\u043d\u0438\u044f",
   close:
     "\u041c\u0438\u043d\u0438\u043c\u0438\u0437\u0438\u0440\u0430\u0439",
-  paid:
-    "\u0420\u0430\u0437\u0433\u043e\u0432\u043e\u0440\u0438\u0442\u0435 \u0441 \u041b\u0443\u043d\u0430 \u0441\u0430 \u0432\u043a\u043b\u044e\u0447\u0435\u043d\u0438 \u0432 \u043f\u043b\u0430\u0442\u0435\u043d\u0438\u0442\u0435 \u043f\u043b\u0430\u043d\u043e\u0432\u0435 \u043d\u0430 SONDI.BG.",
-  plans:
-    "\u0412\u0438\u0436 \u043f\u043b\u0430\u0442\u0435\u043d\u0438\u0442\u0435 \u043f\u043b\u0430\u043d\u043e\u0432\u0435",
+  unavailable:
+    "В момента разговорите с Луна са недостъпни. Опитай отново след малко.",
   exhausted:
-    "\u041b\u0438\u043c\u0438\u0442\u044a\u0442 \u0437\u0430 \u0442\u043e\u0437\u0438 \u0430\u043d\u0430\u043b\u0438\u0437 \u0435 \u0438\u0437\u0447\u0435\u0440\u043f\u0430\u043d. \u041f\u0440\u0435\u043c\u0438\u043d\u0438 \u043a\u044a\u043c \u0430\u0431\u043e\u043d\u0430\u043c\u0435\u043d\u0442 \u0437\u0430 \u043d\u0435\u043e\u0433\u0440\u0430\u043d\u0438\u0447\u0435\u043d\u0438 \u0440\u0430\u0437\u0433\u043e\u0432\u043e\u0440\u0438.",
+    "Достигнато е ограничението за този разговор. Можеш да провериш достъпа си отново.",
   retry:
     "\u0412\u044a\u0437\u043d\u0438\u043a\u043d\u0430 \u0442\u0435\u0445\u043d\u0438\u0447\u0435\u0441\u043a\u0438 \u043f\u0440\u043e\u0431\u043b\u0435\u043c. \u041e\u043f\u0438\u0442\u0430\u0439 \u043e\u0442\u043d\u043e\u0432\u043e.",
   busy:
@@ -759,6 +757,58 @@ export default function LunaAssistant(props: Props) {
         ? BG.explaining
         : BG.thinking;
 
+  /* SONDI_LUNA_FREE_AUTH_V1 */
+
+  const registrationRequired =
+    access?.reason === "authentication_required";
+
+  function rememberLunaAuthReturn() {
+    try {
+      const current = new URL(window.location.href);
+
+      const allowed = [
+        "/map",
+        "/explore",
+        "/mobile",
+        "/account",
+        "/pro",
+        "/depth-structure",
+        "/geology/report",
+        "/expert-access"
+      ];
+
+      const target = allowed.includes(current.pathname)
+        ? current.pathname + current.search
+        : "/explore";
+
+      document.cookie =
+        "sondi_auth_next=" +
+        encodeURIComponent(target) +
+        "; path=/; max-age=3600; samesite=lax" +
+        (current.protocol === "https:" ? "; secure" : "");
+    } catch {}
+  }
+
+  function requireLunaRegistration() {
+    setAccess({
+      allowed: false,
+      reason: "authentication_required"
+    });
+
+    setConversations([]);
+    setActive(null);
+    setTurns([]);
+    setQuestion("");
+    setPendingQuestion("");
+    setShowHistory(false);
+    setHasMore(false);
+    setPage(0);
+    setError("");
+
+    draftId.current = "";
+    retryRequest.current = null;
+  }
+
   const canSend = Boolean(
     access?.allowed &&
     (access.unlimited || analysisId || validLocation)
@@ -812,10 +862,7 @@ export default function LunaAssistant(props: Props) {
     setAvailable(true);
 
     if (response.status === 401) {
-      setAccess({
-        allowed: false,
-        reason: "authentication_required"
-      });
+      requireLunaRegistration();
       return;
     }
 
@@ -933,6 +980,11 @@ export default function LunaAssistant(props: Props) {
           "&page=" + nextPage,
         { cache: "no-store" }
       );
+
+      if (response.status === 401) {
+        requireLunaRegistration();
+        return;
+      }
 
       if (!response.ok) {
         throw new Error("HISTORY_LOAD_FAILED");
@@ -1090,6 +1142,15 @@ export default function LunaAssistant(props: Props) {
 
         window.clearTimeout(immediateReactionTimer.current);
         immediateReactionTimer.current = null;
+      }
+
+      if (
+        response.status === 401 ||
+        data.error === "authentication_required"
+      ) {
+        requireLunaRegistration();
+        setReaction("smile");
+        return;
       }
 
       if (data.access) setAccess(data.access);
@@ -1395,7 +1456,7 @@ export default function LunaAssistant(props: Props) {
               type="button"
               title={BG.history}
               aria-label={BG.history}
-              disabled={busy}
+              disabled={busy || !access?.allowed}
               onClick={() => setShowHistory(!showHistory)}
             >
               &#9776;
@@ -1520,20 +1581,59 @@ export default function LunaAssistant(props: Props) {
                 </div>
               )}
 
-              {access && !access.allowed && (
-                <div className={styles.paywall}>
+              {registrationRequired && (
+                <div
+                  className={styles.paywall}
+                  data-luna-registration-required="1"
+                >
                   <strong>
-                    {access.reason === "question_limit_reached"
-                      ? BG.exhausted
-                      : BG.paid}
+                    Здравей! Радвам се, че си тук.
+                    За да си поговорим, е необходимо
+                    да имаш безплатен профил в SONDI.BG.
+                    Регистрирай се и ще можем заедно
+                    да разгледаме геологията и подземните
+                    води в района, който те интересува.
                   </strong>
 
                   <a
                     className={styles.primary}
-                    href="/account"
+                    href="/register"
+                    onClick={rememberLunaAuthReturn}
                   >
-                    {BG.plans}
+                    Безплатна регистрация
                   </a>
+
+                  <a
+                    href="/login"
+                    onClick={rememberLunaAuthReturn}
+                  >
+                    Вече имаш профил? Вход
+                  </a>
+                </div>
+              )}
+
+              {/* SONDI_LUNA_FREE_MESSAGES_V1 */}
+
+              {access && !access.allowed && !registrationRequired && (
+                <div className={styles.paywall}>
+                  <strong>
+                    {access.reason === "question_limit_reached"
+                      ? BG.exhausted
+                      : BG.unavailable}
+                  </strong>
+
+                  <button
+                    type="button"
+                    className={styles.primary}
+                    onClick={() => {
+                      setError("");
+                      void loadAccess().catch(() => {
+                        setError(BG.retry);
+                      });
+                    }}
+                  >
+                    Провери отново
+                  </button>
                 </div>
               )}
 

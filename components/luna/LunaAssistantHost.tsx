@@ -97,6 +97,7 @@ function LunaRouteContext() {
     pathname === "/pro" ||
     pathname === "/depth-structure" ||
     pathname === "/geology/report" ||
+    pathname === "/" ||
     pathname === "/explore" ||
     pathname === "/expert-access";
 
