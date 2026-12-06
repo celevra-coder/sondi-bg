@@ -37,8 +37,56 @@ export async function GET(request: Request) {
     return reply({ ok: false }, 401);
   }
 
-  const category = new URL(request.url)
-    .searchParams.get("category") ?? "";
+  const params = new URL(request.url).searchParams;
+
+  if (params.get("mode") === "pages") {
+
+    const rawPage = Number(params.get("page") ?? "1");
+
+    if (
+      !Number.isSafeInteger(rawPage) ||
+      rawPage < 1 ||
+      rawPage > 10000
+    ) {
+      return reply({ ok: false }, 400);
+    }
+
+    const db = createAdminClient();
+
+    const countResult = await db
+      .from("forum_avatar_library")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "available");
+
+    if (countResult.error) {
+      return reply({ ok: false }, 503);
+    }
+
+    const total = countResult.count ?? 0;
+    const pages = Math.max(1, Math.ceil(total / 12));
+    const page = Math.min(rawPage, pages);
+
+    const result = await db
+      .from("forum_avatar_library")
+      .select("id,image_url,category")
+      .eq("status", "available")
+      .order("id")
+      .range((page - 1) * 12, page * 12 - 1);
+
+    if (result.error) {
+      return reply({ ok: false }, 503);
+    }
+
+    return reply({
+      ok: true,
+      avatars: result.data ?? [],
+      page,
+      pages,
+      total
+    });
+  }
+
+  const category = params.get("category") ?? "";
 
   if (!categories.includes(category)) {
     return reply({ ok: false }, 400);

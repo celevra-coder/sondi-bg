@@ -1,3 +1,4 @@
+import EditorialInboxAlert from "@/components/EditorialInboxAlert";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase-server";
@@ -131,6 +132,45 @@ export default async function EditorialInboxPage({
 
     ]);
 
+  const unreadConversationIds = new Set<string>();
+
+  const visibleConversationIds =
+    (conversations.data ?? []).map(item => item.id);
+
+  let unreadMarkerError = false;
+
+  if (visibleConversationIds.length) {
+
+    for (let offset = 0; ; offset += 500) {
+
+      const result = await db
+        .from("forum_editorial_messages")
+        .select("id,conversation_id")
+        .in("conversation_id", visibleConversationIds)
+        .eq("sender_type", "user")
+        .is("read_at", null)
+        .order("id")
+        .range(offset, offset + 499);
+
+      if (result.error) {
+        unreadMarkerError = true;
+        break;
+      }
+
+      const rows = result.data ?? [];
+
+      for (const row of rows) {
+        unreadConversationIds.add(row.conversation_id);
+      }
+
+      if (
+        rows.length < 500 ||
+        unreadConversationIds.size === visibleConversationIds.length
+      ) break;
+    }
+  }
+
+
   const personaMap = new Map(
     (personas.data ?? []).map(
       row => [row.id, row.username]
@@ -187,6 +227,7 @@ export default async function EditorialInboxPage({
     personas.error ||
     conversations.error ||
     unread.error ||
+    unreadMarkerError ||
     active?.error ||
     messages?.error ||
     drafts?.error || editorialFiles?.error;
@@ -197,6 +238,8 @@ export default async function EditorialInboxPage({
       data-clarity-mask="true"
       className="min-h-screen bg-[#f2f8f8] px-4 py-8"
     >
+      <EditorialInboxAlert />
+
 
       <div className="mx-auto max-w-6xl">
 
@@ -331,9 +374,19 @@ export default async function EditorialInboxPage({
               <Link
                 key={item.id}
                 href={PAGE + "?conversation=" + item.id}
-                className="mt-3 block rounded-xl border border-[#d9e7e9] p-3 text-sm"
+                className={
+                  "mt-3 block rounded-xl border p-3 text-sm transition active:scale-[0.98] " +
+                  (unreadConversationIds.has(item.id)
+                    ? "border-red-300 bg-red-50"
+                    : "border-[#d9e7e9] hover:bg-[#f2f8f8]")
+                }
               >
                 <strong>
+                  {unreadConversationIds.has(item.id) && (
+                    <span className="mr-2 text-red-700">
+                      ● Ново
+                    </span>
+                  )}
                   {personaMap.get(item.persona_id) ??
                     "Редакционен участник"}
                 </strong>

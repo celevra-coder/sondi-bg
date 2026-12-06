@@ -171,21 +171,16 @@ export default async function ForumTopicPage({
 
   const user = auth.data.user;
 
-  const adminResult = user
-    ? await supabase.rpc("forum_is_admin")
-    : null;
-
-  const isAdmin =
-    !adminResult?.error &&
-    adminResult?.data === true;
-
-  const identity = user
-    ? await supabase
+  const [adminResult, identity] = await Promise.all([
+    user ? supabase.rpc("forum_is_admin") : null,
+    user ? supabase
         .from("forum_profiles")
         .select("user_id")
         .eq("user_id", user.id)
-        .maybeSingle()
-    : null;
+        .maybeSingle() : null
+  ]);
+
+  const isAdmin = !adminResult?.error && adminResult?.data === true;
 
   const hasIdentity = !!identity?.data;
 
@@ -326,25 +321,24 @@ export default async function ForumTopicPage({
     "/forum/topic/" + id +
     (page > 1 ? "?page=" + page : "");
 
-  const sharedContent =
-    await loadPublicForumShares(
+  const [sharedContent, media, reactions] = await Promise.all([
+    loadPublicForumShares(
       id,
       (posts.data ?? []).map((post) => post.id)
-    );
-
-  const media = await loadForumAttachments(
+    ),
+    loadForumAttachments(
     id,
     (posts.data ?? []).map((post) => post.id)
-  );
-
-  const reactions = await supabase.rpc(
+  ),
+    supabase.rpc(
     "forum_reaction_summary_page",
     {
       p_topic_id: id,
       p_post_ids:
         (posts.data ?? []).map((post) => post.id),
     }
-  );
+  )
+  ]);
 
   type ReactionSummary = {
     content_type: string;

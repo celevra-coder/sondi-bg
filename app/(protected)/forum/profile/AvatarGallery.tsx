@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const categories = [
-  { id: "water", label: "💧 Вода и природа" },
-  { id: "funny", label: "😂 Забавни" },
-  { id: "animals", label: "🐾 Животни" },
-  { id: "professions", label: "🌱 Професии и хобита" },
-] as const;
+type Avatar = {
+  id: string;
+  image_url: string;
+};
 
 type Props = {
   disabled: boolean;
@@ -16,33 +14,32 @@ type Props = {
 
 export default function AvatarGallery({
   disabled,
-  onSelect,
+  onSelect
 }: Props) {
+
   const [open, setOpen] = useState(false);
-  const [category, setCategory] = useState("water");
-  const [selected, setSelected] = useState("");
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [total, setTotal] = useState(0);
+  const [avatars, setAvatars] = useState<Avatar[]>([]);
   const [loading, setLoading] = useState(false);
+  const [selected, setSelected] = useState("");
+  const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState("");
 
-  const [avatars, setAvatars] = useState<
-    Array<{ id: string; image_url: string }>
-  >([]);
-
-  const [galleryLoading, setGalleryLoading] =
-    useState(false);
+  const lock = useRef(false);
 
   useEffect(() => {
+
     if (!open) return;
 
     const controller = new AbortController();
 
-    setAvatars([]);
+    setLoading(true);
     setError("");
-    setGalleryLoading(true);
 
     fetch(
-      "/api/forum/avatars?category=" +
-      encodeURIComponent(category),
+      "/api/forum/avatars?mode=pages&page=" + page,
       {
         credentials: "same-origin",
         cache: "no-store",
@@ -50,43 +47,64 @@ export default function AvatarGallery({
       }
     )
       .then(async response => {
+
         const data = await response.json();
 
         if (!response.ok || !data.ok) {
           throw new Error("GALLERY_FAILED");
         }
 
-        if (!controller.signal.aborted) {
-          setAvatars(data.avatars ?? []);
+        if (controller.signal.aborted) return;
+
+        setAvatars(data.avatars ?? []);
+        setPages(data.pages ?? 1);
+        setTotal(data.total ?? 0);
+
+        if (data.page !== page) {
+          setPage(data.page);
         }
+
       })
       .catch(() => {
+
         if (!controller.signal.aborted) {
-          setError("Галерията не може да бъде заредена.");
+          setAvatars([]);
+          setError(
+            "Галерията не може да бъде заредена."
+          );
         }
+
       })
       .finally(() => {
+
         if (!controller.signal.aborted) {
-          setGalleryLoading(false);
+          setLoading(false);
         }
+
       });
 
     return () => controller.abort();
-  }, [open, category]);
 
-  async function choose(url: string, avatarId: string) {
-    if (disabled || loading) return;
+  }, [open, page]);
 
-    setLoading(true);
+  async function choose(avatar: Avatar) {
+
+    if (disabled || loading || lock.current) return;
+
+    lock.current = true;
+    setChoosing(true);
+    setSelected(avatar.id);
     setError("");
 
     try {
-      const response = await fetch(url, {
-        credentials: "same-origin",
-      });
+
+      const response = await fetch(
+        avatar.image_url,
+        { credentials: "same-origin" }
+      );
 
       if (!response.ok) {
-        throw new Error("AVATAR_UNAVAILABLE");
+        throw new Error("IMAGE_UNAVAILABLE");
       }
 
       const blob = await response.blob();
@@ -94,35 +112,46 @@ export default function AvatarGallery({
       if (
         blob.type !== "image/webp" ||
         blob.size < 1 ||
-        blob.size > 262144
+        blob.size > 524288
       ) {
         throw new Error("INVALID_AVATAR");
       }
 
-      const file = new File(
-        [blob],
-        "sondi-avatar.webp",
-        { type: "image/webp" }
+      onSelect(
+        new File(
+          [blob],
+          "sondi-avatar.webp",
+          { type: "image/webp" }
+        ),
+        avatar.id
       );
 
-      onSelect(file, avatarId);
-      setSelected(url);
       setOpen(false);
+
     } catch {
+
+      setSelected("");
       setError(
-        "Аватарът не може да бъде зареден. Опитай отново."
+        "Аватарът не може да бъде зареден."
       );
+
     } finally {
-      setLoading(false);
+
+      lock.current = false;
+      setChoosing(false);
+
     }
   }
 
   return (
+
     <div className="w-full">
+
       <div className="flex justify-center">
+
         <button
           type="button"
-          disabled={disabled || loading}
+          disabled={disabled || choosing}
           aria-expanded={open}
           onClick={() => setOpen(value => !value)}
           className="rounded-xl bg-[#177f98] px-4 py-3 text-sm font-bold text-white disabled:opacity-50"
@@ -131,105 +160,121 @@ export default function AvatarGallery({
             ? "Затвори галерията"
             : "🎨 Избери готов аватар"}
         </button>
+
       </div>
 
       {open && (
+
         <section
           aria-label="Галерия с аватари"
+          aria-busy={loading || choosing}
           className="mt-4 rounded-2xl border border-[#d9e7e9] bg-[#f2f8f8] p-3 sm:p-4"
         >
+
           <h3 className="text-center font-bold text-[#14596a]">
             Намери своя аватар
           </h3>
 
           <p className="mt-1 text-center text-xs text-[#60757b]">
-            Избери свободен уникален аватар.
+            {total} свободни уникални аватара
           </p>
 
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            {categories.map(item => (
+          <div
+            className={
+              "mt-4 grid grid-cols-4 gap-2 sm:gap-3 " +
+              (loading ? "opacity-40" : "")
+            }
+          >
+
+            {avatars.map((avatar, index) => (
+
               <button
-                key={item.id}
+                key={avatar.id}
                 type="button"
-                disabled={disabled || loading}
-                aria-pressed={category === item.id}
-                onClick={() => setCategory(item.id)}
+                disabled={disabled || loading || choosing}
+                aria-label={
+                  "Избери аватар " +
+                  ((page - 1) * 12 + index + 1)
+                }
+                aria-pressed={selected === avatar.id}
+                onClick={() => void choose(avatar)}
                 className={
-                  "rounded-xl px-2 py-3 text-xs font-bold transition " +
-                  (category === item.id
-                    ? "bg-[#177f98] text-white"
-                    : "border border-[#cbdedf] bg-white text-[#14596a]")
+                  "aspect-square overflow-hidden rounded-xl border-2 transition " +
+                  (selected === avatar.id
+                    ? "border-[#177f98] ring-2 ring-[#177f98]"
+                    : "border-white hover:border-[#177f98]")
                 }
               >
-                {item.label}
+
+                <img
+                  src={avatar.image_url}
+                  alt=""
+                  width={256}
+                  height={256}
+                  decoding="async"
+                  className="h-full w-full object-cover"
+                />
+
               </button>
+
             ))}
+
           </div>
 
-          <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
-            {avatars.map((avatar, index) => {
-              const url = avatar.image_url;
+          <nav
+            aria-label="Страници с аватари"
+            className="mt-4 flex items-center justify-between gap-3"
+          >
 
-              return (
-                <button
-                  key={url}
-                  type="button"
-                  disabled={disabled || loading}
-                  aria-label={"Избери аватар " + (index + 1)}
-                  aria-pressed={selected === url}
-                  onClick={() => void choose(url, avatar.id)}
-                  className={
-                    "aspect-square overflow-hidden rounded-xl border-2 transition hover:scale-105 disabled:opacity-50 " +
-                    (selected === url
-                      ? "border-[#177f98] ring-2 ring-[#177f98]"
-                      : "border-white hover:border-[#177f98]")
-                  }
-                >
-                  <img
-                    src={url}
-                    alt={"Аватар " + (index + 1)}
-                    width={256}
-                    height={256}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full w-full object-cover"
-                  />
-                </button>
-              );
-            })}
-          </div>
+            <button
+              type="button"
+              aria-label="Предишни аватари"
+              disabled={disabled || choosing || loading || page <= 1}
+              onClick={() => setPage(p => p - 1)}
+              className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#177f98] text-2xl font-bold text-white disabled:opacity-30"
+            >
+              ‹
+            </button>
 
-          {galleryLoading && (
-            <p className="mt-3 text-center text-sm text-[#177f98]">
-              Зареждаме свободните аватари...
-            </p>
-          )}
+            <span className="text-sm font-bold text-[#14596a]">
+              {page} / {pages}
+            </span>
 
-          {!galleryLoading && !avatars.length && !error && (
-            <p className="mt-3 text-center text-sm text-[#60757b]">
-              В тази категория няма свободни аватари.
-            </p>
-          )}
+            <button
+              type="button"
+              aria-label="Следващи аватари"
+              disabled={disabled || choosing || loading || page >= pages}
+              onClick={() => setPage(p => p + 1)}
+              className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#177f98] text-2xl font-bold text-white disabled:opacity-30"
+            >
+              ›
+            </button>
 
-          {loading && (
+          </nav>
+
+          {(loading || choosing) && (
             <p role="status" className="mt-3 text-center text-sm text-[#177f98]">
-              Зареждаме аватара...
+              Зареждаме...
+            </p>
+          )}
+
+          {!loading && !avatars.length && !error && (
+            <p className="mt-3 text-center text-sm text-[#60757b]">
+              Няма свободни аватари.
             </p>
           )}
 
           {error && (
-            <p role="alert" className="mt-3 rounded-xl bg-red-50 p-3 text-xs text-red-700">
+            <p role="alert" className="mt-3 text-center text-sm text-red-700">
               {error}
             </p>
           )}
+
         </section>
+
       )}
 
-      {error && !open && (
-        <p role="alert" className="mt-2 text-center text-xs text-red-700">
-          {error}
-        </p>
-      )}
     </div>
+
   );
 }

@@ -131,18 +131,18 @@ export default async function ForumPage({
 
   const discussions = await discussionsQuery;
 
-  const editorialModes = await loadEditorialPublicationModes(
+  const [editorialModes, editorialProfiles] = await Promise.all([
+    loadEditorialPublicationModes(
     (discussions.data ?? [])
       .filter(topic => !!topic.editorial_persona_id)
       .map(topic => topic.id)
-  );
-
-  const editorialProfiles =
-    await loadEditorialPublicProfiles(
+  ),
+    loadEditorialPublicProfiles(
       (discussions.data ?? []).map(
         topic => topic.editorial_persona_id
       )
-    );
+    )
+  ]);
 
   const categories =
     (categoryResult.data ?? []) as Category[];
@@ -405,7 +405,7 @@ export default async function ForumPage({
 
                 <Fragment key={topic.id}>
                 <article
-                  className="border-b border-[#e6eeee] p-5 last:border-0 hover:bg-[#f8fbfb]"
+                  className="sondi-topic-card relative isolate border-b border-[#e6eeee] p-5 last:border-0"
                 >
 
                   <div className="flex gap-4">
@@ -456,7 +456,7 @@ export default async function ForumPage({
 
                       <h3 className="mt-1 break-words text-base font-bold text-[#123c48]">
 
-                        <Link href={"/forum/topic/" + topic.id}>
+                        <Link className="sondi-topic-main-link" href={"/forum/topic/" + topic.id}>
 
                           {topic.is_pinned ? "📌 " : ""}
                           {topic.is_locked ? "🔒 " : ""}

@@ -1,3 +1,4 @@
+import EditorialInboxAlert from "@/components/EditorialInboxAlert";
 import InboxLink from "next/link";
 import EditorialRuntime from "./EditorialRuntime";
 import type { Metadata } from "next";
@@ -215,6 +216,8 @@ export default async function ForumPersonasPage() {
       data-clarity-mask="true"
       className="min-h-screen bg-[#f2f8f8] px-4 py-8"
     >
+      <EditorialInboxAlert />
+
       <div className="mx-auto mb-4 max-w-6xl">
         <a
           href="/admin/forum-avatars"

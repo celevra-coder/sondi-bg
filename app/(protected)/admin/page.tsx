@@ -1,3 +1,4 @@
+import EditorialInboxAlert from "@/components/EditorialInboxAlert";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -128,6 +129,8 @@ export default async function SondiAdminCenter() {
       <SondiAdminNavigation active="overview" />
 
       <main className="min-h-screen bg-[#f2f8f8] px-4 py-8">
+      <EditorialInboxAlert />
+
 
         <div className="mx-auto max-w-7xl">
 

@@ -130,18 +130,18 @@ export default async function ForumCategoryPage({
 
   const user = auth.data.user;
 
-  const editorialModes = await loadEditorialPublicationModes(
+  const [editorialModes, editorialProfiles] = await Promise.all([
+    loadEditorialPublicationModes(
     (topics.data ?? [])
       .filter(topic => !!topic.editorial_persona_id)
       .map(topic => topic.id)
-  );
-
-  const editorialProfiles =
-    await loadEditorialPublicProfiles(
+  ),
+    loadEditorialPublicProfiles(
       (topics.data ?? []).map(
         topic => topic.editorial_persona_id
       )
-    );
+    )
+  ]);
 
   return (
     <main className="min-h-screen bg-[#f2f8f8] px-4 py-10">
