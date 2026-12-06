@@ -20,8 +20,12 @@ type EditorialRequest = {
 
 const editorialRules = `
 You create content for the SONDI.BG editorial team.
-All virtual editorial characters must be clearly
+All virtual editorial characters must remain clearly
 identified as virtual editorial participants.
+Public forum author labels provide this disclosure.
+For labeled forum topics and comments, do not repeat
+the label as a routine introduction in the body.
+Never deny or conceal editorial identity.
 Never impersonate real users or invent genuine
 customer testimonials, drilling results or personal
 experiences presented as verified facts.

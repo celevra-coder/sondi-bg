@@ -17,6 +17,8 @@ type Topic = {
 type Post = {
   id: string;
   body: string;
+  own: boolean;
+  editorial: boolean;
 };
 
 type Props = {
@@ -44,6 +46,7 @@ export default function EditorialCommentGeneration({
   const [posts, setPosts] = useState<Post[]>([]);
   const [replyId, setReplyId] = useState("");
   const [replyBody, setReplyBody] = useState("");
+  const [history, setHistory] = useState("");
 
   const [direction, setDirection] = useState("");
   const [confirmed, setConfirmed] = useState(false);
@@ -64,13 +67,14 @@ export default function EditorialCommentGeneration({
     setPosts([]);
     setReplyId("");
     setReplyBody("");
+    setHistory("");
     setConfirmed(false);
     setMessage("");
   }
 
   async function loadPreview() {
 
-    if (!topicId || loading || generationLock.current) return;
+    if (!topicId || !personaId || loading || generationLock.current) return;
 
     resetPreview();
     setLoading(true);
@@ -78,7 +82,7 @@ export default function EditorialCommentGeneration({
     try {
 
       const result =
-        await previewEditorialComment(topicId);
+        await previewEditorialComment(topicId,personaId);
 
       if (
         !result.ok ||
@@ -92,6 +96,7 @@ export default function EditorialCommentGeneration({
       setTitle(result.title ?? "");
       setBody(result.body ?? "");
       setPosts(result.posts ?? []);
+      setHistory(result.history ?? "");
       setMessage(result.message);
 
     } catch {
@@ -138,6 +143,7 @@ export default function EditorialCommentGeneration({
           title,
           body,
           replyBody,
+          history,
           direction,
           privacyConfirmed: confirmed
         });
@@ -188,7 +194,7 @@ export default function EditorialCommentGeneration({
             disabled={loading}
             onChange={event => {
               setPersonaId(event.target.value);
-              setConfirmed(false);
+              resetPreview();
             }}
             className={inputClass}
           >
@@ -236,7 +242,7 @@ export default function EditorialCommentGeneration({
 
         <button
           type="button"
-          disabled={!topicId || loading}
+          disabled={!topicId || !personaId || loading}
           onClick={loadPreview}
           className="rounded-xl bg-[#177f98] px-5 py-3 text-sm font-bold text-white disabled:opacity-50"
         >
@@ -316,7 +322,9 @@ export default function EditorialCommentGeneration({
                     key={post.id}
                     value={post.id}
                   >
-                    {`Коментар ${index + 1}: `}
+                    {post.own
+                      ? "Собствена реплика: "
+                      : `Коментар ${index + 1}: `}
                     {post.body.slice(0, 100)}
                   </option>
                 ))}
@@ -339,6 +347,30 @@ export default function EditorialCommentGeneration({
                 />
               </label>
             )}
+
+            <details className="rounded-xl border bg-white p-3" open>
+              <summary className="cursor-pointer font-bold text-[#14596a]">
+                История на дискусията
+              </summary>
+
+              <p className="my-2 text-xs text-slate-500">
+                Прегледай предишните реплики, включително
+                собствените коментари на персонажа.
+                Премахни личните и ненужните подробности.
+                Историята е ограничена до 5000 знака.
+              </p>
+
+              <textarea
+                value={history}
+                rows={7}
+                maxLength={5000}
+                onChange={event=>{
+                  setHistory(event.target.value);
+                  setConfirmed(false);
+                }}
+                className={inputClass}
+              />
+            </details>
 
             <label className="block text-sm font-bold">
               Насоченост на редакционния отговор

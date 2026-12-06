@@ -13,14 +13,18 @@ type PreviewResult = {
   posts?: {
     id: string;
     body: string;
+    own: boolean;
+    editorial: boolean;
   }[];
+  history?: string;
 };
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function previewEditorialComment(
-  topicId: string
+  topicId: string,
+  personaId: string
 ): Promise<PreviewResult> {
 
   try {
@@ -54,7 +58,9 @@ export async function previewEditorialComment(
 
     if (
       typeof topicId !== "string" ||
-      !UUID.test(topicId)
+      !UUID.test(topicId) ||
+      typeof personaId !== "string" ||
+      !UUID.test(personaId)
     ) {
       return {
         ok: false,
@@ -96,7 +102,7 @@ export async function previewEditorialComment(
 
     const posts = await supabase
       .from("forum_posts")
-      .select("id,body")
+      .select("id,body,editorial_persona_id,created_at")
       .eq("topic_id", topicId)
       .eq("status", "published")
       .order("created_at", {
@@ -104,16 +110,49 @@ export async function previewEditorialComment(
       })
       .limit(30);
 
-    if (posts.error) {
+    const ownPosts = await supabase
+      .from("forum_posts")
+      .select("id,body,editorial_persona_id,created_at")
+      .eq("topic_id", topicId)
+      .eq("status", "published")
+      .eq("editorial_persona_id", personaId)
+      .order("created_at", {ascending:false})
+      .limit(10);
+
+    if (posts.error || ownPosts.error) {
       return {
         ok: false,
         message: "Коментарите не могат да бъдат заредени."
       };
     }
 
+    const recent = posts.data ?? [];
+    const own = ownPosts.data ?? [];
+
+    const merged = Array.from(
+      new Map(
+        [...recent,...own].map(post=>[post.id,post])
+      ).values()
+    ).sort(
+      (a,b)=>a.created_at.localeCompare(b.created_at)
+    );
+
+    const history = merged.map(post=>{
+      const label =
+        post.editorial_persona_id === personaId
+          ? "Собствена предишна реплика"
+          : post.editorial_persona_id
+            ? "Друг редакционен персонаж"
+            : "Участник в дискусията";
+
+      return label + ":\n" +
+        sanitizeEditorialContext(post.body,300);
+    }).join("\n\n");
+
     return {
       ok: true,
       message: "Контекстът е подготвен за преглед.",
+      history: history.slice(-5000),
       topicId: topic.data.id,
 
       title: sanitizeEditorialContext(
@@ -124,8 +163,10 @@ export async function previewEditorialComment(
         topic.data.body, 4000
       ),
 
-      posts: (posts.data ?? []).map(post => ({
+      posts: merged.map(post => ({
         id: post.id,
+        own: post.editorial_persona_id === personaId,
+        editorial: Boolean(post.editorial_persona_id),
 
         body: sanitizeEditorialContext(
           post.body, 2500

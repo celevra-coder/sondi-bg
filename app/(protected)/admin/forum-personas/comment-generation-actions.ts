@@ -10,6 +10,7 @@ type CommentRequest = {
   title: string;
   body: string;
   replyBody: string;
+  history: string;
   direction: string;
   privacyConfirmed: boolean;
 };
@@ -63,6 +64,8 @@ export async function generateEditorialComment(
     typeof request.body !== "string" ||
     typeof request.replyBody !== "string" ||
     typeof request.direction !== "string" ||
+    typeof request.history !== "string" ||
+    request.history.length > 5000 ||
     request.title.length > 180 ||
     request.body.length > 4000 ||
     request.replyBody.length > 2500 ||
@@ -119,6 +122,7 @@ export async function generateEditorialComment(
           ? request.replyBody
           : "",
 
+        history: request.history,
         privacyConfirmed: true
       }
     });
