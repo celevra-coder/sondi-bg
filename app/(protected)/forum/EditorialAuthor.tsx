@@ -78,11 +78,7 @@ export default function EditorialAuthor({
           {compactIdentity && (
             <span className="ml-1 inline-flex items-center gap-1 align-middle text-[10px] font-medium text-slate-500">
 
-              {publicationMode !== "manual" && (
-                <span title="Автоматично или непотвърдено публикуване">
-                  AI
-                </span>
-              )}
+
             </span>
           )}
         </span>
