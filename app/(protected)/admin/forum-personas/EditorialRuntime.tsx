@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { editorialRuntimeAction } from "./runtime-actions";
 
 type Persona = {
@@ -61,7 +61,7 @@ function dateLabel(value: string) {
   });
 }
 
-function RuntimeForm({
+export function RuntimeForm({
   operation,
   id,
   label,
@@ -82,6 +82,18 @@ function RuntimeForm({
   const [state, action, pending] =
     useActionState(editorialRuntimeAction, initial);
 
+  const [day,setDay] = useState("");
+  const [hour,setHour] = useState("");
+  const [minute,setMinute] = useState("");
+  const [confirmed,setConfirmed] = useState(false);
+
+  const ready = Boolean(day && hour && minute);
+
+  const blocked =
+    pending || disabled ||
+    (schedule && !ready) ||
+    (confirmation && !confirmed);
+
   return (
 
     <form action={action} className="space-y-2">
@@ -97,20 +109,90 @@ function RuntimeForm({
       )}
 
       {schedule && (
-        <input
-          type="datetime-local"
-          name="scheduled_at"
-          required
-          disabled={pending || disabled}
-          aria-label="Дата и час по българско време"
-          className="rounded-lg border border-[#cbdedf] p-2 text-sm"
-        />
+        <div className="space-y-2">
+
+          <label className="block text-xs font-bold">
+            Дата
+
+            <input
+              type="date"
+              value={day}
+              onChange={e=>setDay(e.target.value)}
+              required
+              disabled={pending || disabled}
+              className="mt-1 block w-full rounded-lg border p-2"
+            />
+          </label>
+
+          <div className="grid grid-cols-2 gap-2">
+
+            <label className="text-xs font-bold">
+              Час
+
+              <select
+                value={hour}
+                required
+                disabled={pending || disabled}
+                onChange={e=>setHour(e.target.value)}
+                className="mt-1 block w-full rounded-lg border p-2"
+              >
+                <option value="">Избери</option>
+
+                {Array.from({length:24},(_,i)=>
+                  String(i).padStart(2,"0")
+                ).map(value=>(
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+
+            </label>
+
+            <label className="text-xs font-bold">
+              Минути
+
+              <select
+                value={minute}
+                required
+                disabled={pending || disabled}
+                onChange={e=>setMinute(e.target.value)}
+                className="mt-1 block w-full rounded-lg border p-2"
+              >
+                <option value="">Избери</option>
+
+                {Array.from({length:60},(_,i)=>
+                  String(i).padStart(2,"0")
+                ).map(value=>(
+                  <option key={value} value={value}>
+                    {value}
+                  </option>
+                ))}
+              </select>
+
+            </label>
+
+          </div>
+
+          <input
+            type="hidden"
+            name="scheduled_at"
+            value={ready?day+"T"+hour+":"+minute:""}
+          />
+
+          <p className="text-xs text-slate-500">
+            Българско време · 24-часов формат
+          </p>
+
+        </div>
       )}
 
       {confirmation && (
         <label className="flex items-start gap-2 text-xs text-[#60757b]">
           <input
             type="checkbox"
+            checked={confirmed}
+            onChange={e=>setConfirmed(e.target.checked)}
             name="confirmed"
             value="1"
             required
@@ -122,7 +204,7 @@ function RuntimeForm({
 
       <button
         type="submit"
-        disabled={pending || disabled}
+        disabled={blocked}
         className={
           danger
             ? "rounded-xl bg-red-700 px-4 py-2 text-sm font-bold text-white disabled:opacity-40"
@@ -168,7 +250,8 @@ export default function EditorialRuntime({
   const approved = drafts.filter(
     draft =>
       draft.status === "approved" &&
-      !draft.published_at
+      !draft.published_at &&
+      Boolean(draft.scheduled_at)
   );
 
   const scheduled = approved.filter(
@@ -315,7 +398,7 @@ export default function EditorialRuntime({
       </div>
 
       <h3 className="mt-7 font-bold text-[#14596a]">
-        Одобрени чернови ({approved.length})
+        Планирани публикации ({approved.length})
       </h3>
 
       <p className="mt-1 text-xs text-[#60757b]">
@@ -405,7 +488,7 @@ export default function EditorialRuntime({
 
         {!approved.length && (
           <p className="text-sm text-[#60757b]">
-            Няма одобрени непубликувани чернови
+            Няма планирани публикации
             сред заредените записи.
           </p>
         )}

@@ -43,7 +43,7 @@ export default function EditorialDraftGeneration({
     >
 
       <h2 className="text-xl font-bold text-[#14596a]">
-        AI генериране на редакционно съдържание
+        Създай нова тема с AI
       </h2>
 
       <p className="mt-2 text-sm text-[#60757b]">
@@ -83,21 +83,7 @@ export default function EditorialDraftGeneration({
             </select>
           </label>
 
-          <label className="block text-sm font-bold">
-            Тип съдържание
 
-            <select
-              className={inputClass}
-              defaultValue="topic"
-            >
-              <option value="topic">
-                Нова редакционна тема
-              </option>
-              <option value="comment" disabled>
-                Коментар — предстои интеграция
-              </option>
-            </select>
-          </label>
 
           <label className="block text-sm font-bold">
             Категория

@@ -244,3 +244,50 @@ export async function reviewEditorialDraft(
     return fail("Действието не може да бъде изпълнено.");
   }
 }
+
+export async function deleteEditorialDraft(
+  previous: Result,
+  form: FormData
+): Promise<Result> {
+
+  try {
+
+    const {db} = await getAuthorizedEditor();
+
+    const id = read(form,"draft_id");
+
+    if (!UUID.test(id)) {
+      return fail("Невалидна чернова.");
+    }
+
+    if (form.get("confirmed") !== "1") {
+      return fail("Потвърди изтриването.");
+    }
+
+    const result = await db
+      .from("forum_editorial_drafts")
+      .delete()
+      .eq("id",id)
+      .is("published_at",null)
+      .is("published_topic_id",null)
+      .is("published_post_id",null)
+      .select("id")
+      .maybeSingle();
+
+    if (result.error || !result.data) {
+      return fail(
+        "Черновата не може да бъде изтрита или вече е публикувана."
+      );
+    }
+
+    revalidatePath(PAGE);
+
+    return {
+      ok:true,
+      message:"Черновата е изтрита."
+    };
+
+  } catch {
+    return fail("Изтриването не бе изпълнено.");
+  }
+}

@@ -4,12 +4,17 @@ import { useActionState, useState } from "react";
 
 import {
   saveEditorialDraft,
-  reviewEditorialDraft
+  reviewEditorialDraft,
+  deleteEditorialDraft
 } from "./draft-actions";
+
+import {RuntimeForm} from "./EditorialRuntime";
 
 type Persona = {
   id: string;
   username: string;
+  enabled: boolean;
+  operation_mode: string;
 };
 
 type Category = {
@@ -36,6 +41,8 @@ type Draft = {
   ai_generated: boolean;
   created_at: string;
   published_at: string | null;
+  scheduled_at: string | null;
+  last_error: string | null;
 };
 
 type Props = {
@@ -43,6 +50,9 @@ type Props = {
   categories: Category[];
   topics: Topic[];
   drafts: Draft[];
+  contentType: "topic" | "comment";
+  enabled: boolean;
+  automationEnabled: boolean;
 };
 
 const initialState = {
@@ -64,16 +74,18 @@ function DraftForm({
   personas,
   categories,
   topics,
-  draft
+  draft,
+  fixedType
 }: {
   personas: Persona[];
   categories: Category[];
   topics: Topic[];
   draft?: Draft;
+  fixedType?: "topic" | "comment";
 }) {
 
-  const [type, setType] = useState(
-    draft?.content_type ?? "topic"
+  const [type] = useState(
+    draft?.content_type ?? fixedType ?? "topic"
   );
 
   const [state, action, pending] =
@@ -138,25 +150,7 @@ function DraftForm({
               </select>
             </label>
 
-            <label className="block text-sm font-bold">
-              Тип съдържание
-
-              <select
-                name="content_type"
-                value={type}
-                onChange={event =>
-                  setType(event.target.value)
-                }
-                className={inputClass}
-              >
-                <option value="topic">
-                  Нова тема
-                </option>
-                <option value="comment">
-                  Коментар
-                </option>
-              </select>
-            </label>
+            <input type="hidden" name="content_type" value={type}/>
           </>
         )}
 
@@ -364,32 +358,81 @@ function ReviewForm({
   );
 }
 
+function DeleteDraftForm({id}:{id:string}) {
+
+  const [state,action,pending] = useActionState(
+    deleteEditorialDraft,initialState
+  );
+
+  return (
+    <form
+      action={action}
+      onSubmit={event=>{
+        if (!window.confirm(
+          "Изтриване на черновата? Графикът също ще бъде премахнат."
+        )) event.preventDefault();
+      }}
+      className="mt-3"
+    >
+      <input type="hidden" name="draft_id" value={id}/>
+      <input type="hidden" name="confirmed" value="1"/>
+
+      <button
+        type="submit"
+        disabled={pending}
+        className="rounded-lg border border-red-200 px-4 py-2 text-sm font-bold text-red-700 hover:bg-red-50 disabled:opacity-40"
+      >
+        {pending?"Изтриване...":"Изтрий черновата"}
+      </button>
+
+      {!state.ok && state.message && (
+        <p role="alert" className="mt-2 text-sm text-red-700">
+          {state.message}
+        </p>
+      )}
+
+    </form>
+  );
+}
 export default function EditorialDrafts({
   personas,
   categories,
   topics,
-  drafts
+  drafts,
+  contentType,
+  enabled,
+  automationEnabled
 }: Props) {
 
-  const [filter, setFilter] = useState("all");
+  const [filter, setFilter] = useState("active");
   const [open, setOpen] = useState(false);
 
-  const visible = drafts.filter(
-    item =>
-      filter === "all" ||
-      item.status === filter
+  const visible = drafts.filter(item =>
+    item.content_type === contentType &&
+    (
+      filter === "published"
+        ? Boolean(item.published_at)
+        : !item.published_at && (
+            filter === "all" ||
+            (filter === "active" &&
+              ["draft","approved"].includes(item.status)) ||
+            (filter === "scheduled" &&
+              Boolean(item.scheduled_at)) ||
+            item.status === filter
+          )
+    )
   );
 
   return (
     <section
-      id="editorial-drafts"
+      id={"editorial-drafts-"+contentType}
       className="mt-6 rounded-2xl border border-[#d9e7e9] bg-white p-6"
     >
 
       <div className="flex flex-wrap items-center justify-between gap-3">
 
         <h2 className="text-xl font-bold text-[#14596a]">
-          Редакционни чернови
+          {contentType==="topic"?"Чернови на теми":"Чернови на коментари"}
         </h2>
 
         <button
@@ -406,7 +449,7 @@ export default function EditorialDrafts({
       </div>
 
       <p className="mt-2 text-sm text-[#60757b]">
-        Подготовка на редакционни теми и коментари.
+        Редактиране, одобряване и публикуване на едно място.
         Одобряването не публикува съдържанието.
       </p>
 
@@ -421,13 +464,17 @@ export default function EditorialDrafts({
           personas={personas}
           categories={categories}
           topics={topics}
+          fixedType={contentType}
         />
       )}
 
       <div className="mt-6 flex flex-wrap gap-2">
 
         {[
-          ["all", "Всички"],
+          ["active","За обработване"],
+          ["all","Всички непубликувани"],
+          ["scheduled","Планирани"],
+          ["published","Публикувани"],
           ["draft", "Чернови"],
           ["approved", "Одобрени"],
           ["rejected", "Отхвърлени"],
@@ -474,7 +521,9 @@ export default function EditorialDrafts({
 
                   <strong className="text-[#14596a]">
                     {draft.title ||
-                      "Редакционен коментар"}
+                      ("Към тема: " +
+                        (topics.find(t=>t.id===draft.topic_id)?.title ??
+                         "Недостъпна тема"))}
                   </strong>
 
                   <p className="mt-1 text-xs text-[#60757b]">
@@ -487,7 +536,7 @@ export default function EditorialDrafts({
                 </div>
 
                 <span className="text-sm font-bold text-[#14596a]">
-                  {labels[draft.status] ??
+                  {draft.published_at ? "Публикувана" : labels[draft.status] ??
                     draft.status}
                 </span>
 
@@ -524,6 +573,95 @@ export default function EditorialDrafts({
               {!draft.published_at &&
                draft.status === "draft" && (
                 <ReviewForm draftId={draft.id} />
+              )}
+
+
+              {!draft.published_at && draft.status === "approved" && (
+
+                <div className="mt-4 space-y-3 rounded-xl bg-[#f2f8f8] p-4">
+
+                  {draft.scheduled_at && (
+                    <p className="font-bold text-[#177f98]">
+                      Планирано: {
+                        new Date(draft.scheduled_at).toLocaleString(
+                          "bg-BG",
+                          {timeZone:"Europe/Sofia"}
+                        )
+                      }
+                    </p>
+                  )}
+
+                  {draft.last_error && (
+                    <p className="text-sm text-red-700">
+                      Последна грешка: {draft.last_error}
+                    </p>
+                  )}
+
+                  <div className="grid gap-4 md:grid-cols-2">
+
+                    <RuntimeForm
+                      operation="publish"
+                      id={draft.id}
+                      label="Публикувай сега"
+                      confirmation
+                      disabled={!enabled || !author?.enabled}
+                    />
+
+                    <RuntimeForm
+                      operation="schedule"
+                      id={draft.id}
+                      label="Запази график"
+                      schedule
+                      confirmation
+                      disabled={
+                        !enabled ||
+                        !automationEnabled ||
+                        !author?.enabled ||
+                        author?.operation_mode==="manual"
+                      }
+                    />
+
+                  </div>
+
+                  {!enabled && (
+                    <p className="text-sm text-amber-800">
+                      Публикуването е спряно. Разреши го от „График“.
+                    </p>
+                  )}
+
+                  {!automationEnabled && (
+                    <p className="text-sm text-amber-800">
+                      Автоматизацията е изключена. Включи я от „График“.
+                    </p>
+                  )}
+
+                  {!author?.enabled && (
+                    <p className="text-sm text-amber-800">
+                      Персонажът не е активен.
+                    </p>
+                  )}
+
+                  {author?.operation_mode==="manual" && (
+                    <p className="text-sm text-amber-800">
+                      Персонажът е в ръчен режим.
+                      Избери полуавтоматичен режим от „Персонажи“.
+                    </p>
+                  )}
+
+                  {draft.scheduled_at && (
+                    <RuntimeForm
+                      operation="cancel_schedule"
+                      id={draft.id}
+                      label="Отмени графика"
+                    />
+                  )}
+
+                </div>
+
+              )}
+
+              {!draft.published_at && (
+                <DeleteDraftForm id={draft.id}/>
               )}
 
             </article>

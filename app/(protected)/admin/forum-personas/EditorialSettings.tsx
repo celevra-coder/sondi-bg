@@ -79,8 +79,7 @@ export default function EditorialSettings({
         </fieldset>
 
         <div className="mt-5 rounded-xl bg-[#f2f8f8] p-4 text-sm text-[#60757b]">
-          Публичното публикуване и автоматизацията
-          остават изключени до финалните проверки.
+          Публикуването и автоматизацията се управляват от раздел „График“.
         </div>
 
         <button
