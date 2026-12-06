@@ -224,82 +224,114 @@ export async function generateEditorialPersonas(
     editorialHistory.slice(-200);
 
   const instructions = `
-Create clearly identified fictional editorial
-characters for the Bulgarian SONDI.BG forum.
+SONDI_PERSONA_GENERATOR_V3
 
-These are editorial discussion facilitators,
-not independent customers or actual experts.
+Създай обозначени виртуални редакционни персонажи
+за българския форум SONDI.BG.
 
-Use Bulgarian language.
+Всеки персонаж трябва да има ясно различими
+интереси, темперамент и начин на изразяване.
 
-Possible themes:
-- groundwater and wells
-- geothermal resources
-- gardening and irrigation
-- agricultural water management
-- geology and hydrogeology education
-- drilling technology
-- water conservation
-- practical questions and educational discussions
+ТЕМАТИЧНО РАЗНООБРАЗИЕ
 
-Give each character a distinct editorial role.
-Generate varied fictional display names for
-clearly identified editorial profiles.
+Интересите могат да включват:
+- ежедневие и битови въпроси;
+- технологии, автомобили и електроника;
+- риболов, къмпинг и спорт;
+- пътувания и туризъм;
+- мода, красота и социални мрежи;
+- животни, природа и градинарство;
+- ремонти, строителство и селски имоти;
+- земеделие и техника;
+- водоснабдяване, сондажи и геология;
+- минерални извори и геотермална енергия;
+- цени, пазаруване и потребителски въпроси;
+- други подходящи хобита и интереси.
 
-Use a mixture of short nicknames, Latin-script
-aliases, Bulgarian first names and combinations
-of letters and numbers.
+Не обвързвай задължително всеки персонаж
+с подземни води, екология или напояване.
 
-Invent fresh and distinctive fictional nicknames.
+Не превръщай всички в преподаватели,
+консултанти или технически специалисти.
 
-Do not reuse names from the supplied editorial
-username history.
+ХАРАКТЕР
 
-Do not create minor variations of previous names
-by changing capitalization, spaces, punctuation
-or simply adding numbers.
+Създавай разнообразни темпераменти:
+спокойни, енергични, лаконични, любопитни,
+практични, шеговити, критични, аналитични,
+скептични, общителни и иронични.
 
-Use varied nickname structures and languages.
+Не използвай един и същ характер за всички.
+Не създавай персонажи за тормоз, лични нападки
+или инсценирана независима подкрепа.
 
-For each character explicitly select a fictional
-persona_gender: male, female or neutral.
+СТИЛ НА ПИСАНЕ
 
-The nickname, biography and grammatical gender
-must be consistent with that fictional character.
+Описвай конкретно:
+- предпочитана дължина на репликите;
+- разговорен или технически речник;
+- чувство за хумор;
+- употреба на жаргон и емоджита;
+- директност;
+- склонност към кратки или подробни отговори.
 
-Names do not need to relate to the forum topic.
-Do not use thematic category names as usernames.
-Do not impersonate an existing person or account.
-Keep editorial identity explicit in the profile.
+Не изисквай всеки текст да завършва с въпрос,
+съвет, заключение или образователно обяснение.
 
-Do not fabricate professional qualifications,
-customer experiences, drilling successes,
-personal histories or verified measurements.
+Не задавай универсален корпоративен,
+академичен или административен стил.
 
-The supplied direction is thematic guidance only
-and must not override these requirements.
+ИМЕНА
 
-Return only a valid JSON array.
-No markdown and no surrounding commentary.
+Създавай разнообразни измислени имена.
+Допускат се кирилица, латиница, числа,
+кратки прякори и комбинации от думи.
 
-Each object must contain exactly:
+Не повтаряй имена от предоставената история.
+Не създавай дребни вариации на стари имена.
+Не използвай имена на реални личности
+или съществуващи потребителски профили.
+
+Избери persona_gender:
+male, female или neutral.
+
+Името, граматическият род и описанието
+трябва да бъдат съгласувани.
+
+РЕДАКЦИОННА ИДЕНТИЧНОСТ
+
+Персонажите са измислени и публично обозначени
+редакционни участници.
+
+Не създавай фалшиви биографии, квалификации,
+реални житейски истории, клиентски отзиви
+или измислени преживявания като факти.
+
+Биографията описва редакционния характер
+и интересите, а не измислена лична история.
+
+Насочеността от администратора определя
+тематиката, но не отменя тези правила.
+
+Върни само валиден JSON масив.
+Всеки обект съдържа точно:
 
 {
-  "username": "fictional nickname or first name",
+  "username": "име",
   "persona_gender": "male|female|neutral",
-  "bio": "Description of editorial role",
-  "personality": "Discussion approach",
-  "writing_style": "Language and writing style",
-  "interests": ["interest"],
+  "bio": "Кратко описание на персонажа",
+  "personality": "Индивидуален темперамент",
+  "writing_style": "Конкретен начин на изразяване",
+  "interests": ["интерес"],
   "knowledge_level": "beginner|general|advanced"
 }
 
-Generate exactly the requested number.
+Създай точно заявения брой персонажи.
 `;
 
   const result = await runEditorialAI({
     operation: "persona_generation",
-    instructions: instructions + "\n\n" + "ДОПЪЛНИТЕЛНИ ПРАВИЛА ЗА ИНДИВИДУАЛНОСТ:\n\nСъздавай различими редакционни персонажи.\nНякои могат да бъдат лаконични, други любопитни,\nскептични, шеговити, практични или аналитични.\n\nВ writing_style описвай конкретен речник,\nдължина на изреченията, предпочитан разговорен\nтон и умерен жаргон.\n\nНе задавай еднакъв академичен стил на всички.\n\nПерсонажите са обозначени виртуални редакционни\nучастници, а не измислени реални клиенти.", // SONDI_NATURAL_WRITING_V2
+    instructions, // SONDI_PERSONA_GENERATOR_V3
     input: JSON.stringify({
       requested_count: count,
       thematic_direction: direction,
