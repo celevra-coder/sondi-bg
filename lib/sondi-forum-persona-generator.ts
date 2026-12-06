@@ -175,7 +175,7 @@ export async function generateEditorialPersonas(
       const result = await db
         .from(table)
         .select("username")
-        .order("id")
+        .order(table === "forum_profiles" ? "user_id" : "id")
         .range(offset, offset + 499);
 
       if (result.error) {
