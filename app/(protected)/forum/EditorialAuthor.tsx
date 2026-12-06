@@ -13,7 +13,7 @@ type Props = {
 };
 
 const AVATAR =
-  /^\/forum-avatars\/(water|funny|animals|professions)\/(0[1-9]|1[0-2])\.webp$/;
+  /^(?:\/forum-avatars\/(?:water|funny|animals|professions)\/(?:0[1-9]|1[0-2])\.webp|\/api\/forum\/avatar-library\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 export default function EditorialAuthor({
   profile,

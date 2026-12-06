@@ -254,7 +254,7 @@ export default function PersonaGeneration({
                   />
 
                   {item.avatar_url &&
-                   /^\/forum-avatars\/(animals|funny|professions|water)\/(0[1-9]|1[0-2])\.webp$/.test(item.avatar_url) && (
+                   /^(?:\/forum-avatars\/(?:water|funny|animals|professions)\/(?:0[1-9]|1[0-2])\.webp|\/api\/forum\/avatar-library\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(item.avatar_url) && (
                     <img
                       src={item.avatar_url}
                       alt=""

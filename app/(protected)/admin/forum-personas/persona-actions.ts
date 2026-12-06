@@ -75,7 +75,7 @@ export async function createEditorialPersona(
 
     if (
       avatar &&
-      !/^\/forum-avatars\/(animals|funny|professions|water)\/(0[1-9]|1[0-2])\.webp$/.test(avatar)
+      !/^(?:\/forum-avatars\/(?:water|funny|animals|professions)\/(?:0[1-9]|1[0-2])\.webp|\/api\/forum\/avatar-library\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(avatar)
     ) {
       return fail("Невалиден аватар.");
     }
@@ -284,7 +284,7 @@ export async function editEditorialPersona(
 
     if (
       avatar &&
-      !/^\/forum-avatars\/(animals|funny|professions|water)\/(0[1-9]|1[0-2])\.webp$/.test(avatar)
+      !/^(?:\/forum-avatars\/(?:water|funny|animals|professions)\/(?:0[1-9]|1[0-2])\.webp|\/api\/forum\/avatar-library\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i.test(avatar)
     ) {
       return fail("Невалиден аватар.");
     }

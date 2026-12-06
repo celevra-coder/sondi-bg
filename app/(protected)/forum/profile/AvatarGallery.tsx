@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 const categories = [
   { id: "water", label: "💧 Вода и природа" },
@@ -11,7 +11,7 @@ const categories = [
 
 type Props = {
   disabled: boolean;
-  onSelect: (file: File) => void;
+  onSelect: (file: File, avatarId: string) => void;
 };
 
 export default function AvatarGallery({
@@ -24,7 +24,57 @@ export default function AvatarGallery({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  async function choose(url: string) {
+  const [avatars, setAvatars] = useState<
+    Array<{ id: string; image_url: string }>
+  >([]);
+
+  const [galleryLoading, setGalleryLoading] =
+    useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const controller = new AbortController();
+
+    setAvatars([]);
+    setError("");
+    setGalleryLoading(true);
+
+    fetch(
+      "/api/forum/avatars?category=" +
+      encodeURIComponent(category),
+      {
+        credentials: "same-origin",
+        cache: "no-store",
+        signal: controller.signal
+      }
+    )
+      .then(async response => {
+        const data = await response.json();
+
+        if (!response.ok || !data.ok) {
+          throw new Error("GALLERY_FAILED");
+        }
+
+        if (!controller.signal.aborted) {
+          setAvatars(data.avatars ?? []);
+        }
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setError("Галерията не може да бъде заредена.");
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setGalleryLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [open, category]);
+
+  async function choose(url: string, avatarId: string) {
     if (disabled || loading) return;
 
     setLoading(true);
@@ -55,7 +105,7 @@ export default function AvatarGallery({
         { type: "image/webp" }
       );
 
-      onSelect(file);
+      onSelect(file, avatarId);
       setSelected(url);
       setOpen(false);
     } catch {
@@ -93,7 +143,7 @@ export default function AvatarGallery({
           </h3>
 
           <p className="mt-1 text-center text-xs text-[#60757b]">
-            48 безплатни аватара за твоята визия.
+            Избери свободен уникален аватар.
           </p>
 
           <div className="mt-4 grid grid-cols-2 gap-2">
@@ -117,14 +167,8 @@ export default function AvatarGallery({
           </div>
 
           <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
-            {Array.from({ length: 12 }, (_, index) => {
-              const number = String(index + 1).padStart(2, "0");
-              const url =
-                "/forum-avatars/" +
-                category +
-                "/" +
-                number +
-                ".webp";
+            {avatars.map((avatar, index) => {
+              const url = avatar.image_url;
 
               return (
                 <button
@@ -133,7 +177,7 @@ export default function AvatarGallery({
                   disabled={disabled || loading}
                   aria-label={"Избери аватар " + (index + 1)}
                   aria-pressed={selected === url}
-                  onClick={() => void choose(url)}
+                  onClick={() => void choose(url, avatar.id)}
                   className={
                     "aspect-square overflow-hidden rounded-xl border-2 transition hover:scale-105 disabled:opacity-50 " +
                     (selected === url
@@ -154,6 +198,18 @@ export default function AvatarGallery({
               );
             })}
           </div>
+
+          {galleryLoading && (
+            <p className="mt-3 text-center text-sm text-[#177f98]">
+              Зареждаме свободните аватари...
+            </p>
+          )}
+
+          {!galleryLoading && !avatars.length && !error && (
+            <p className="mt-3 text-center text-sm text-[#60757b]">
+              В тази категория няма свободни аватари.
+            </p>
+          )}
 
           {loading && (
             <p role="status" className="mt-3 text-center text-sm text-[#177f98]">

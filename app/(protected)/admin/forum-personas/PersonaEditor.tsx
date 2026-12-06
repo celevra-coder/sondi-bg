@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useAvailableAvatars } from "./useAvailableAvatars";
 import { editEditorialPersona } from "./persona-actions";
 
 type Persona = {
@@ -37,6 +38,12 @@ export default function PersonaEditor({
 
   const [gallery, setGallery] =
     useState(false);
+
+  const {
+    avatars: availableAvatars,
+    loading: avatarLoading,
+    error: avatarError
+  } = useAvailableAvatars(category, gallery);
 
   const [state, action, pending] = useActionState(
     editEditorialPersona,
@@ -127,10 +134,29 @@ export default function PersonaEditor({
                 ))}
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
-                {Array.from({ length: 12 }, (_, i) => {
-                  const path =
-                    `/forum-avatars/${category}/${String(i + 1).padStart(2, "0")}.webp`;
+              {avatarLoading && (
+                <p className="mb-3 text-xs text-[#177f98]">
+                  Зареждаме свободните аватари...
+                </p>
+              )}
+
+              {avatarError && (
+                <p className="mb-3 text-xs text-red-700">
+                  {avatarError}
+                </p>
+              )}
+
+              {!avatarLoading &&
+                !avatarError &&
+                !availableAvatars.length && (
+                <p className="mb-3 text-xs text-[#60757b]">
+                  Няма свободни аватари в тази категория.
+                </p>
+              )}
+
+<div className="grid grid-cols-4 gap-2">
+                {availableAvatars.map((item, i) => {
+                    const path = item.image_url;
 
                   return (
                     <button

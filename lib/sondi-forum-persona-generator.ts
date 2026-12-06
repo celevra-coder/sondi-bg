@@ -19,18 +19,10 @@ type Proposal = {
   writing_style: string;
   interests: string[];
   knowledge_level: string;
-  avatar_url: string;
+  avatar_url: string | null;
 };
 
-function randomAvatar() {
-  const category =
-    avatarCategories[randomInt(avatarCategories.length)];
 
-  const number =
-    String(randomInt(1, 13)).padStart(2, "0");
-
-  return `/forum-avatars/${category}/${number}.webp`;
-}
 
 function cleanText(
   value: unknown,
@@ -88,7 +80,7 @@ function parseProposal(value: unknown): Proposal {
     writing_style: cleanText(item.writing_style, 2000),
     interests,
     knowledge_level: knowledge,
-    avatar_url: randomAvatar()
+    avatar_url: null
   };
 }
 
@@ -230,6 +222,30 @@ Generate exactly the requested number.
   }
 
   const proposals = parsed.map(parseProposal);
+
+  const available = await db
+    .from("forum_avatar_library")
+    .select("id,image_url,category")
+    .eq("status", "available")
+    .in("category", avatarCategories)
+    .limit(1000);
+
+  if (available.error) {
+    throw new Error("AVATAR_LIBRARY_UNAVAILABLE");
+  }
+
+  const pool = [...(available.data ?? [])];
+
+  for (const proposal of proposals) {
+
+    if (!pool.length) break;
+
+    const index = randomInt(pool.length);
+
+    const [avatar] = pool.splice(index, 1);
+
+    proposal.avatar_url = avatar.image_url;
+  }
 
   const names = proposals.map(
     item => item.username.toLowerCase()

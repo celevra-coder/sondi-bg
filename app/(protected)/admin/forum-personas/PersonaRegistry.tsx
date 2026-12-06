@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useAvailableAvatars } from "./useAvailableAvatars";
 import { createEditorialPersona } from "./persona-actions";
 import PersonaControls from "./PersonaControls";
 import PersonaEditor from "./PersonaEditor";
@@ -40,6 +41,12 @@ export default function PersonaRegistry({
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState("water");
   const [avatar, setAvatar] = useState("");
+
+  const {
+    avatars: availableAvatars,
+    loading: avatarLoading,
+    error: avatarError
+  } = useAvailableAvatars(category, open);
 
   const [state, action, pending] = useActionState(
     createEditorialPersona,
@@ -109,10 +116,29 @@ export default function PersonaRegistry({
                 ))}
               </div>
 
-              <div className="grid grid-cols-4 gap-3 md:grid-cols-12">
-                {Array.from({ length: 12 }, (_, i) => {
-                  const path =
-                    `/forum-avatars/${category}/${String(i + 1).padStart(2, "0")}.webp`;
+              {avatarLoading && (
+                <p className="mb-3 text-xs text-[#177f98]">
+                  Зареждаме свободните аватари...
+                </p>
+              )}
+
+              {avatarError && (
+                <p className="mb-3 text-xs text-red-700">
+                  {avatarError}
+                </p>
+              )}
+
+              {!avatarLoading &&
+                !avatarError &&
+                !availableAvatars.length && (
+                <p className="mb-3 text-xs text-[#60757b]">
+                  Няма свободни аватари в тази категория.
+                </p>
+              )}
+
+<div className="grid grid-cols-4 gap-3 md:grid-cols-12">
+                {availableAvatars.map((item, i) => {
+                    const path = item.image_url;
 
                   return (
                     <button

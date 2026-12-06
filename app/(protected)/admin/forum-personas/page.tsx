@@ -215,6 +215,15 @@ export default async function ForumPersonasPage() {
       data-clarity-mask="true"
       className="min-h-screen bg-[#f2f8f8] px-4 py-8"
     >
+      <div className="mx-auto mb-4 max-w-6xl">
+        <a
+          href="/admin/forum-avatars"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#cbdedf] bg-white px-4 py-3 text-sm font-bold text-[#14596a] shadow-sm hover:bg-[#e5f2f4]"
+        >
+          🎨 Библиотека с аватари
+        </a>
+      </div>
+
       <div className="mx-auto max-w-7xl">
         <Link
           href="/admin"

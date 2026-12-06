@@ -9,6 +9,13 @@ const nextConfig: NextConfig = {
   ],
 
   outputFileTracingIncludes: {
+    // SONDI_UNIQUE_AVATAR_LIBRARY
+    "/api/forum/avatars": [
+      "./public/forum-avatars/**/*.webp",
+    ],
+    "/api/forum/admin/avatar-library": [
+      "./public/forum-avatars/**/*.webp",
+    ],
     "/api/luna-assistant": [
       "./data/soil-lithology/research/sofia_city/sofia_city_sofiaplan_engineering_geology_106_v1.json",
       "./data/mineral-water/mineral_water_master.json",

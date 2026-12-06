@@ -45,6 +45,9 @@ export default function IdentityForm({
   const [selected, setSelected] =
     useState<File | null>(null);
 
+  const [libraryAvatarId, setLibraryAvatarId] =
+    useState<string | null>(null);
+
   const [preview, setPreview] =
     useState("");
 
@@ -77,7 +80,7 @@ export default function IdentityForm({
 
   }, [selected]);
 
-  function choosePhoto(file?: File) {
+  function choosePhoto(file?: File, avatarId?: string) {
 
     if (!file) return;
 
@@ -104,6 +107,7 @@ export default function IdentityForm({
     }
 
     setSelected(file);
+    setLibraryAvatarId(avatarId ?? null);
 
   }
 
@@ -123,7 +127,7 @@ export default function IdentityForm({
 
       let image: File | null = null;
 
-      if (selected) {
+      if (selected && !libraryAvatarId) {
 
         setProgress("Подготвяме снимката...");
 
@@ -150,7 +154,35 @@ export default function IdentityForm({
 
       setProfileSaved(true);
 
-      if (image) {
+      if (selected && libraryAvatarId) {
+
+        setProgress("Запазваме уникалния аватар...");
+
+        const response = await fetch(
+          "/api/forum/avatars",
+          {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              avatar_id: libraryAvatarId
+            })
+          }
+        );
+
+        const result = await response.json()
+          .catch(() => null);
+
+        if (!response.ok || !result?.ok) {
+          throw new Error(
+            result?.error ||
+            "Аватарът не може да бъде запазен."
+          );
+        }
+
+      } else if (image) {
 
         setProgress("Добавяме профилната снимка...");
 
@@ -273,7 +305,7 @@ export default function IdentityForm({
             <button
               type="button"
               disabled={busy}
-              onClick={() => setSelected(null)}
+              onClick={() => { setSelected(null); setLibraryAvatarId(null); }}
               className="text-sm text-[#60757b] underline"
             >
               Отмени избора
@@ -374,7 +406,7 @@ export default function IdentityForm({
           <button
             type="button"
             disabled={busy}
-            onClick={() => setSelected(null)}
+            onClick={() => { setSelected(null); setLibraryAvatarId(null); }}
             className="text-sm font-semibold text-[#177f98]"
           >
             Продължи без новата снимка
