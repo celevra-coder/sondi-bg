@@ -298,7 +298,6 @@ const [authReady, setAuthReady] = useState(false);
   const keepHeaderVisible = pathname === "/" || pathname === "/explore";
 
   const shellFreeRoutes = [
-    "/",
     "/login",
     "/register",
     "/forgot-password",
@@ -881,6 +880,7 @@ const [authReady, setAuthReady] = useState(false);
                 <Link href="/privacy">Политика за поверителност</Link>
                 <Link href="/terms">Условия за ползване</Link>
                 <Link href="/cookies">Политика за бисквитки</Link>
+                <div id="sondi-ad-consent-footer" />
                 <Link href="/disclaimer">Отказ от отговорност</Link>
               </div>
             </div>

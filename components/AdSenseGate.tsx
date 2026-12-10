@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
 import { createClient } from "@/lib/supabase-browser";
 
 const SCRIPT_ID = "sondi-adsense-script";
@@ -46,11 +47,68 @@ export default function AdSenseGate() {
   const pathname = usePathname();
   const loaded = useRef(false);
 
+  const [footerTarget, setFooterTarget] =
+    useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    function syncFooter() {
+      setFooterTarget(
+        document.getElementById("sondi-ad-consent-footer")
+      );
+    }
+
+    syncFooter();
+
+    const observer = new MutationObserver(syncFooter);
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    return () => observer.disconnect();
+  }, [pathname]);
+
+  // SONDI_CONSENT_SEQUENCE_V1
+  const [analyticsChoiceMade, setAnalyticsChoiceMade] =
+    useState(false);
+
+  useEffect(() => {
+    const key = "sondi_analytics_consent_v2";
+
+    function syncChoice() {
+      try {
+        const value = window.localStorage.getItem(key);
+
+        setAnalyticsChoiceMade(
+          value === "granted" || value === "denied"
+        );
+      } catch {
+        setAnalyticsChoiceMade(false);
+      }
+    }
+
+    function onStorage(event: StorageEvent) {
+      if (event.key === key || event.key === null) {
+        syncChoice();
+      }
+    }
+
+    syncChoice();
+
+    window.addEventListener("storage", onStorage);
+
+    return () => {
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
   const [consentApiReady, setConsentApiReady] =
     useState(false);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production") return;
+    if (!analyticsChoiceMade) return;
 
     // Keep the Android application and embedded
     // mobile views free of Google advertisements.
@@ -158,13 +216,15 @@ export default function AdSenseGate() {
       window.removeEventListener("focus", onFocus);
     };
 
-  }, [pathname]);
+  }, [pathname, analyticsChoiceMade]);
 
   useEffect(() => {
 
     let active = true;
 
     setConsentApiReady(false);
+
+    if (!analyticsChoiceMade) return;
 
     function registerConsentCallback() {
 
@@ -222,20 +282,19 @@ export default function AdSenseGate() {
 
     };
 
-  }, [pathname]);
+  }, [pathname, analyticsChoiceMade]);
 
   if (
-    !consentApiReady ||
+    !footerTarget || !analyticsChoiceMade || !consentApiReady ||
     !allowedPath(pathname)
   ) return null;
 
-  return (
-
+  return createPortal(
     <button
 
       type="button"
 
-      className="fixed left-2 top-1/2 z-40 -translate-y-1/2 max-w-[125px] [@media(max-height:700px)]:top-20 [@media(max-height:700px)]:translate-y-0 rounded-md border border-[#cbdedf] bg-white px-2 py-1 text-[10px] text-[#365d66] shadow-sm"
+      className="cursor-pointer text-left text-sm text-white/55 transition hover:text-white hover:underline"
 
       onClick={() => {
 
@@ -256,7 +315,7 @@ export default function AdSenseGate() {
 
       Настройки на рекламното съгласие
 
-    </button>
-
+    </button>,
+    footerTarget
   );
 }
