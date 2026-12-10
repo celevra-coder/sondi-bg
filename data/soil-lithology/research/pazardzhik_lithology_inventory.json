@@ -15,7 +15,7 @@
       "mineral_research": {
         "technical_flow_l_s": 5.67,
         "resource_temperature_c": 22.8,
-        "sample_temperature_c": 23.0,
+        "sample_temperature_c": 23,
         "flow_regime": "pumped",
         "free_self_flow": false,
         "static_water_level_elevation_m": 273.17,
@@ -24,12 +24,12 @@
         "collector": "гнайси и мрамори; основни колектори са окарстените мрамори, дрениращи водите в гнайсите",
         "construction": [
           {
-            "from_m": 0.0,
-            "to_m": 26.0,
+            "from_m": 0,
+            "to_m": 26,
             "description_bg": "кондукторна обсадна колона Ø146 mm, затръбено и циментирано"
           },
           {
-            "from_m": 0.0,
+            "from_m": 0,
             "to_m": 82.6,
             "description_bg": "експлоатационна обсадна колона Ø127 mm, затръбено и циментирано"
           },
@@ -52,37 +52,37 @@
       "facility": "Сондаж №3",
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
-      "total_depth_m": 150.0,
+      "total_depth_m": 150,
       "column_source": "МЗ, Балнеологична оценка №108/02.01.2019",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 12.8,
           "source_description_bg": "едър, ръбест блокаж и чакъли с песъчливо-глинест запълнител",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
           "from_m": 12.8,
-          "to_m": 60.0,
+          "to_m": 60,
           "source_description_bg": "биотитови гнайси, инжектирани с пегматит и на места изветрели",
           "normalized_family": "GNEISS"
         },
         {
-          "from_m": 60.0,
-          "to_m": 70.0,
+          "from_m": 60,
+          "to_m": 70,
           "source_description_bg": "тектонична зона",
           "normalized_family": "GNEISS",
           "structural_zone": true
         },
         {
-          "from_m": 70.0,
-          "to_m": 72.0,
+          "from_m": 70,
+          "to_m": 72,
           "source_description_bg": "гнайси, здрави",
           "normalized_family": "GNEISS"
         },
         {
-          "from_m": 72.0,
-          "to_m": 150.0,
+          "from_m": 72,
+          "to_m": 150,
           "source_description_bg": "биотитови гнайси, сивочерни, напукани",
           "normalized_family": "GNEISS"
         }
@@ -101,19 +101,19 @@
       "facility": "Сондаж №4",
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
-      "total_depth_m": 140.0,
-      "column_documented_to_m": 140.0,
+      "total_depth_m": 140,
+      "column_documented_to_m": 140,
       "column_source": "МЗ, Балнеологична оценка №297/02.07.2025",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 6.6,
           "source_description_bg": "чакъли, пясъци, валуни, песъчливи материали",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
           "from_m": 6.6,
-          "to_m": 140.0,
+          "to_m": 140,
           "source_description_bg": "биотитови гнайси, сивочерни, напукани, окварцени, с пегматитови жили до 1 m, с тектонични зони",
           "normalized_family": "GNEISS",
           "structural_zones_present": true
@@ -134,31 +134,31 @@
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
       "notes": "Официален документ съдържа геоложки/хидрогеоложки данни.",
-      "total_depth_m": 230.0,
+      "total_depth_m": 230,
       "column_source": "МЗ, Балнеологична оценка №109/02.01.2019",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
-          "to_m": 6.0,
+          "from_m": 0,
+          "to_m": 6,
           "source_description_bg": "ръбести скални късове с глинесто-песъчлив запълнител",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
-          "from_m": 6.0,
-          "to_m": 160.0,
+          "from_m": 6,
+          "to_m": 160,
           "source_description_bg": "биотитови гнайси, сивочерни, напукани, окварцени, с пегматитови жили до 1 m",
           "normalized_family": "GNEISS"
         },
         {
-          "from_m": 160.0,
-          "to_m": 220.0,
+          "from_m": 160,
+          "to_m": 220,
           "source_description_bg": "тектонична зона",
           "normalized_family": "GNEISS",
           "structural_zone": true
         },
         {
-          "from_m": 220.0,
-          "to_m": 230.0,
+          "from_m": 220,
+          "to_m": 230,
           "source_description_bg": "биотитови гнайси",
           "normalized_family": "GNEISS"
         }
@@ -177,11 +177,11 @@
       "facility": "Сондаж №6",
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
-      "total_depth_m": 502.0,
+      "total_depth_m": 502,
       "column_source": "МЗ, Балнеологична оценка №110/02.01.2019",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 48.8,
           "source_description_bg": "биотитови гнайси, среднозърнести, силно напукани",
           "normalized_family": "GNEISS"
@@ -225,7 +225,7 @@
         },
         {
           "from_m": 412.2,
-          "to_m": 502.0,
+          "to_m": 502,
           "source_description_bg": "амфибол-биотитови гнайси, напукани с пегматитови инжекции",
           "normalized_family": "AMPHIBOLITE_GNEISS"
         }
@@ -277,12 +277,12 @@
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
       "notes": "Официалният PDF съдържа точни литоложки интервали до 295 m.",
-      "total_depth_m": 295.0,
-      "column_documented_to_m": 295.0,
+      "total_depth_m": 295,
+      "column_documented_to_m": 295,
       "column_source": "МЗ, Балнеологична оценка №294/24.02.2025",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 40.4,
           "source_description_bg": "кватернерни и плиоценски наслаги",
           "normalized_family": "UNCONSOLIDATED"
@@ -295,7 +295,7 @@
         },
         {
           "from_m": 266.5,
-          "to_m": 295.0,
+          "to_m": 295,
           "source_description_bg": "разлом",
           "normalized_family": "OTHER",
           "structural_zone": true
@@ -303,7 +303,7 @@
       ],
       "mineral_research": {
         "technical_flow_l_s": 3.1,
-        "temperature_c": 32.0,
+        "temperature_c": 32,
         "artesian_character": true,
         "dynamic_level_note": "самоизлив до кота 755.95 m",
         "collector": "биотитови гнайси; пукнатинно-жилна система"
@@ -316,24 +316,24 @@
       "type": "mineral",
       "status": "COLUMN_CONFIRMED_PARTIAL",
       "total_depth_m": 485.5,
-      "column_documented_to_m": 147.0,
+      "column_documented_to_m": 147,
       "column_source": "МЗ, Балнеологична оценка №313/02.06.2026",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
-          "to_m": 126.0,
+          "from_m": 0,
+          "to_m": 126,
           "source_description_bg": "кватернерни и плиоценски наслаги; в интервала 78.50-82.00 m са пресечени прослойки от лигнитни въглища с мощност около 0.30 m",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
-          "from_m": 126.0,
-          "to_m": 147.0,
+          "from_m": 126,
+          "to_m": 147,
           "source_description_bg": "биотитови гнайси, дребно до среднозърнести",
           "normalized_family": "GNEISS"
         }
       ],
       "undocumented_interval": {
-        "from_m": 147.0,
+        "from_m": 147,
         "to_m": 485.5,
         "reason": "Публикуваната балнеологична оценка не дава литоложки интервали за тази част от сондажа."
       },
@@ -369,25 +369,25 @@
       "facility": "Сондаж №3 „Мизинка“",
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
-      "total_depth_m": 271.0,
-      "column_documented_to_m": 271.0,
+      "total_depth_m": 271,
+      "column_documented_to_m": 271,
       "column_source": "МЗ, Балнеологична оценка №20/20.05.2025",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 1.2,
           "source_description_bg": "чакъли, кватернер",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
           "from_m": 1.2,
-          "to_m": 35.0,
+          "to_m": 35,
           "source_description_bg": "конгломерати, гранитни материали, неоген",
           "normalized_family": "CONGLOMERATIC_SEDIMENT"
         },
         {
-          "from_m": 35.0,
-          "to_m": 271.0,
+          "from_m": 35,
+          "to_m": 271,
           "source_description_bg": "гранитогнайси, напукани, с карбонат по пукнатините и пиритни прояви",
           "normalized_family": "GNEISS"
         }
@@ -415,40 +415,40 @@
         "self_flow_elevation_m": 768.1,
         "collector": "напукани и нарушени биотитови и амфиболови гранитизирани гнайси от Богутевската плагиогнайсова свита",
         "documented_mineral_aquifer_interval": {
-          "from_m": 59.0,
-          "to_m": 450.0,
+          "from_m": 59,
+          "to_m": 450,
           "evidence": "Официалната балнеологична оценка определя този интервал като водоносен хоризонт на минералната вода."
         },
         "construction": [
           {
-            "from_m": 0.0,
-            "to_m": 35.0,
+            "from_m": 0,
+            "to_m": 35,
             "description_bg": "обсадна колона Ø159 mm"
           },
           {
-            "from_m": 35.0,
-            "to_m": 51.0,
+            "from_m": 35,
+            "to_m": 51,
             "description_bg": "обсадна колона Ø146 mm"
           },
           {
-            "from_m": 51.0,
-            "to_m": 129.0,
+            "from_m": 51,
+            "to_m": 129,
             "description_bg": "обсадна колона Ø127 mm"
           },
           {
-            "from_m": 129.0,
-            "to_m": 200.0,
+            "from_m": 129,
+            "to_m": 200,
             "description_bg": "обсадна колона Ø108 mm"
           },
           {
-            "from_m": 200.0,
-            "to_m": 450.0,
+            "from_m": 200,
+            "to_m": 450,
             "description_bg": "сондирано Ø108 mm, открит ствол"
           }
         ],
         "documented_open_hole": {
-          "from_m": 200.0,
-          "to_m": 450.0
+          "from_m": 200,
+          "to_m": 450
         },
         "source_note": "МЗ, Балнеологична оценка №23/20.05.2025."
       }
@@ -459,7 +459,7 @@
       "facility": "Сондаж №5 „Сярна баня“",
       "type": "mineral",
       "status": "SOURCE_REVIEWED_NO_EXACT_COLUMN",
-      "total_depth_m": 280.0,
+      "total_depth_m": 280,
       "notes": "Балнеологична оценка №19/20.05.2025 потвърждава дълбочина 280 m и конструкцията, но не публикува индивидуален геоложки разрез по интервали. Да се издири по-стар сондажен паспорт или първична хидрогеоложка документация.",
       "mineral_research": {
         "technical_flow_l_s": 5.4,
@@ -484,19 +484,19 @@
         "self_flow_elevation_m": 775.51,
         "collector": "регионално: гнайси и гранити в дълбоката пукнатинно-жилна система",
         "regional_collector_depth_m": {
-          "from_m": 1000.0,
-          "to_m": 1200.0,
+          "from_m": 1000,
+          "to_m": 1200,
           "interpretation_only": true,
           "note": "Регионална дълбочина на колектора под земната повърхност; не е доказан водоприток в самия Сондаж №1."
         },
         "construction": [
           {
-            "from_m": 0.0,
+            "from_m": 0,
             "to_m": 1.8,
             "description_bg": "Ø150 mm"
           },
           {
-            "from_m": 0.0,
+            "from_m": 0,
             "to_m": 2.5,
             "description_bg": "разширено до Ø150 mm, затръбено и циментирано"
           },
@@ -524,19 +524,19 @@
       "column_source": "МЗ, Балнеологична оценка №166/19.05.2020",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 0.7,
           "source_description_bg": "глина, песъчлива, кафява, с чакъли",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
           "from_m": 0.7,
-          "to_m": 1.0,
+          "to_m": 1,
           "source_description_bg": "глина, песъчлива, сива",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
-          "from_m": 1.0,
+          "from_m": 1,
           "to_m": 1.5,
           "source_description_bg": "пясък и чакъл",
           "normalized_family": "UNCONSOLIDATED"
@@ -573,7 +573,7 @@
       "column_source": "МЗ, Балнеологична оценка №167/19.05.2020",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 1.7,
           "source_description_bg": "валуни с глинесто-песъчлив запълнител",
           "normalized_family": "UNCONSOLIDATED"
@@ -604,13 +604,13 @@
       "column_source": "МЗ, Балнеологична оценка №168/19.05.2020",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
-          "to_m": 2.0,
+          "from_m": 0,
+          "to_m": 2,
           "source_description_bg": "валуни с глинесто-песъчлив запълнител",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
-          "from_m": 2.0,
+          "from_m": 2,
           "to_m": 101.4,
           "source_description_bg": "гранитогнайс, биотит-амфиболов, с пегматитови жили, силно напукан в отделни участъци",
           "normalized_family": "GNEISS"
@@ -630,19 +630,19 @@
       "facility": "Сондаж №5 „Горски пункт“",
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
-      "total_depth_m": 246.0,
-      "column_documented_to_m": 246.0,
+      "total_depth_m": 246,
+      "column_documented_to_m": 246,
       "column_source": "МЗ, Балнеологична оценка №170/19.05.2020 и актуална оценка №170/20.03.2025",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 6.5,
           "source_description_bg": "чакъли и валуни от гранитогнайси, мрамори и гранити, късове 4-15 cm",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
           "from_m": 6.5,
-          "to_m": 246.0,
+          "to_m": 246,
           "source_description_bg": "гранитогнайси, в началото слабо изветрели, сиви, дребно до среднозърнести, напукани",
           "normalized_family": "GNEISS"
         }
@@ -661,7 +661,7 @@
       "facility": "Сондаж №2ВКП „Вельова баня“",
       "type": "mineral",
       "status": "SOURCE_REVIEWED_NO_EXACT_COLUMN",
-      "total_depth_m": 178.0,
+      "total_depth_m": 178,
       "notes": "Сондаж №2ВКП „Вельова баня“ е изграден през 1959 г. и е с дълбочина 178 m. Официалната балнеологична оценка потвърждава съоръжението и свободния самоизлив, но наличният документ не дава индивидуална литоложка колонка по дълбочинни интервали. Да се издири първичен сондажен паспорт.",
       "mineral_research": {
         "technical_flow_l_s": null,
@@ -670,8 +670,8 @@
         "free_self_flow": true,
         "collector": "пукнатинно-жилна водонапорна система в палеозойски гранити и гранитоиди на Западнородопския батолит",
         "regional_collector_depth_m": {
-          "from_m": 1200.0,
-          "to_m": 1900.0,
+          "from_m": 1200,
+          "to_m": 1900,
           "interpretation_only": true,
           "note": "Регионална дълбочина на минералния колектор за находище Велинград-Лъджене; не е индивидуален водоприток в Сондаж №2ВКП."
         },
@@ -715,19 +715,19 @@
       "column_source": "МЗ, Балнеологична оценка №116/15.03.2019",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
-          "to_m": 2.0,
+          "from_m": 0,
+          "to_m": 2,
           "source_description_bg": "много здрав конгломерат от гранитови, гнайсови и пегматитови късове и валуни",
           "normalized_family": "CONGLOMERATE"
         },
         {
-          "from_m": 2.0,
-          "to_m": 25.0,
+          "from_m": 2,
+          "to_m": 25,
           "source_description_bg": "гнайсови, гранитови и пегматитови валуни с глинесто-песъчлив запълнител",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
-          "from_m": 25.0,
+          "from_m": 25,
           "to_m": 37.8,
           "source_description_bg": "грубозърнест пясъчник с чакъли, алтерниращи пластове с чакъли",
           "normalized_family": "SANDSTONE_WITH_INTERBEDS"
@@ -750,8 +750,8 @@
         "ксенолити от гнайси при 301.00-302.00 m"
       ],
       "mineral_research": {
-        "technical_flow_l_s": 8.0,
-        "temperature_c": 63.0,
+        "technical_flow_l_s": 8,
+        "temperature_c": 63,
         "artesian_character": true,
         "dynamic_level_note": "самоизлив на кота 749.30 m",
         "collector": "гранити; пукнатинно-жилен хидротермален колектор"
@@ -763,40 +763,40 @@
       "facility": "Сондаж №8КГ „Топилата“",
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
-      "total_depth_m": 159.0,
-      "column_documented_to_m": 159.0,
+      "total_depth_m": 159,
+      "column_documented_to_m": 159,
       "column_source": "МЗ, Балнеологична оценка №255/09.11.2023",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
-          "to_m": 47.0,
+          "from_m": 0,
+          "to_m": 47,
           "source_description_bg": "пясъци, чакъли и валуни с глинести прослойки",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
-          "from_m": 47.0,
-          "to_m": 92.0,
+          "from_m": 47,
+          "to_m": 92,
           "source_description_bg": "гранити, променени, брекчирани, милонитизирани и грусирани; грусиране 51-56 m",
           "normalized_family": "GRANITIC",
           "structural_zones_present": true
         },
         {
-          "from_m": 92.0,
-          "to_m": 100.0,
+          "from_m": 92,
+          "to_m": 100,
           "source_description_bg": "разломна зона",
           "normalized_family": "OTHER",
           "structural_zone": true
         },
         {
-          "from_m": 100.0,
-          "to_m": 159.0,
+          "from_m": 100,
+          "to_m": 159,
           "source_description_bg": "гранити, дребнозърнести, слабо напукани, с кварцови инжекции и карбонат по пукнатините",
           "normalized_family": "GRANITIC"
         }
       ],
       "mineral_research": {
         "technical_flow_l_s": 4.6,
-        "temperature_c": 51.0,
+        "temperature_c": 51,
         "artesian_character": true,
         "dynamic_level_note": "самоизлив на кота 735.24 m",
         "collector": "гранити; пукнатинно-жилен хидротермален колектор"
@@ -827,45 +827,45 @@
       "facility": "Сондаж №5",
       "type": "mineral",
       "status": "COLUMN_CONFIRMED",
-      "total_depth_m": 404.0,
-      "column_documented_to_m": 404.0,
+      "total_depth_m": 404,
+      "column_documented_to_m": 404,
       "construction_year": 1988,
       "column_source": "МЗ, Балнеологична оценка №263/08.01.2024; по-ранна оценка №23/01.08.2018",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
-          "to_m": 40.0,
+          "from_m": 0,
+          "to_m": 40,
           "source_description_bg": "делувиални наслаги и валуни от андезити и риолити с песъчливо-глинест запълнител",
           "normalized_family": "UNCONSOLIDATED"
         },
         {
-          "from_m": 40.0,
-          "to_m": 62.0,
+          "from_m": 40,
+          "to_m": 62,
           "source_description_bg": "пясъчници, светлосиви, дребнозърнести",
           "normalized_family": "SANDSTONE"
         },
         {
-          "from_m": 62.0,
-          "to_m": 290.0,
+          "from_m": 62,
+          "to_m": 290,
           "source_description_bg": "риолити, розови, среднопорфирни, напукани и натрошени, с лимонитизация и хематизация по пукнатините",
           "normalized_family": "OTHER"
         },
         {
-          "from_m": 290.0,
-          "to_m": 324.0,
+          "from_m": 290,
+          "to_m": 324,
           "source_description_bg": "разломна зона; риолити силно променени, милонитизирани, хидротермално изменени и брекчирани",
           "normalized_family": "OTHER",
           "structural_zone": true
         },
         {
-          "from_m": 324.0,
-          "to_m": 361.0,
+          "from_m": 324,
+          "to_m": 361,
           "source_description_bg": "риолити, розови до сиворозови, среднопорфирни, напукани и натрошени",
           "normalized_family": "OTHER"
         },
         {
-          "from_m": 361.0,
-          "to_m": 404.0,
+          "from_m": 361,
+          "to_m": 404,
           "source_description_bg": "риолити, розови, среднопорфирни, променени и грусирани в 361-371 m, напукани, на места излужени и брекчирани, с карбонатни налепи",
           "normalized_family": "OTHER",
           "structural_zones_present": true
@@ -907,7 +907,7 @@
       "column_source": "МЗ, Балнеологична оценка №208/03.02.2022",
       "lithology_intervals": [
         {
-          "from_m": 0.0,
+          "from_m": 0,
           "to_m": 9.2,
           "source_description_bg": "глинесто-песъчливи отложения - алувий",
           "normalized_family": "UNCONSOLIDATED"
@@ -926,18 +926,18 @@
         },
         {
           "from_m": 139.8,
-          "to_m": 295.0,
+          "to_m": 295,
           "source_description_bg": "гранит, средно до едрозърнест - палеозой",
           "normalized_family": "GRANITIC"
         },
         {
-          "from_m": 295.0,
-          "to_m": 335.0,
+          "from_m": 295,
+          "to_m": 335,
           "source_description_bg": "гранит, средно до едрозърнест, слабо напукан - палеозой",
           "normalized_family": "GRANITIC"
         },
         {
-          "from_m": 335.0,
+          "from_m": 335,
           "to_m": 485.7,
           "source_description_bg": "гранит, среднозърнест, напукан - палеозой",
           "normalized_family": "GRANITIC"
@@ -950,7 +950,7 @@
       },
       "mineral_research": {
         "technical_flow_l_s": 7.1,
-        "temperature_c": 56.0,
+        "temperature_c": 56,
         "artesian_character": true,
         "dynamic_level_note": "самоизлив до кота 480.90 m",
         "collector": "пукнатинно-жилен колектор в палеозойски гранити",
@@ -965,8 +965,8 @@
       "status": "FACILITY_CONFIRMED_SOURCE_TO_FIND",
       "notes": "Потвърдено минерално водовземно съоръжение; търси се документ с литоложки разрез.",
       "mineral_research": {
-        "documented_flow_l_s": 1.0,
-        "documented_temperature_c": 46.0,
+        "documented_flow_l_s": 1,
+        "documented_temperature_c": 46,
         "allowable_water_level_elevation_m": 480.69,
         "current_use_note": "Не се използва според общинската програма.",
         "collector": "находище Стрелча: пукнатинно-жилна хидротермална система",
@@ -996,17 +996,63 @@
       "deposit": "Панагюрище",
       "facility": "Сондаж №9хг",
       "type": "mineral",
-      "status": "FACILITY_CONFIRMED_SOURCE_TO_FIND",
-      "notes": "Минерален сондаж; да се издири първичен документ с геоложки разрез.",
+      "status": "COLUMN_CONFIRMED",
+      "notes": "Получен първичен хидрогеоложки доклад по ЗДОИ. Документирани 7 литоложки интервала до 746.10 m. Запазени теренните координати на оператора. Официалните координати са отделно документирани.",
       "mineral_research": {
-        "approved_resource_l_s": 6.72,
         "temperature_c": 55.3,
-        "resource_value_evidence": "secondary_compilation_from_official_registers",
-        "temperature_evidence": "secondary_compilation_from_official_registers",
+        "resource_value_evidence": "primary_official_order",
+        "temperature_evidence": "primary_official_order",
         "collector": "пукнатинно-жилен водонапорен колектор в напукани и разломени андезити на Челопешката свита",
         "collector_scope": "official_regional_deposit_description",
-        "source_note": "МОСВ потвърждава Сондаж №9хг и типа на водонапорната система. Стойностите 6.72 l/s и 55.3°C са от справочник, компилиращ официални регистри; да се заменят с първичен акт при намирането му."
-      }
+        "source_note": "Решение № 33 от 04.12.2026 г. на Община Панагюрище; хидрогеоложки доклад от октомври 2025 г.",
+        "technical_possible_discharge_l_s": 6.72,
+        "official_technical_source": "Заповед РД-247/20.03.2026 г. на МОСВ"
+      },
+      "previous_research_record": {
+        "settlement": "Панагюрище",
+        "deposit": "Панагюрище",
+        "facility": "Сондаж №9хг",
+        "type": "mineral",
+        "status": "FACILITY_CONFIRMED_SOURCE_TO_FIND",
+        "notes": "Минерален сондаж; да се издири първичен документ с геоложки разрез.",
+        "mineral_research": {
+          "approved_resource_l_s": 6.72,
+          "temperature_c": 55.3,
+          "resource_value_evidence": "secondary_compilation_from_official_registers",
+          "temperature_evidence": "secondary_compilation_from_official_registers",
+          "collector": "пукнатинно-жилен водонапорен колектор в напукани и разломени андезити на Челопешката свита",
+          "collector_scope": "official_regional_deposit_description",
+          "source_note": "МОСВ потвърждава Сондаж №9хг и типа на водонапорната система. Стойностите 6.72 l/s и 55.3°C са от справочник, компилиращ официални регистри; да се заменят с първичен акт при намирането му."
+        }
+      },
+      "total_depth_m": 746.1,
+      "column_source": "Решение № 33 от 04.12.2026 г. на Община Панагюрище; хидрогеоложки доклад от октомври 2025 г.",
+      "source_id": "PZ-PAN-9HG-ZDOI-2026-33",
+      "national_borehole_id": "PZ-PANAGYURISHTE-9HG",
+      "mineral_id": "mw_aa18bc4d3f3705fc",
+      "documented_interval_count": 7,
+      "documented_structural_interval_count": 3,
+      "coordinate_status": "OFFICIAL_EXACT",
+      "latitude": 42.4970929,
+      "longitude": 24.1721863,
+      "coordinate_origin": "operator_field_coordinates",
+      "official_documentary_coordinates": {
+        "latitude": 42.49725,
+        "longitude": 24.172333333333334,
+        "crs_explicitly_documented": false
+      },
+      "integration_status": "LOCAL_VALIDATED",
+      "final_source_qa": "PASS_WITH_DOCUMENTED_SOURCE_DISCREPANCY",
+      "hydrotechnical_source_qa": "CORE_PARAMETERS_VERIFIED",
+      "full_pumping_tables_qa": "PASS_WITH_DOCUMENTED_SOURCE_DISCREPANCY",
+      "casing_intervals_qa": "PASS",
+      "drilling_intervals_qa": "PASS",
+      "official_water_levels_qa": "PASS",
+      "first_pumping_table_qa": "PASS",
+      "recovery_table_page_15_qa": "PASS",
+      "pumping_measurements_transcribed": 63,
+      "national_research_catalog_id": "NGB-PZ-PAN-9HG-ZDOI-2026-33",
+      "publication_status": "PENDING"
     },
     {
       "settlement": "Баня",
@@ -1035,17 +1081,17 @@
       "notes": "Официалният документ на МЗ потвърждава Сондаж №2 на находище Брацигово и експлоатационния му статус, но не съдържа индивидуален литоложки разрез по дълбочинни интервали. Да се издири първичен сондажен паспорт или архивна хидрогеоложка документация.",
       "column_source": "МЗ, официален документ за Сондаж №2, 09.01.2019",
       "mineral_research": {
-        "total_depth_m": 505.0,
+        "total_depth_m": 505,
         "construction_period": "1967-1968",
         "documented_inflow_zones": [
           {
-            "from_m": 170.0,
-            "to_m": 213.0,
+            "from_m": 170,
+            "to_m": 213,
             "evidence": "documented_individual_inflow"
           },
           {
-            "from_m": 412.0,
-            "to_m": 437.0,
+            "from_m": 412,
+            "to_m": 437,
             "evidence": "documented_individual_inflow"
           }
         ],
@@ -1061,17 +1107,17 @@
         "collector": "ефузивни скали; водопроводящите участъци са свързани с напукани и смлени риолити и разломни структури",
         "construction": [
           {
-            "from_m": 0.0,
+            "from_m": 0,
             "to_m": 11.7,
             "description_bg": "сондирано Ø295 mm"
           },
           {
-            "from_m": 0.0,
+            "from_m": 0,
             "to_m": 48.5,
             "description_bg": "стоманена обсадна колона Ø168 mm, задтръбно циментирана"
           },
           {
-            "from_m": 0.0,
+            "from_m": 0,
             "to_m": 195.3,
             "description_bg": "стоманена обсадна колона Ø146 mm"
           },
@@ -1082,7 +1128,7 @@
           },
           {
             "from_m": 325.7,
-            "to_m": 505.0,
+            "to_m": 505,
             "description_bg": "стоманена обсадна колона Ø108 mm"
           }
         ],
@@ -1243,8 +1289,8 @@
         "collector": "находище Велинград-Лъджене: пукнатинно-жилен хидротермален колектор в гранити и гранитоиди",
         "collector_scope": "regional_deposit_context",
         "regional_collector_depth_m": {
-          "from_m": 1200.0,
-          "to_m": 1900.0,
+          "from_m": 1200,
+          "to_m": 1900,
           "interpretation_only": true
         },
         "source_note": "БД ИБР потвърждава дълбочина 501.4 m и самоизлив на кота 749.35 m. Официалното приложение за ресурсите посочва 3.40 l/s и 49.8°C."
@@ -1257,47 +1303,47 @@
       "type": "mineral",
       "status": "COLUMN_CONFIRMED_PARTIAL",
       "notes": "Сондаж №9 „Кентавър“, изграден през 1999 г., дълбочина 428 m. Първите 61 m са документирани като неоген-кватернерна покривка. Под нея са пресечени гранити, гранитогнайси и гнайси, но без точни интервални граници.",
-      "total_depth_m": 428.0,
+      "total_depth_m": 428,
       "construction_year": 1999,
-      "column_documented_to_m": 61.0,
+      "column_documented_to_m": 61,
       "known_lithology_summary": [
         {
-          "from_m": 0.0,
-          "to_m": 61.0,
+          "from_m": 0,
+          "to_m": 61,
           "description_bg": "неоген-кватернерна покривка"
         },
         {
-          "from_m": 61.0,
-          "to_m": 428.0,
+          "from_m": 61,
+          "to_m": 428,
           "description_bg": "скален комплекс от гранити, гранитогнайси и гнайси; точните граници между разновидностите не са публикувани в наличния източник"
         }
       ],
       "lithology_intervals": [
         {
-          "from_m": 0.0,
-          "to_m": 61.0,
+          "from_m": 0,
+          "to_m": 61,
           "source_description_bg": "неоген-кватернерна покривка",
           "normalized_family": "UNCONSOLIDATED"
         }
       ],
       "deeper_lithology_summary": {
-        "from_m": 61.0,
-        "to_m": 428.0,
+        "from_m": 61,
+        "to_m": 428,
         "description_bg": "гранити, гранитогнайси и гнайси; публикуваният източник не дава точните дълбочинни граници между разновидностите"
       },
       "undocumented_interval": {
-        "from_m": 61.0,
-        "to_m": 428.0,
+        "from_m": 61,
+        "to_m": 428,
         "reason": "Известен е общият скален състав, но не са публикувани точни индивидуални граници."
       },
       "mineral_research": {
         "approved_exploitation_resource_l_s": 1.06,
         "approved_resource_evidence": "official_historical_resource_annex",
-        "documented_temperature_c": 44.0,
+        "documented_temperature_c": 44,
         "collector": "находище Велинград-Лъджене: пукнатинно-жилен хидротермален колектор в гранити, гранитогнайси и гнайси",
         "regional_collector_depth_m": {
-          "from_m": 1200.0,
-          "to_m": 1900.0,
+          "from_m": 1200,
+          "to_m": 1900,
           "interpretation_only": true
         },
         "resource_review_note": "В по-късна вторична компилация се среща стойност 0.52 l/s. Тя не замества официалния исторически утвърден ресурс 1.06 l/s без идентифициран последващ първичен акт.",
@@ -1319,11 +1365,11 @@
       },
       "notes": "Мониторингов сондаж. Официалният регистър потвърждава дълбочина 160.8 m. Да се издири първичен сондажен паспорт.",
       "mineral_research": {
-        "documented_depth_m": 160.0,
+        "documented_depth_m": 160,
         "documented_initial_flow_l_s": 0.5,
-        "documented_temperature_c": 19.0,
+        "documented_temperature_c": 19,
         "artesian_character": true,
-        "pressure_head_m": 1.0,
+        "pressure_head_m": 1,
         "role": "monitoring",
         "collector": "находище Брацигово: затворена пукнатинно-жилна водонапорна система в палеогенски седименти и ефузивни скали",
         "collector_scope": "regional_deposit_context",

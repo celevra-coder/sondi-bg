@@ -51728,25 +51728,78 @@
       "location": {
         "lat": 42.4970929,
         "lon": 24.1721863,
-        "status": "USER_FIELD_EXACT",
+        "status": "OFFICIAL_EXACT",
         "origin": "operator_field_coordinates",
-        "coordinate_provenance": "Лично теренно установени координати, предоставени от оператора",
+        "coordinate_provenance": "Лично теренно установени координати, подкрепени от официален хидрогеоложки документ.",
         "previous_location": {
-          "lat": null,
-          "lon": null,
-          "status": "",
-          "origin": null
+          "lat": 42.4970929,
+          "lon": 24.1721863,
+          "status": "USER_FIELD_EXACT",
+          "origin": "operator_field_coordinates",
+          "coordinate_provenance": "Лично теренно установени координати, предоставени от оператора",
+          "previous_location": {
+            "lat": null,
+            "lon": null,
+            "status": "",
+            "origin": null
+          }
+        },
+        "official_coordinate_details": {
+          "source_id": "PZ-PAN-9HG-ZDOI-2026-33",
+          "primary_coordinate_origin": "operator_field_coordinates",
+          "primary_latitude": 42.4970929,
+          "primary_longitude": 24.1721863,
+          "primary_original_status": "USER_FIELD_EXACT",
+          "assigned_platform_status": "OFFICIAL_EXACT",
+          "official_documentary_coordinates": {
+            "latitude": 42.49725,
+            "longitude": 24.172333333333334,
+            "original_latitude": "42°29'50.1\" N",
+            "original_longitude": "24°10'20.4\" E",
+            "survey_year": 2008,
+            "original_crs": null,
+            "crs_explicitly_documented": false,
+            "conversion_method": "DMS to decimal degrees only",
+            "source_reference": "PDF page 11"
+          },
+          "difference_m": 21.224247,
+          "coordinate_precision_scope": "FIELD_COORDINATE_WITH_OFFICIAL_DOCUMENTARY_CORROBORATION",
+          "note_bg": "Водещите координати са лично теренно установени. Официалният документ потвърждава идентичността и местоположението на съоръжението. Официалните координати са запазени отделно. Статусът OFFICIAL_EXACT е класификация на платформата, а не твърдение, че водещите координати са дословно публикувани в документа."
         }
       },
       "free": {
         "temperature_c": 55.3,
-        "depth_m": null
+        "depth_m": 746.1
       },
       "pro": {
-        "research_status": "CONFIRMED_MISSING",
+        "research_status": "PRIMARY_DOCUMENT_RECEIVED",
         "research_enrichment": {
           "pazardzhik_mineral_import_tag": "PAZARDZHIK_MINERAL_2026_10_03",
           "mineral_hydrothermal_research": {
+            "temperature_c": 55.3,
+            "resource_value_evidence": "primary_official_order",
+            "temperature_evidence": "primary_official_order",
+            "collector": "пукнатинно-жилен водонапорен колектор в напукани и разломени андезити на Челопешката свита",
+            "collector_scope": "official_regional_deposit_description",
+            "source_note": "Решение № 33 от 04.12.2026 г. на Община Панагюрище; хидрогеоложки доклад от октомври 2025 г.",
+            "technical_possible_discharge_l_s": 6.72,
+            "pumping_test_flow_range_l_s": [
+              7.9,
+              10.4
+            ],
+            "pumping_test_year": 2025,
+            "official_technical_source": "Заповед РД-247/20.03.2026 г. на МОСВ"
+          },
+          "mineral_research_scope": "individual facility where documented; regional/deposit context explicitly marked",
+          "mineral_research_separate_from_lithology": true,
+          "settlement": "Панагюрище",
+          "current_deposit_name": "Панагюрище",
+          "official_facility_name": "Сондаж №9хг",
+          "temperature_c": 55.3,
+          "collector": "пукнатинно-жилен водонапорен колектор в напукани и разломени андезити на Челопешката свита",
+          "collector_scope": "official_regional_deposit_description",
+          "source_note": "Решение № 33 от 04.12.2026 г. на Община Панагюрище; хидрогеоложки доклад от октомври 2025 г.",
+          "previous_secondary_evidence": {
             "approved_resource_l_s": 6.72,
             "temperature_c": 55.3,
             "resource_value_evidence": "secondary_compilation_from_official_registers",
@@ -51755,18 +51808,1006 @@
             "collector_scope": "official_regional_deposit_description",
             "source_note": "МОСВ потвърждава Сондаж №9хг и типа на водонапорната система. Стойностите 6.72 l/s и 55.3°C са от справочник, компилиращ официални регистри; да се заменят с първичен акт при намирането му."
           },
-          "mineral_research_scope": "individual facility where documented; regional/deposit context explicitly marked",
-          "mineral_research_separate_from_lithology": true,
-          "settlement": "Панагюрище",
-          "current_deposit_name": "Панагюрище",
-          "official_facility_name": "Сондаж №9хг",
-          "approved_resource_l_s": 6.72,
-          "temperature_c": 55.3,
-          "collector": "пукнатинно-жилен водонапорен колектор в напукани и разломени андезити на Челопешката свита",
-          "collector_scope": "official_regional_deposit_description",
-          "source_note": "МОСВ потвърждава Сондаж №9хг и типа на водонапорната система. Стойностите 6.72 l/s и 55.3°C са от справочник, компилиращ официални регистри; да се заменят с първичен акт при намирането му."
+          "depth_m": 746.1,
+          "coordinate_status": "OFFICIAL_EXACT",
+          "resolved_latitude": 42.4970929,
+          "resolved_longitude": 24.1721863,
+          "coordinate_origin": "operator_field_coordinates",
+          "official_documentary_latitude": 42.49725,
+          "official_documentary_longitude": 24.172333333333334,
+          "coordinate_difference_m": 21.224247,
+          "technical_possible_discharge_l_s": 6.72,
+          "technical_temperature_c": 55.3,
+          "national_borehole_id": "PZ-PANAGYURISHTE-9HG",
+          "documented_hydrotechnical_parameters": {
+            "source_ids": [
+              "PZ-PAN-9HG-ZDOI-2026-33"
+            ],
+            "drilling_period": "1969-1970",
+            "operation_start_year": 1977,
+            "reconstruction_month": "2025-09",
+            "pump_installation_depth_m": 108,
+            "static_water_level_observations": [
+              {
+                "depth_m": 38.1,
+                "date": "2025-09-10",
+                "reference_point": "upper edge of borehole chamber",
+                "source_reference": "PDF page 13"
+              },
+              {
+                "depth_m": 39.8,
+                "date": "2025-09-11",
+                "reference_point": "upper edge of borehole chamber",
+                "source_reference": "PDF page 14"
+              }
+            ],
+            "historical_operation": {
+              "discharge_range_l_s": [
+                2.6,
+                3
+              ],
+              "temperature_range_c": [
+                54,
+                56
+              ],
+              "period": "before September 2025 reconstruction",
+              "source_reference": "PDF page 12"
+            },
+            "pumping_test_2025": {
+              "observed_discharge_range_l_s": [
+                7.9,
+                10.4
+              ],
+              "source_reference": "PDF pages 15-18",
+              "test_discharge_is_not_approved_resource": true
+            },
+            "official_technical_parameters": {
+              "technical_possible_discharge_l_s": 6.72,
+              "temperature_c": 55.3,
+              "allowable_drawdown_m": 60.82,
+              "exploitation_mode": "pumped",
+              "source_reference": "Заповед РД-247/20.03.2026 г. на МОСВ",
+              "source_pdf_pages": [
+                19,
+                20
+              ],
+              "static_water_level_elevation_m": 490.42,
+              "allowable_dynamic_water_level_elevation_m": 429.6,
+              "resource_reassessment_year": 2036,
+              "order_number": "РД-247",
+              "order_date": "2026-03-20",
+              "superseded_order": "РД-688/09.10.2008"
+            },
+            "exact_water_inflow_depths_documented": false,
+            "evidence_note_bg": "Измерванията при водочерпене, технически възможният дебит и експлоатационните ресурси са различни показатели. Водното ниво и дълбочината на помпата не са дълбочини на доказан водоприток.",
+            "pumping_test_observations": {
+              "status": "FULLY_TRANSCRIBED",
+              "observation_year": 2025,
+              "observation_month": 9,
+              "source_ids": [
+                "PZ-PAN-9HG-ZDOI-2026-33"
+              ],
+              "first_pumping_test": {
+                "source_pdf_page": 15,
+                "initial_static_water_level_depth_m": 39.8,
+                "observations": [
+                  {
+                    "elapsed_minutes": 2,
+                    "discharge_l_s": 10.4,
+                    "dynamic_water_level_depth_m": 74.6,
+                    "drawdown_m": 34.8,
+                    "temperature_c": 31.9,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 5,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 73.85,
+                    "drawdown_m": 34.05,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 9,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 76,
+                    "drawdown_m": 36.2,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 11,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 69.5,
+                    "drawdown_m": 29.7,
+                    "temperature_c": 38,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 13,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 59.4,
+                    "drawdown_m": 19.6,
+                    "temperature_c": 37.25,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 16,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 62.9,
+                    "drawdown_m": 23.1,
+                    "temperature_c": 42.4,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 20,
+                    "discharge_l_s": 8.3,
+                    "dynamic_water_level_depth_m": 69.5,
+                    "drawdown_m": 29.7,
+                    "temperature_c": 43.1,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 23,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 78.9,
+                    "drawdown_m": 39.1,
+                    "temperature_c": 44.9,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 25,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 80.7,
+                    "drawdown_m": 40.9,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 26,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 81.4,
+                    "drawdown_m": 41.6,
+                    "temperature_c": 46.8,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 29,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 84.05,
+                    "drawdown_m": 44.25,
+                    "temperature_c": 48.5,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 30,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 84.69,
+                    "drawdown_m": 44.89,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 35,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 85.8,
+                    "drawdown_m": 46,
+                    "temperature_c": 51,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 47,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 85.95,
+                    "drawdown_m": 46.15,
+                    "temperature_c": 52.5,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 60,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 85.87,
+                    "drawdown_m": 46.07,
+                    "temperature_c": 53.6,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 65,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 85.8,
+                    "drawdown_m": 46,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "elapsed_minutes": 70,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 85.7,
+                    "drawdown_m": 45.9,
+                    "temperature_c": 55,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  }
+                ]
+              },
+              "water_level_recovery": {
+                "source_pdf_page": 15,
+                "water_level_at_pump_stop_m": 85.7,
+                "observations": [
+                  {
+                    "minutes_after_pump_stop": 1,
+                    "water_level_depth_m": 77.1,
+                    "recovery_rise_m": 8.6,
+                    "temperature_c": 55.1,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 2,
+                    "water_level_depth_m": 69.05,
+                    "recovery_rise_m": 16.65,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 3,
+                    "water_level_depth_m": 65.9,
+                    "recovery_rise_m": 19.8,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 4,
+                    "water_level_depth_m": 56.3,
+                    "recovery_rise_m": 29.4,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 5,
+                    "water_level_depth_m": 54,
+                    "recovery_rise_m": 31.7,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 6,
+                    "water_level_depth_m": 49.8,
+                    "recovery_rise_m": 35.9,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 7,
+                    "water_level_depth_m": 46.1,
+                    "recovery_rise_m": 39.6,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 8,
+                    "water_level_depth_m": 43.4,
+                    "recovery_rise_m": 42.3,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 9,
+                    "water_level_depth_m": 41.18,
+                    "recovery_rise_m": 44.52,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 10,
+                    "water_level_depth_m": 39.42,
+                    "recovery_rise_m": 46.28,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 15"
+                  },
+                  {
+                    "minutes_after_pump_stop": 11,
+                    "water_level_depth_m": 38.17,
+                    "recovery_rise_m": 47.53,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 12,
+                    "water_level_depth_m": 37.48,
+                    "recovery_rise_m": 48.22,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 13,
+                    "water_level_depth_m": 37.19,
+                    "recovery_rise_m": 48.58,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null,
+                    "source_qa": {
+                      "source_pdf_page": 16,
+                      "minutes_after_pump_stop": 13,
+                      "original_recovery_rise_m": 48.58,
+                      "arithmetic_recovery_rise_m": 48.51,
+                      "difference_m": 0.07,
+                      "source_value_preserved": true,
+                      "status": "SOURCE_ARITHMETIC_DISCREPANCY"
+                    }
+                  },
+                  {
+                    "minutes_after_pump_stop": 14,
+                    "water_level_depth_m": 37.18,
+                    "recovery_rise_m": 48.52,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": "СВН темперирано"
+                  },
+                  {
+                    "minutes_after_pump_stop": 16,
+                    "water_level_depth_m": 37.22,
+                    "recovery_rise_m": 48.48,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 17,
+                    "water_level_depth_m": 37.25,
+                    "recovery_rise_m": 48.45,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 18,
+                    "water_level_depth_m": 37.3,
+                    "recovery_rise_m": 48.4,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 19,
+                    "water_level_depth_m": 37.31,
+                    "recovery_rise_m": 48.39,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 20,
+                    "water_level_depth_m": 37.33,
+                    "recovery_rise_m": 48.37,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 21,
+                    "water_level_depth_m": 37.36,
+                    "recovery_rise_m": 48.34,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 22,
+                    "water_level_depth_m": 37.37,
+                    "recovery_rise_m": 48.33,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 23,
+                    "water_level_depth_m": 37.4,
+                    "recovery_rise_m": 48.3,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 25,
+                    "water_level_depth_m": 37.42,
+                    "recovery_rise_m": 48.28,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 26,
+                    "water_level_depth_m": 37.47,
+                    "recovery_rise_m": 48.23,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 27,
+                    "water_level_depth_m": 37.49,
+                    "recovery_rise_m": 48.21,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 29,
+                    "water_level_depth_m": 37.53,
+                    "recovery_rise_m": 48.17,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 30,
+                    "water_level_depth_m": 37.58,
+                    "recovery_rise_m": 48.12,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 35,
+                    "water_level_depth_m": 37.62,
+                    "recovery_rise_m": 48.08,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 40,
+                    "water_level_depth_m": 37.7,
+                    "recovery_rise_m": 48,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 45,
+                    "water_level_depth_m": 37.78,
+                    "recovery_rise_m": 47.92,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 55,
+                    "water_level_depth_m": 37.83,
+                    "recovery_rise_m": 47.87,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  },
+                  {
+                    "minutes_after_pump_stop": 60,
+                    "water_level_depth_m": 37.92,
+                    "recovery_rise_m": 47.78,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16",
+                    "source_note_bg": null
+                  }
+                ],
+                "continuation_pending": false,
+                "source_pdf_pages": [
+                  15,
+                  16
+                ],
+                "source_discrepancies": [
+                  {
+                    "source_pdf_page": 16,
+                    "minutes_after_pump_stop": 13,
+                    "original_recovery_rise_m": 48.58,
+                    "arithmetic_recovery_rise_m": 48.51,
+                    "difference_m": 0.07,
+                    "source_value_preserved": true,
+                    "status": "SOURCE_ARITHMETIC_DISCREPANCY"
+                  }
+                ]
+              },
+              "second_pumping_test": {
+                "transcription_status": "COMPLETE",
+                "source_pdf_page": 16,
+                "drawdown_reference_level_m": 39.8,
+                "reference_level_evidence": "Arithmetic relationship of published table values",
+                "observations": [
+                  {
+                    "elapsed_minutes": 22,
+                    "discharge_l_s": 8.3,
+                    "dynamic_water_level_depth_m": 86.15,
+                    "drawdown_m": 46.35,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16"
+                  },
+                  {
+                    "elapsed_minutes": 30,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 86.8,
+                    "drawdown_m": 47,
+                    "temperature_c": 55,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16"
+                  },
+                  {
+                    "elapsed_minutes": 35,
+                    "discharge_l_s": 8.3,
+                    "dynamic_water_level_depth_m": 86.87,
+                    "drawdown_m": 47.07,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16"
+                  },
+                  {
+                    "elapsed_minutes": 50,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 86.8,
+                    "drawdown_m": 47,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16"
+                  },
+                  {
+                    "elapsed_minutes": 60,
+                    "discharge_l_s": 8,
+                    "dynamic_water_level_depth_m": 86.9,
+                    "drawdown_m": 47.1,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16"
+                  },
+                  {
+                    "elapsed_minutes": 90,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 86.79,
+                    "drawdown_m": 46.99,
+                    "temperature_c": 55.5,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16"
+                  },
+                  {
+                    "elapsed_minutes": 108,
+                    "discharge_l_s": 8,
+                    "dynamic_water_level_depth_m": 86.3,
+                    "drawdown_m": 46.5,
+                    "temperature_c": null,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16"
+                  },
+                  {
+                    "elapsed_minutes": 120,
+                    "discharge_l_s": null,
+                    "dynamic_water_level_depth_m": 86.12,
+                    "drawdown_m": 46.32,
+                    "temperature_c": 55.4,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 16"
+                  }
+                ]
+              },
+              "additional_control_measurements": {
+                "transcription_status": "COMPLETE",
+                "source_pdf_page": 17,
+                "date_from": "2025-09-12",
+                "date_to": "2025-09-17",
+                "observations": [
+                  {
+                    "date": "2025-09-12",
+                    "time_local": "11:10",
+                    "discharge_l_s": 9.1,
+                    "dynamic_water_level_depth_m": 86.1,
+                    "drawdown_m": 46.3,
+                    "temperature_c": 55.3,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 17"
+                  },
+                  {
+                    "date": "2025-09-13",
+                    "time_local": "07:30",
+                    "discharge_l_s": 8.3,
+                    "dynamic_water_level_depth_m": 85.6,
+                    "drawdown_m": 45.8,
+                    "temperature_c": 55.5,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 17"
+                  },
+                  {
+                    "date": "2025-09-14",
+                    "time_local": "06:50",
+                    "discharge_l_s": 8.1,
+                    "dynamic_water_level_depth_m": 87.1,
+                    "drawdown_m": 47.3,
+                    "temperature_c": 55.2,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 17"
+                  },
+                  {
+                    "date": "2025-09-15",
+                    "time_local": "07:20",
+                    "discharge_l_s": 8.1,
+                    "dynamic_water_level_depth_m": 88.6,
+                    "drawdown_m": 48.8,
+                    "temperature_c": 55.3,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 17"
+                  },
+                  {
+                    "date": "2025-09-16",
+                    "time_local": "08:20",
+                    "discharge_l_s": 7.9,
+                    "dynamic_water_level_depth_m": 85.8,
+                    "drawdown_m": 46,
+                    "temperature_c": 55.1,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 17"
+                  },
+                  {
+                    "date": "2025-09-17",
+                    "time_local": "09:30",
+                    "discharge_l_s": 8.1,
+                    "dynamic_water_level_depth_m": 88.6,
+                    "drawdown_m": 48.8,
+                    "temperature_c": 55.3,
+                    "source_ids": [
+                      "PZ-PAN-9HG-ZDOI-2026-33"
+                    ],
+                    "source_reference": "PDF page 17"
+                  }
+                ]
+              },
+              "missing_values_policy": "Preserve missing source cells as null. No interpolation.",
+              "evidence_scope": "Measured pumping response of this individual facility.",
+              "approved_resource_inferred": false,
+              "water_inflow_depth_inferred": false,
+              "total_observation_rows": 63,
+              "source_qa": "VERIFIED_WITH_DOCUMENTED_SOURCE_DISCREPANCY",
+              "source_discrepancy_count": 1,
+              "source_pdf_pages": [
+                15,
+                16,
+                17
+              ]
+            },
+            "report_conclusions": {
+              "source_pdf_pages": [
+                17,
+                18
+              ],
+              "observed_discharge_range_l_s": [
+                7.9,
+                10.4
+              ],
+              "rapid_dynamic_level_stabilization_reported": true,
+              "maximum_possible_discharge_tested": false,
+              "interaction_with_other_borehole_tested": false,
+              "report_note_bg": "Авторите на доклада установяват бърза стабилизация на динамичното водно ниво. Максималните възможности за добив не са изпитани. Взаимодействието с другия Сондаж 9 не е проследено поради липса на достъп до него.",
+              "observed_discharge_is_not_approved_resource": true,
+              "water_inflow_depth_inferred": false
+            }
+          },
+          "documented_borehole_construction": {
+            "status": "documented",
+            "source_ids": [
+              "PZ-PAN-9HG-ZDOI-2026-33"
+            ],
+            "source_reference": "PDF page 12, printed report page 8",
+            "drilling_diameter_intervals": [
+              {
+                "depth_from_m": 0,
+                "depth_to_m": 119.1,
+                "diameter_mm": 320,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              },
+              {
+                "depth_from_m": 119.1,
+                "depth_to_m": 153.3,
+                "diameter_mm": 170,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              },
+              {
+                "depth_from_m": 153.3,
+                "depth_to_m": 489.4,
+                "diameter_mm": 150,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              },
+              {
+                "depth_from_m": 489.4,
+                "depth_to_m": 624.3,
+                "diameter_mm": 130,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              },
+              {
+                "depth_from_m": 624.3,
+                "depth_to_m": 746.1,
+                "diameter_mm": 110,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              }
+            ],
+            "construction_is_not_water_inflow_evidence": true,
+            "casing_intervals": [
+              {
+                "depth_from_m": 0,
+                "depth_to_m": 118.5,
+                "casing_diameter_mm": 299,
+                "internal_diameter_mm": 270,
+                "annular_cementation": true,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              },
+              {
+                "depth_from_m": 118.5,
+                "depth_to_m": 153.3,
+                "casing_diameter_mm": 168,
+                "internal_diameter_mm": null,
+                "annular_cementation": true,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              },
+              {
+                "depth_from_m": 153.3,
+                "depth_to_m": 477.78,
+                "casing_diameter_mm": 146,
+                "internal_diameter_mm": null,
+                "annular_cementation": true,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              },
+              {
+                "depth_from_m": 477.78,
+                "depth_to_m": 624.3,
+                "casing_diameter_mm": 127,
+                "internal_diameter_mm": null,
+                "annular_cementation": false,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              },
+              {
+                "depth_from_m": 624.3,
+                "depth_to_m": 746.1,
+                "casing_diameter_mm": 108,
+                "internal_diameter_mm": null,
+                "annular_cementation": false,
+                "evidence_level": "documented_construction",
+                "source_ids": [
+                  "PZ-PAN-9HG-ZDOI-2026-33"
+                ],
+                "source_reference": "PDF page 12"
+              }
+            ],
+            "drilling_intervals_qa": "VISUALLY_VERIFIED",
+            "casing_intervals_qa": "VISUALLY_VERIFIED",
+            "source_verification_note": "Drilling diameter 153.30-489.40 m verified as 150 mm."
+          },
+          "pump_installation_depth_m": 108,
+          "allowable_drawdown_m": 60.82,
+          "exploitation_mode": "pumped",
+          "official_technical_source": "Заповед РД-247/20.03.2026 г. на МОСВ",
+          "static_water_level_elevation_m": 490.42,
+          "allowable_dynamic_water_level_elevation_m": 429.6,
+          "resource_reassessment_year": 2036
         },
         "research_source_record": {
+          "status": "RECEIVED",
+          "research_status": "PRIMARY_DOCUMENT_RECEIVED",
+          "research_batch": "PAZARDZHIK_MINERAL_2026_10_03",
+          "mh_facility": "Сондаж №9хг",
+          "mh_deposit": "Панагюрище",
+          "mh_settlement": "Панагюрище",
+          "mh_municipality": "Панагюрище",
+          "mh_district": "Пазарджик",
+          "research_note": "Първичната документация е архивирана. Литоложките и техническите данни са интегрирани локално. Документирано е едно аритметично несъответствие в оригиналния източник.",
+          "source_id": "PZ-PAN-9HG-ZDOI-2026-33",
+          "source_reference": "Решение № 33 от 04.12.2026 г. на Община Панагюрище; хидрогеоложки доклад от октомври 2025 г.; Заповед РД-247/20.03.2026 г. на МОСВ.",
+          "source_verification_status": "PASS_WITH_DOCUMENTED_SOURCE_DISCREPANCY"
+        },
+        "duplicate_mh_records": [],
+        "previous_research_source_record": {
           "status": "MISSING",
           "research_status": "CONFIRMED_MISSING",
           "research_batch": "PAZARDZHIK_MINERAL_2026_10_03",
@@ -51777,9 +52818,20 @@
           "mh_district": "Пазарджик",
           "research_note": "Confirmed individual mineral-water facility from Pazardzhik lithology/mineral research inventory. Mineral/hydrothermal evidence imported separately from lithology."
         },
-        "duplicate_mh_records": []
+        "primary_documentation_status": "PRIMARY_DOCUMENT_VERIFIED",
+        "previous_research_status": "CONFIRMED_MISSING",
+        "final_source_qa": "PASS_WITH_DOCUMENTED_SOURCE_DISCREPANCY",
+        "national_research_catalog_id": "NGB-PZ-PAN-9HG-ZDOI-2026-33"
       },
-      "sources": [],
+      "sources": [
+        {
+          "source_type": "verified_research",
+          "title": "Хидрогеоложки доклад за Сондаж № 9 ХГ, находище Панагюрище, октомври 2025 г.",
+          "source_url": null,
+          "source_id": "PZ-PAN-9HG-ZDOI-2026-33",
+          "source_reference": "Решение № 33 от 04.12.2026 г. на Община Панагюрище; хидрогеоложки доклад от октомври 2025 г."
+        }
+      ],
       "origin": "mh_confirmed_missing",
       "identity_aliases": [
         "mw_panagyurishte_9hg_field"

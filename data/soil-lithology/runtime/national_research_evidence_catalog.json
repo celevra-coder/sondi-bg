@@ -278681,6 +278681,52 @@
           "Map sheet extends beyond the administrative region."
         ]
       }
+    },
+    {
+      "intake_id": "NGB-PZ-PAN-9HG-ZDOI-2026-33",
+      "evidence_kind": "NATIONAL_DOCUMENTARY_SOURCE_DOCUMENT",
+      "original_id": "PZ-PAN-9HG-ZDOI-2026-33",
+      "source_file": "data/soil-lithology/bulgaria_borehole_lithology.json",
+      "json_pointer": "/sources/415",
+      "source_ids": [
+        "PZ-PAN-9HG-ZDOI-2026-33"
+      ],
+      "intended_use": "RESEARCH_REFERENCE_ONLY",
+      "depth_prediction_authorized": false,
+      "spatial_projection_authorized": false,
+      "record": {
+        "oblast": "Пазарджик",
+        "settlement": "Панагюрище",
+        "facility_name": "Сондаж № 9 ХГ",
+        "national_borehole_id": "PZ-PANAGYURISHTE-9HG",
+        "mineral_id": "mw_aa18bc4d3f3705fc",
+        "source": {
+          "title": "Хидрогеоложки доклад за Сондаж № 9 ХГ, находище Панагюрище, октомври 2025 г.",
+          "institution": "Община Панагюрище",
+          "year": 2025,
+          "supplied_under_zdoi": true,
+          "decision_number": "33",
+          "decision_date": "2026-12-04",
+          "sha256": "6010ccf9ff27c824076fe2465bdebec796280552e15c46c5802bbece46922b88",
+          "url": null,
+          "archive_visibility": "PRIVATE_LOCAL_ARCHIVE",
+          "source_reference": "Решение № 33 от 04.12.2026 г. на Община Панагюрище; хидрогеоложки доклад от октомври 2025 г.; Заповед РД-247/20.03.2026 г. на МОСВ."
+        },
+        "document_contains": [
+          "BOREHOLE_LITHOLOGY",
+          "STRATIGRAPHY",
+          "BOREHOLE_CONSTRUCTION",
+          "PUMPING_TEST_OBSERVATIONS",
+          "OFFICIAL_TECHNICAL_PARAMETERS"
+        ],
+        "linked_national_record": true,
+        "independent_borehole_evidence": false,
+        "duplicate_lithology_intervals": 0,
+        "research_only": true,
+        "production_enabled": false,
+        "source_qa": "PASS_WITH_DOCUMENTED_SOURCE_DISCREPANCY",
+        "structural_regression_qa": "PASS_15_OF_15"
+      }
     }
   ]
 }
