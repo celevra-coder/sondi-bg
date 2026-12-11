@@ -365,7 +365,15 @@
         "open_hole_diameter_mm": 91,
         "source_ids": [
           "PLD-S049"
-        ]
+        ],
+        "filter_intervals": [
+          {
+            "from_m": 300,
+            "to_m": 620,
+            "description_bg": "Комбинирана филтърна колона; интервалът не означава непрекъсната перфорация."
+          }
+        ],
+        "documentary_construction_note_bg": "Числовите конструктивни интервали са структурирани от наличното документално описание. Те не представляват доказани зони на водоприток."
       },
       "source_overlaps": [],
       "source_gaps": [],
@@ -1147,7 +1155,14 @@
         "total_depth_m": 64,
         "source_ids": [
           "PLD-S058"
-        ]
+        ],
+        "open_hole_intervals": [
+          {
+            "from_m": 47,
+            "to_m": 64
+          }
+        ],
+        "documentary_construction_note_bg": "Числовите конструктивни интервали са структурирани от наличното документално описание. Те не представляват доказани зони на водоприток."
       },
       "source_overlaps": [],
       "source_gaps": [],
@@ -2599,7 +2614,28 @@
         "source_ids": [
           "PLD-S040"
         ],
-        "note": "Construction and open-hole intervals are preserved separately and are not treated as proven water-inflow intervals."
+        "note": "Construction and open-hole intervals are preserved separately and are not treated as proven water-inflow intervals.",
+        "casing_intervals": [
+          {
+            "from_m": 0.0,
+            "to_m": 28.85,
+            "diameter_mm": 160,
+            "cemented": true
+          }
+        ],
+        "open_hole_intervals": [
+          {
+            "from_m": 28.85,
+            "to_m": 205.5,
+            "diameter_mm": 130
+          },
+          {
+            "from_m": 205.5,
+            "to_m": 322.0,
+            "diameter_mm": 110
+          }
+        ],
+        "documentary_construction_note_bg": "Числовите конструктивни интервали са структурирани от наличното документално описание. Те не представляват доказани зони на водоприток."
       },
       "source_overlaps": [],
       "source_gaps": [],
@@ -2726,7 +2762,23 @@
         "source_ids": [
           "PLD-S041"
         ],
-        "note": "Construction and open-hole intervals are preserved separately and are not treated as proven water-inflow intervals."
+        "note": "Construction and open-hole intervals are preserved separately and are not treated as proven water-inflow intervals.",
+        "casing_intervals": [
+          {
+            "from_m": 0.0,
+            "to_m": 31.1,
+            "diameter_mm": 146,
+            "cemented": true
+          }
+        ],
+        "open_hole_intervals": [
+          {
+            "from_m": 31.1,
+            "to_m": 520.0,
+            "diameter_mm": 130
+          }
+        ],
+        "documentary_construction_note_bg": "Числовите конструктивни интервали са структурирани от наличното документално описание. Те не представляват доказани зони на водоприток."
       },
       "source_overlaps": [],
       "source_gaps": [],

@@ -7,6 +7,10 @@ export async function middleware(request: NextRequest) {
     /* SONDI_PUBLIC_MAP_ASSETS_V1 */
 
   const sondiPublicMapAssets = new Set([
+    "/geology-map/data/mineral_technical_passports.json",
+    "/geology-map/data/borehole_passport_index.json",
+    "/geology-map/borehole-profile.js",
+    "/geology-map/borehole-passport.js",
     "/geology-map/data/active_faults_master.json",
     "/geology-map/data/active_faults_source_registry.json",
     "/geology-map/data/afg_active_faults_greece.geojson",

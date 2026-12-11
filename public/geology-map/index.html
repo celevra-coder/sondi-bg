@@ -733,6 +733,290 @@ href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
   }, true);
 })();
 </script>
+
+<style id="sondi-borehole-passport-style">
+
+.sondi-passport-button {
+    display: block;
+    width: 100%;
+    margin-top: 9px;
+    padding: 11px 12px;
+    border: 0;
+    border-radius: 8px;
+    color: #fff;
+    background: #0f766e;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+#sondi-passport-dialog {
+    box-sizing: border-box;
+    width: min(760px, calc(100vw - 24px));
+    max-height: 85vh;
+    max-height: 85dvh;
+    padding: 0;
+    border: 1px solid #cbd5e1;
+    border-radius: 14px;
+    color: #1e293b;
+    background: #fff;
+    overflow: auto;
+    font-family: system-ui, sans-serif;
+    text-align: left;
+}
+
+#sondi-passport-dialog::backdrop {
+    background: rgba(15, 23, 42, .65);
+}
+
+.sondi-passport-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 17px;
+    background: #fff;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.sondi-passport-header h2 {
+    margin: 0 0 5px;
+    color: #0f766e;
+    font-size: 19px;
+}
+
+#sondi-passport-subtitle {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.sondi-passport-close {
+    border: 0;
+    background: transparent;
+    color: #334155;
+    font-size: 28px;
+    cursor: pointer;
+    min-width: 40px;
+    min-height: 40px;
+}
+
+#sondi-passport-body {
+    padding: 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+
+.sondi-passport-section {
+    margin: 15px 0;
+}
+
+.sondi-passport-section h3 {
+    font-size: 16px;
+    color: #0f766e;
+}
+
+.sondi-passport-registry {
+    margin: 0;
+}
+
+.sondi-passport-registry > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.sondi-passport-registry dt {
+    font-weight: 600;
+    color: #475569;
+}
+
+.sondi-passport-registry dd {
+    margin: 0;
+}
+
+#sondi-passport-dialog details {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    #sondi-passport-dialog {
+        width: calc(100vw - 12px);
+        max-height: 92vh;
+        max-height: 92dvh;
+    }
+
+    .sondi-passport-registry > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 3px;
+    }
+
+    #sondi-passport-body {
+        padding: 12px;
+    }
+}
+
+</style>
+
+<script src="/geology-map/borehole-profile.js"></script>
+<script src="/geology-map/borehole-passport.js"></script>
+
+<style id="sondi-professional-passport-style">
+#sondi-passport-dialog .sondi-passport-detail {
+    margin:10px 0;
+    border:1px solid #dbe3eb;
+    border-radius:8px;
+    background:#fff;
+}
+#sondi-passport-dialog .sondi-passport-detail > summary {
+    cursor:pointer;
+    padding:12px;
+    font-weight:700;
+    color:#0f766e;
+}
+#sondi-passport-dialog .sondi-passport-detail-body {
+    padding:0 12px 12px;
+    overflow-wrap:anywhere;
+}
+#sondi-passport-dialog .sondi-passport-table-scroll {
+    overflow-x:auto;
+    width:100%;
+    margin:6px 0 12px;
+}
+#sondi-passport-dialog .sondi-passport-table {
+    border-collapse:collapse;
+    width:100%;
+    font-size:12px;
+    color:#253746;
+}
+#sondi-passport-dialog .sondi-passport-table th {
+    padding:9px 10px;
+    text-align:left;
+    background:#e9f4f3;
+    border-bottom:1px solid #a7cfca;
+    vertical-align:bottom;
+}
+#sondi-passport-dialog .sondi-passport-table td {
+    padding:8px 10px;
+    border-bottom:1px solid #e2e8f0;
+    vertical-align:top;
+    min-width:62px;
+}
+#sondi-passport-dialog .sondi-passport-table tr:nth-child(even) {
+    background:#f8fafc;
+}
+#sondi-passport-dialog .sondi-passport-registry {
+    margin:8px 0;
+}
+#sondi-passport-dialog .sondi-passport-registry > div {
+    padding:6px 0;
+}
+#sondi-passport-dialog .sondi-passport-registry dt {
+    font-weight:600;
+}
+#sondi-passport-dialog .sondi-passport-registry dd {
+    overflow-wrap:anywhere;
+}
+@media(max-width:600px) {
+    #sondi-passport-dialog .sondi-passport-table {
+        font-size:11px;
+    }
+    #sondi-passport-dialog .sondi-passport-table td,
+    #sondi-passport-dialog .sondi-passport-table th {
+        padding:7px;
+    }
+}
+</style>
+
+
+<style id="sondi-unified-passport-style">
+#sondi-passport-dialog .sondi-passport-metrics {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    margin:14px 0;
+}
+#sondi-passport-dialog .sondi-passport-metric {
+    border:1px solid #dbe3eb;
+    border-radius:9px;
+    padding:13px;
+    background:#f8fafc;
+}
+#sondi-passport-dialog .sondi-passport-metric span {
+    display:block;
+    font-size:12px;
+    color:#64748b;
+    margin-bottom:5px;
+}
+#sondi-passport-dialog .sondi-passport-metric strong {
+    display:block;
+    font-size:23px;
+    color:#263746;
+    overflow-wrap:anywhere;
+}
+#sondi-passport-dialog .sondi-passport-description {
+    font-size:13px;
+    color:#64748b;
+}
+#sondi-passport-dialog .sondi-passport-field {
+    padding:9px 0;
+    border-bottom:1px solid #edf2f7;
+    overflow-wrap:anywhere;
+}
+#sondi-passport-dialog .sondi-passport-field > b {
+    display:block;
+    margin-bottom:5px;
+}
+#sondi-passport-dialog .sondi-passport-field small {
+    color:#64748b;
+}
+#sondi-passport-dialog .sondi-passport-section svg {
+    display:block;
+    margin:0 auto;
+    max-height:650px;
+}
+@media(max-width:480px) {
+    #sondi-passport-dialog .sondi-passport-metric {
+        padding:9px;
+    }
+    #sondi-passport-dialog .sondi-passport-metric strong {
+        font-size:19px;
+    }
+}
+</style>
+
+
+<style id="sondi-passport-header-layout-fix">
+#sondi-passport-dialog .sondi-passport-header {
+    display:flex;
+    flex-wrap:nowrap;
+    align-items:flex-start;
+    justify-content:space-between;
+    width:100%;
+    box-sizing:border-box;
+}
+#sondi-passport-dialog .sondi-passport-header > :first-child {
+    flex:1 1 auto;
+    min-width:0;
+    width:auto;
+}
+#sondi-passport-dialog .sondi-passport-header h2 {
+    width:auto;
+    max-width:none;
+    overflow-wrap:anywhere;
+}
+#sondi-passport-dialog .sondi-passport-header button {
+    flex:0 0 auto;
+    width:auto;
+}
+</style>
+
 </head>
 <body>
 
@@ -2043,6 +2327,16 @@ if (!map.getPane(mrrbFaultPaneName)) {
 
 const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
 const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap'});
+
+const researchBoreholesPaneName =
+    "sondiResearchBoreholesPane";
+
+if (!map.getPane(researchBoreholesPaneName)) {
+    map.createPane(researchBoreholesPaneName);
+    map.getPane(
+        researchBoreholesPaneName
+    ).style.zIndex = "590";
+}
 
 const researchBoreholesLayer = L.layerGroup();
 let researchBoreholesLoaded = false;
@@ -6720,6 +7014,25 @@ function ordinaryGroundwaterStartFreeAnalysis(
 }
 
 
+
+
+// SONDI_BOREHOLE_PASSPORT_INTEGRATION_V1
+
+function sondiAppendPassportButton(html, layer, feature) {
+    if (
+        !window.sondiPassportUI ||
+        typeof window.sondiPassportUI.button !== "function"
+    ) {
+        return html;
+    }
+
+    return html + window.sondiPassportUI.button(
+        layer,
+        feature
+    );
+}
+
+
 function ordinaryGroundwaterFacilityPopupHtml(
   feature,
   options = {}
@@ -7187,17 +7500,19 @@ async function loadEastAegeanGroundwaterWells() {
             sondiForumAnalysisUrl("/expert-access?" +
             params.toString());
 
-          const popupHtml =
-            ordinaryGroundwaterFacilityPopupHtml(
-              feature,
-              {
+          const popupHtml = sondiAppendPassportButton(
+  ordinaryGroundwaterFacilityPopupHtml(
+    feature, {
                 basinName:
                   "\u0418\u0437\u0442\u043e\u0447\u043d\u043e\u0431\u0435\u043b\u043e\u043c\u043e\u0440\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d",
                 proUrl,
                 sourceText:
                   "\u043e\u0444\u0438\u0446\u0438\u0430\u043b\u0435\u043d \u0440\u0435\u0433\u0438\u0441\u0442\u044a\u0440 \u043d\u0430 \u0411\u0414 \u0418\u0437\u0442\u043e\u0447\u043d\u043e\u0431\u0435\u043b\u043e\u043c\u043e\u0440\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d"
               }
-            );
+  ),
+  "EAST_AEGEAN",
+  feature
+);
           layer.bindPopup(
             popupHtml,
             {
@@ -7335,17 +7650,19 @@ async function loadOrdinaryGroundwaterWells() {
         const proUrl =
           sondiForumAnalysisUrl("/expert-access?" + params.toString());
 
-        const popupHtml =
-          ordinaryGroundwaterFacilityPopupHtml(
-            feature,
-            {
+        const popupHtml = sondiAppendPassportButton(
+  ordinaryGroundwaterFacilityPopupHtml(
+    feature, {
               basinName:
                 "\u0427\u0435\u0440\u043d\u043e\u043c\u043e\u0440\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d",
               proUrl,
               sourceText:
                 "\u043e\u0444\u0438\u0446\u0438\u0430\u043b\u0435\u043d \u0440\u0435\u0433\u0438\u0441\u0442\u044a\u0440 \u043d\u0430 \u0411\u0414 \u0427\u0435\u0440\u043d\u043e\u043c\u043e\u0440\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d"
             }
-          );
+  ),
+  "BLACK_SEA",
+  feature
+);
         layer.bindPopup(
           popupHtml,
           {
@@ -7396,550 +7713,20 @@ async function loadOrdinaryGroundwaterWells() {
 
 
 
+
 function researchBoreholePopupHtml(feature) {
-  const p =
-    feature && feature.properties
-      ? feature.properties
-      : {};
 
-  const esc = value => String(
-    value === null || value === undefined
-      ? ""
-      : value
-  )
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#039;");
-
-  const has = value =>
-    value !== null &&
-    value !== undefined &&
-    value !== "";
-
-  const intervalTitle = interval => {
-    const from = interval.depth_from_m;
-    const to = interval.depth_to_m;
-
-    if (has(from) && has(to)) {
-      return esc(from) + "–" + esc(to) + " m";
-    }
-
-    if (has(from)) {
-      return "след " + esc(from) + " m";
-    }
-
-    if (has(to)) {
-      return "до " + esc(to) + " m";
-    }
-
-    return "Интервал";
-  };
-
-  const sectionTitle = title =>
-    '<div style="' +
-      'margin-top:12px;' +
-      'padding-bottom:4px;' +
-      'border-bottom:1px solid #d7dee5;' +
-      'font-weight:700;' +
-      'color:#263746' +
-    '">' +
-      esc(title) +
-    '</div>';
-
-  const name =
-    p.name_bg ||
-    p.name ||
-    p.borehole_id ||
-    "Проучвателен сондаж";
-
-  let html =
-    '<div style="' +
-      'min-width:290px;' +
-      'max-width:390px;' +
-      'font-size:13px;' +
-      'line-height:1.42' +
-    '">' +
-
-    '<div style="' +
-      'font-size:17px;' +
-      'font-weight:700;' +
-      'color:#5b3a1f;' +
-      'margin-bottom:7px' +
-    '">' +
-      esc(name) +
-    '</div>';
-
-  if (has(p.borehole_id)) {
-    html +=
-      '<div><b>ID:</b> ' +
-      esc(p.borehole_id) +
-      '</div>';
-  }
-
-  if (has(p.oblast)) {
-    html +=
-      '<div><b>Област:</b> ' +
-      esc(p.oblast) +
-      '</div>';
-  }
-
-  if (has(p.total_depth_m)) {
-    html +=
-      '<div><b>Обща дълбочина:</b> ' +
-      esc(p.total_depth_m) +
-      ' m</div>';
-  }
-
-  if (p.coordinates) {
-    const lat = p.coordinates.latitude;
-    const lon = p.coordinates.longitude;
-
-    if (has(lat) && has(lon)) {
-      html +=
-        '<div><b>Координати:</b> ' +
-        esc(Number(lat).toFixed(6)) +
-        ', ' +
-        esc(Number(lon).toFixed(6)) +
-        '</div>';
-    }
-  }
-
-  // ---------- LITHOLOGY ----------
-
-  const lithology =
-    Array.isArray(p.lithology)
-      ? p.lithology
-      : [];
-
-  if (lithology.length) {
-    html += sectionTitle(
-      "Литоложки разрез"
-    );
-
-    lithology.forEach(interval => {
-      const material =
-        interval.expected_material_bg ||
-        "";
-
-      html +=
-        '<div style="' +
-          'padding:6px 0;' +
-          'border-bottom:1px solid #edf0f2' +
-        '">' +
-
-        '<b>' +
-          intervalTitle(interval) +
-        '</b>' +
-
-        (
-          material
-            ? '<div style="margin-top:2px">' +
-              esc(material) +
-              '</div>'
-            : ''
-        ) +
-
-        '</div>';
-    });
-  }
-
-  // ---------- STRUCTURE ----------
-
-  const structural =
-    Array.isArray(p.structural_intervals)
-      ? p.structural_intervals
-      : [];
-
-  if (structural.length) {
-    html += sectionTitle(
-      "Структурни данни"
-    );
-
-    structural.forEach(interval => {
-      html +=
-        '<div style="' +
-          'padding:6px 0;' +
-          'border-bottom:1px solid #edf0f2' +
-        '">' +
-
-        '<b>' +
-          intervalTitle(interval) +
-        '</b>' +
-
-        (
-          interval.type_bg
-            ? '<div>' +
-              esc(interval.type_bg) +
-              '</div>'
-            : ''
-        ) +
-
-        (
-          interval.significance_bg
-            ? '<div style="' +
-                'margin-top:2px;' +
-                'color:#5f6b75' +
-              '">' +
-              esc(interval.significance_bg) +
-              '</div>'
-            : ''
-        ) +
-
-        '</div>';
-    });
-  }
-
-  // ---------- SOURCE-EXPLICIT HYDRAULICS ----------
-
-  const hydraulic =
-    Array.isArray(p.hydraulic_intervals)
-      ? p.hydraulic_intervals
-      : [];
-
-  if (hydraulic.length) {
-    html += sectionTitle(
-      "Документирани водопритоци / хидравлични наблюдения"
-    );
-
-    hydraulic.forEach(interval => {
-      const description =
-        interval.description_bg ||
-        interval.type_bg ||
-        interval.observation_bg ||
-        interval.significance_bg ||
-        "";
-
-      html +=
-        '<div style="' +
-          'padding:6px 0;' +
-          'border-bottom:1px solid #edf0f2' +
-        '">' +
-
-        '<b>' +
-          intervalTitle(interval) +
-        '</b>' +
-
-        (
-          description
-            ? '<div>' +
-              esc(description) +
-              '</div>'
-            : ''
-        ) +
-
-        '</div>';
-    });
-  }
-
-  // ---------- DISCHARGE ----------
-
-  const discharge =
-    p.groundwater_discharge &&
-    typeof p.groundwater_discharge === "object"
-      ? p.groundwater_discharge
-      : null;
-
-  if (discharge) {
-    const dischargeRows = [];
-
-    if (
-      has(
-        discharge.technical_possible_flow_l_s
-      )
-    ) {
-      dischargeRows.push(
-        '<div><b>Технически възможен дебит:</b> ' +
-        esc(
-          discharge.technical_possible_flow_l_s
-        ) +
-        ' l/s</div>'
-      );
-    }
-
-    if (
-      has(
-        discharge.static_water_level_elevation_m
-      )
-    ) {
-      dischargeRows.push(
-        '<div><b>Кота статично водно ниво:</b> ' +
-        esc(
-          discharge.static_water_level_elevation_m
-        ) +
-        ' m</div>'
-      );
-    }
-
-    if (
-      has(
-        discharge.dynamic_water_level_elevation_m
-      )
-    ) {
-      dischargeRows.push(
-        '<div><b>Кота динамично водно ниво:</b> ' +
-        esc(
-          discharge.dynamic_water_level_elevation_m
-        ) +
-        ' m</div>'
-      );
-    }
-
-    if (
-      has(
-        discharge.allowable_drawdown_m
-      )
-    ) {
-      dischargeRows.push(
-        '<div><b>Допустимо понижение:</b> ' +
-        esc(
-          discharge.allowable_drawdown_m
-        ) +
-        ' m</div>'
-      );
-    }
-
-    if (dischargeRows.length) {
-      html += sectionTitle(
-        "Дебит и водни нива"
-      );
-
-      html += dischargeRows.join("");
-    }
-  }
-
-  // ---------- TEMPERATURE ----------
-
-  const temperature =
-    p.water_temperature &&
-    typeof p.water_temperature === "object"
-      ? p.water_temperature
-      : null;
-
-  if (temperature) {
-    const tempRows = [];
-
-    if (
-      has(
-        temperature.technical_resource_temperature_c
-      )
-    ) {
-      tempRows.push(
-        '<div><b>Температура за техническия ресурс:</b> ' +
-        esc(
-          temperature.technical_resource_temperature_c
-        ) +
-        ' °C</div>'
-      );
-    }
-
-    if (
-      has(
-        temperature.sample_temperature_c
-      )
-    ) {
-      tempRows.push(
-        '<div><b>Температура на пробата:</b> ' +
-        esc(
-          temperature.sample_temperature_c
-        ) +
-        ' °C</div>'
-      );
-    }
-
-    if (tempRows.length) {
-      html += sectionTitle(
-        "Температура"
-      );
-
-      html += tempRows.join("");
-    }
-  }
-
-  // ---------- CONSTRUCTION ----------
-
-  const construction =
-    p.borehole_construction &&
-    typeof p.borehole_construction === "object"
-      ? p.borehole_construction
-      : null;
-
-  if (construction) {
-    const constructionRows = [];
-
-    if (
-      has(
-        construction.construction_year
-      )
-    ) {
-      constructionRows.push(
-        '<div><b>Година:</b> ' +
-        esc(
-          construction.construction_year
-        ) +
-        '</div>'
-      );
-    }
-
-    if (
-      has(
-        construction.total_depth_m
-      )
-    ) {
-      constructionRows.push(
-        '<div><b>Документирана крайна дълбочина:</b> ' +
-        esc(
-          construction.total_depth_m
-        ) +
-        ' m</div>'
-      );
-    }
-
-    if (constructionRows.length) {
-      html += sectionTitle(
-        "Конструкция"
-      );
-
-      html += constructionRows.join("");
-    }
-  }
-
-  // ---------- COLLECTOR ----------
-
-  const collector =
-    p.collector &&
-    typeof p.collector === "object"
-      ? p.collector
-      : null;
-
-  if (collector) {
-    const collectorRows = [];
-
-    if (collector.material_bg) {
-      collectorRows.push(
-        '<div><b>Водовмещаща среда:</b> ' +
-        esc(collector.material_bg) +
-        '</div>'
-      );
-    }
-
-    if (collector.collector_type_bg) {
-      collectorRows.push(
-        '<div><b>Тип колектор:</b> ' +
-        esc(
-          collector.collector_type_bg
-        ) +
-        '</div>'
-      );
-    }
-
-    if (
-      collector.structural_control_bg
-    ) {
-      collectorRows.push(
-        '<div style="margin-top:4px">' +
-        esc(
-          collector.structural_control_bg
-        ) +
-        '</div>'
-      );
-    }
-
-    if (collectorRows.length) {
-      html += sectionTitle(
-        "Хидрогеоложки контекст"
-      );
-
-      html += collectorRows.join("");
-    }
-  }
-
-  // ---------- NOTES ----------
-
-  if (p.hydro_notes_bg) {
-    html += sectionTitle(
-      "Документирани бележки"
-    );
-
-    html +=
-      '<div style="margin-top:5px">' +
-      esc(p.hydro_notes_bg) +
-      '</div>';
-  }
-
-  // ---------- SCIENTIFIC WARNING ----------
-
-  html +=
-    '<div style="' +
-      'margin-top:12px;' +
-      'padding:8px;' +
-      'border-radius:7px;' +
-      'background:#fff7ed;' +
-      'border:1px solid #fed7aa;' +
-      'font-size:11px;' +
-      'color:#7c2d12' +
-    '">' +
-
-    '<b>Важно:</b> ' +
-    'Напукан, изветрял, филтров или открит интервал ' +
-    'не се приема автоматично за точен водоприток. ' +
-    'Точен хидравличен интервал се показва само когато е ' +
-    'изрично документиран в източника.' +
-
-    '</div>';
-
-  // ---------- SOURCES ----------
-
-  const sourceIds = new Set();
-
-  const addSources = value => {
-    if (!value) return;
-
-    if (Array.isArray(value.source_ids)) {
-      value.source_ids.forEach(id => {
-        if (id) sourceIds.add(id);
-      });
-    }
-  };
-
-  lithology.forEach(addSources);
-  structural.forEach(addSources);
-  hydraulic.forEach(addSources);
-
-  addSources(discharge);
-  addSources(temperature);
-  addSources(construction);
-  addSources(collector);
-
-  if (sourceIds.size) {
-    html +=
-      '<div style="' +
-        'margin-top:8px;' +
-        'font-size:11px;' +
-        'color:#64748b' +
-      '">' +
-      '<b>Източник:</b> ' +
-      esc(
-        Array.from(sourceIds).join(", ")
-      ) +
-      '</div>';
-  }
-
-  html +=
-    '<div style="' +
-      'margin-top:5px;' +
-      'font-size:11px;' +
-      'color:#64748b' +
-    '">' +
-      (p.feature_type === 'trial_pit' ? 'Документиран проучвателен шурф · SONDI.BG' : 'Документиран проучвателен сондаж · SONDI.BG') +
-    '</div>' +
-
-    '</div>';
-
-  return html;
+    return window.sondiPassportPresentation
+        ? window.sondiPassportPresentation.compact(feature)
+        : '<div>Проучвателен сондаж</div>';
 }
 
+window.sondiPassportResearchRenderer = function(feature,ctx,labels) {
+
+    return window.sondiPassportPresentation.research(
+        feature,ctx,labels
+    );
+};
 
 function focusResearchBoreholes() {
   const points = [];
@@ -8111,12 +7898,14 @@ async function loadResearchBoreholes() {
       const marker = L.circleMarker(
         [lat, lon],
         {
-          radius: 7,
-          color: "#5b3a1f",
-          weight: 2,
+          pane: researchBoreholesPaneName,
+          radius: 13,
+          color: "#7c4a24",
+          weight: 3,
           fillColor: "#c47a2c",
-          fillOpacity: 0.9
-        }
+          fill: false,
+          fillOpacity: 0,
+          interactive: true,}
       );
 
       const popupRecord = {
@@ -8132,9 +7921,11 @@ async function loadResearchBoreholes() {
 
       marker.on("popupopen",function(){window.sondiMapAnalytics("borehole_view","boreholes");});
 marker.bindPopup(
-        researchBoreholePopupHtml(
-          popupRecord
-        ),
+  sondiAppendPassportButton(
+    researchBoreholePopupHtml(popupRecord),
+    "RESEARCH",
+    popupRecord
+  ),
         {
           maxWidth: 390,
           maxHeight: 430
@@ -8262,17 +8053,19 @@ async function loadWesternAegeanGroundwaterWells() {
             p.facility_name ||
             "\u0412\u043e\u0434\u043e\u0432\u0437\u0435\u043c\u043d\u043e \u0441\u044a\u043e\u0440\u044a\u0436\u0435\u043d\u0438\u0435";
 
-          const popupHtml =
-            ordinaryGroundwaterFacilityPopupHtml(
-              feature,
-              {
+          const popupHtml = sondiAppendPassportButton(
+  ordinaryGroundwaterFacilityPopupHtml(
+    feature, {
                 basinName:
                   "\u0417\u0430\u043f\u0430\u0434\u043d\u043e\u0431\u0435\u043b\u043e\u043c\u043e\u0440\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d",
                 proUrl,
                 sourceText:
                   "\u043e\u0444\u0438\u0446\u0438\u0430\u043b\u0435\u043d \u0440\u0435\u0433\u0438\u0441\u0442\u044a\u0440 \u043d\u0430 \u0411\u0414 \u0417\u0430\u043f\u0430\u0434\u043d\u043e\u0431\u0435\u043b\u043e\u043c\u043e\u0440\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d"
               }
-            );
+  ),
+  "WEST_AEGEAN",
+  feature
+);
           layer.bindPopup(
             popupHtml,
             {
@@ -8445,17 +8238,19 @@ async function loadDanubeGroundwaterWells() {
                 feature
               );
 
-            const popupHtml =
-              ordinaryGroundwaterFacilityPopupHtml(
-                feature,
-                {
+            const popupHtml = sondiAppendPassportButton(
+  ordinaryGroundwaterFacilityPopupHtml(
+    feature, {
                   basinName:
                     "\u0414\u0443\u043d\u0430\u0432\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d",
                   proUrl,
                   sourceText:
                     "\u043e\u0444\u0438\u0446\u0438\u0430\u043b\u0435\u043d \u0440\u0435\u0433\u0438\u0441\u0442\u044a\u0440 \u043d\u0430 \u0411\u0414 \u0414\u0443\u043d\u0430\u0432\u0441\u043a\u0438 \u0440\u0430\u0439\u043e\u043d"
                 }
-              );
+  ),
+  "DANUBE",
+  feature
+);
             layer.bindPopup(
               popupHtml,
               {
@@ -13482,7 +13277,8 @@ function renderMineralMarkers(){
 
       m.on("popupopen",function(){window.sondiMapAnalytics("mineral_water_view","mineral_water");});
 m.bindPopup(
-        `<b>${mineralEsc(mineralName)}</b><br>
+  sondiAppendPassportButton(
+    `<b>${mineralEsc(mineralName)}</b><br>
          <b>Тип:</b> ${mineralEsc(mineralType)}<br>
          <b>Населено място:</b> ${mineralEsc(settlement)}<br>
          <b>Координати:</b><br>
@@ -13519,9 +13315,12 @@ m.bindPopup(
            class="analysis-btn"
            href="${proUrl}"
          >
-           Виж подробен анализ
-         </a>`
-      );
+           Анализ на местоположението
+         </a>`,
+    "MINERAL",
+    f
+  )
+);
 
       markers.push({
         marker:m,
@@ -14115,16 +13914,7 @@ document.getElementById(
     if (event.target.checked) {
       researchBoreholesLayer.addTo(map);
 
-      loadResearchBoreholes().then(() => {
-        if (
-          event.target.checked &&
-          map.hasLayer(
-            researchBoreholesLayer
-          )
-        ) {
-          focusResearchBoreholes();
-        }
-      });
+      loadResearchBoreholes();
 
     } else {
       if (
@@ -21247,6 +21037,132 @@ function analyzeSearchedLocation(
 /* UNIFIED_LOCATION_ANALYSIS_END */
 
 
+
+/* SONDI_FINAL_LEGAL_PASSPORT_ACCESS_V2 */
+
+let sondiOfficialPassportDatasetPromise = null;
+
+async function sondiOfficialPassportFeature(params, latitude, longitude) {
+
+    const registry = String(
+        params.get("legal_registry") || ""
+    ).trim();
+
+    if (!registry) return null;
+
+    const normalize = value => String(value ?? "")
+        .normalize("NFKC")
+        .replace(/\s+/g,"")
+        .toUpperCase();
+
+    const lat = Number(latitude);
+    const lon = Number(longitude);
+
+    if (!Number.isFinite(lat) ||
+        !Number.isFinite(lon)) return null;
+
+    try {
+
+        if (!sondiOfficialPassportDatasetPromise) {
+
+            sondiOfficialPassportDatasetPromise = fetch(
+                "/geology-map/public-data/official_water_facilities.geojson",
+                {cache:"no-store"}
+            ).then(response => {
+
+                if (!response.ok) {
+                    throw new Error("Official register unavailable");
+                }
+
+                return response.json();
+
+            }).then(data => {
+
+                if (!Array.isArray(data.features)) {
+                    throw new Error("Invalid official register");
+                }
+
+                return data.features;
+
+            }).catch(error => {
+
+                sondiOfficialPassportDatasetPromise = null;
+                throw error;
+            });
+        }
+
+        const features =
+            await sondiOfficialPassportDatasetPromise;
+
+        const candidates = features.filter(feature => {
+
+            const p = feature?.properties || {};
+
+            if (
+                normalize(p.registry_number) !==
+                normalize(registry)
+            ) return false;
+
+            if (feature?.geometry?.type !== "Point")
+                return false;
+
+            const coords =
+                feature.geometry.coordinates;
+
+            if (!Array.isArray(coords) ||
+                coords.length < 2) return false;
+
+            const x = Number(coords[0]);
+            const y = Number(coords[1]);
+
+            return (
+                Number.isFinite(x) &&
+                Number.isFinite(y) &&
+                Math.abs(x-lon)<=0.00001 &&
+                Math.abs(y-lat)<=0.00001
+            );
+        });
+
+        if (candidates.length === 1) {
+            return candidates[0];
+        }
+
+        if (candidates.length > 1) {
+
+            const name = normalize(
+                params.get("legal_name")
+            );
+
+            if (!name) return null;
+
+            const named = candidates.filter(feature => {
+
+                const p = feature.properties || {};
+
+                return normalize(
+                    p.facility || p.name || p.facility_name
+                ) === name;
+            });
+
+            if (named.length === 1) {
+                return named[0];
+            }
+        }
+
+        return null;
+
+    } catch (error) {
+
+        console.warn(
+            "[SONDI] Official passport lookup failed",
+            error
+        );
+
+        return null;
+    }
+}
+
+
 async function getLegalMineralFeatureById(
   mineralId
 ) {
@@ -21488,7 +21404,7 @@ async function applyLegalMineralContextToSearchPopup(
       params.get("mineral_id") || ""
     ).trim();
 
-  if (!mineralId) {
+  if (!mineralId && !params.get("legal_registry")) {
     return;
   }
 
@@ -21535,7 +21451,16 @@ async function applyLegalMineralContextToSearchPopup(
     };
   }
 
+
+if (!feature && params.get("legal_registry")) {
+
+    feature = await sondiOfficialPassportFeature(
+        params,latitude,longitude
+    );
+  }
+
   if (!feature) {
+
     feature =
       await getLegalMineralFeatureById(
         mineralId
@@ -21579,8 +21504,54 @@ async function applyLegalMineralContextToSearchPopup(
     return;
   }
 
+  // SONDI_LEGAL_PASSPORT_V2
+
+  let passportFeature =
+    await sondiOfficialPassportFeature(
+        params,latitude,longitude
+    );
+
+  let passportLayer = "OFFICIAL";
+
+  if (!passportFeature && !params.get("legal_registry")) {
+
+    passportFeature =
+        await getLegalMineralFeatureById(mineralId);
+
+    passportLayer = "MINERAL";
+
+    if (
+        passportFeature &&
+        String(
+            passportFeature.properties?.mineral_id || ""
+        ) !== mineralId
+    ) passportFeature = null;
+  }
+
+  let passportButton = "";
+
+  if (
+      passportFeature &&
+      coordinateSearchMarker?.getPopup() === currentPopup
+  ) {
+
+    passportButton = sondiAppendPassportButton(
+        "",
+        passportLayer,
+        passportFeature
+    );
+  }
+  if (
+    !coordinateSearchMarker ||
+    coordinateSearchMarker.getPopup() !== currentPopup ||
+    currentPopup.getContent() !== currentHtml
+  ) {
+    return;
+  }
+
   currentPopup.setContent(
     contextHtml +
+    passportButton +
     currentHtml
   );
 
@@ -21704,7 +21675,7 @@ function stripLegalMineralDuplicateHeader(html) {
         String(
           element.textContent || ""
         ).includes(
-          "Виж подробен анализ"
+          "Анализ на местоположението"
         )
       );
 
@@ -21730,7 +21701,31 @@ function stripLegalMineralDuplicateHeader(html) {
       );
     }
 
+
+    const passportButtons =
+        container.querySelectorAll(
+            "[data-sondi-passport]"
+        );
+
+    for (const button of passportButtons) {
+
+        const id = button.getAttribute(
+            "data-sondi-passport"
+        );
+
+        const alreadyPresent = Array.from(
+            result.querySelectorAll("[data-sondi-passport]")
+        ).some(item =>
+            item.getAttribute("data-sondi-passport") === id
+        );
+
+        if (!alreadyPresent) {
+            result.appendChild(button.cloneNode(true));
+        }
+    }
+
     return result.innerHTML;
+
   } catch (error) {
     console.warn(
       "[SONDI legal map] Could not strip duplicate mineral popup header.",
@@ -21763,7 +21758,14 @@ async function openIncomingLegalMineralFacility(
       params.get("legal_name") || ""
     ).trim();
 
+
+const officialPassportFeature =
+    await sondiOfficialPassportFeature(
+        params,latitude,longitude
+    );
+
   const maxAttempts = 80;
+
 
   for (
     let attempt = 0;
@@ -21986,9 +21988,28 @@ async function openIncomingLegalMineralFacility(
               legalMineralHtml
             );
 
-      popup.setContent(
-        finalHtml
-      );
+
+let finalPassportHtml = finalHtml;
+
+      if (
+          officialPassportFeature &&
+          !finalPassportHtml.includes(
+              'data-sondi-official-passport="1"'
+          )
+      ) {
+
+          finalPassportHtml +=
+              '<div data-sondi-official-passport="1">' +
+              sondiAppendPassportButton(
+                  "",
+                  "OFFICIAL",
+                  officialPassportFeature
+              ) +
+              '</div>';
+      }
+
+      popup.setContent(finalPassportHtml);
+
 
       marker.openPopup();
 
@@ -23219,6 +23240,8 @@ function toggleLayersPanel(){
 
 <!-- SONDI_PLD_VISUAL_THREE_MAPS_64O -->
 <!-- Plovdiv research files retained. Public controls disabled. -->
+
+
 </body>
 </html>
 
