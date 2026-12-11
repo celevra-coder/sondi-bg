@@ -160,11 +160,13 @@ export default function ExplorePage() {
         <div className="absolute bottom-0 left-0 right-0 h-[125px] bg-white [clip-path:polygon(0_62%,17%_78%,38%_46%,61%_70%,78%_38%,100%_58%,100%_100%,0_100%)]" />
       </section>
 
-      <SondiExploreExhibition />
+      <div data-sondi-home-compact="true">
+        <SondiExploreExhibition />
+      </div>
 
-      <section className="mx-auto max-w-[1320px] px-7 pb-20 pt-20 lg:px-10">
-        <div className="grid gap-8 lg:grid-cols-[1.25fr_.75fr]">
-          <div className="group relative min-h-[330px] overflow-hidden rounded-[28px] border border-[#2a5d68]/45 bg-[#153d47] p-10 text-white shadow-[0_22px_65px_rgba(24,70,82,.16)] transition duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_30px_85px_rgba(24,70,82,.24)]">
+      <section className="mx-auto max-w-[1320px] px-4 sm:px-7 pb-10 pt-10 lg:px-8">
+        <div className="grid gap-5 lg:grid-cols-[1.25fr_.75fr]">
+          <div className="group relative min-h-0 overflow-hidden rounded-[22px] border border-[#2a5d68]/45 bg-[#153d47] p-5 sm:p-7 text-white shadow-[0_22px_65px_rgba(24,70,82,.16)] transition duration-500 ease-out hover:-translate-y-1 hover:shadow-[0_30px_85px_rgba(24,70,82,.24)]">
             <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border-[42px] border-white/5 transition duration-700 group-hover:scale-110" />            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent opacity-0 shadow-[0_0_14px_rgba(255,255,255,.75)] transition-all duration-700 ease-out group-hover:translate-y-[329px] group-hover:opacity-90" />
 
             <div className="relative">
@@ -172,39 +174,39 @@ export default function ExplorePage() {
                 Sondi EXPERT
               </div>
 
-              <h2 className="mt-5 max-w-2xl text-4xl font-semibold leading-tight tracking-[-0.04em]">
+              <h2 className="mt-3 max-w-2xl text-2xl lg:text-3xl font-semibold leading-tight tracking-[-0.04em]">
                 От координатите до професионалния анализ.
               </h2>
 
-              <p className="mt-5 max-w-xl leading-7 text-white/60">
+              <p className="mt-3 max-w-xl text-sm leading-6 text-white/60">
                 След избор на точка SONDI EXPERT свързва наличните данни
                 за геология, подземни водни тела, ресурс, мониторинг,
                 разломи и пространствен контекст в един подробен анализ.
               </p>
 
-              <div className="mt-8 border-t border-white/15 pt-5 text-sm leading-6 text-white/50">
+              <div className="mt-5 border-t border-white/15 pt-3 text-sm leading-6 text-white/50">
                 SONDI EXPERT се създава след избор на конкретна точка от картата.
               </div>
             </div>
           </div>
 
-          <div className="group relative overflow-hidden rounded-[28px] border border-[#d2e6eb] bg-[#edf8fa] p-9 shadow-[0_22px_65px_rgba(24,70,82,.12)] transition duration-500 ease-out hover:-translate-y-1 hover:border-[#a8d3dc] hover:shadow-[0_30px_85px_rgba(24,70,82,.18)]">
+          <div className="group relative overflow-hidden rounded-[22px] border border-[#d2e6eb] bg-[#edf8fa] p-5 sm:p-7 shadow-[0_22px_65px_rgba(24,70,82,.12)] transition duration-500 ease-out hover:-translate-y-1 hover:border-[#a8d3dc] hover:shadow-[0_30px_85px_rgba(24,70,82,.18)]">
             <div className="pointer-events-none absolute -right-14 -top-14 h-32 w-32 rounded-full bg-[#8ed3df]/15 blur-2xl transition duration-700 group-hover:scale-150" />            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent opacity-0 shadow-[0_0_12px_rgba(255,255,255,.85)] transition-all duration-700 ease-out group-hover:translate-y-[329px] group-hover:opacity-90" />            <div className="relative text-xs uppercase tracking-[0.25em] text-[#5d909c]">
               Знания
             </div>
 
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.035em]">
+            <h2 className="mt-3 text-2xl font-semibold tracking-[-0.035em]">
               Водата под земята, обяснена ясно.
             </h2>
 
-            <p className="mt-5 leading-7 text-[#607b82]">
+            <p className="mt-3 text-sm leading-6 text-[#607b82]">
               Практични материали за подземните води, геологията,
               мониторинга, проучванията и сондажите.
             </p>
 
             <Link
               href="/knowledge"
-              className="mt-8 inline-flex items-center gap-2 text-sm font-medium text-[#1d788f] transition hover:gap-3"
+              className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#1d788f] transition hover:gap-3"
             >
               Разгледай знанията <span>→</span>
             </Link>
@@ -212,8 +214,8 @@ export default function ExplorePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-[1320px] px-7 pb-24 lg:px-10">
-        <div className="relative overflow-hidden rounded-[28px] border border-[#d7e8eb] bg-[#f4fafb] px-8 py-9 sm:px-10">
+      <section className="mx-auto max-w-[1320px] px-4 sm:px-7 pb-12 lg:px-8">
+        <div className="relative overflow-hidden rounded-[22px] border border-[#d7e8eb] bg-[#f4fafb] px-5 py-6 sm:px-7">
           <div className="absolute -right-16 -top-20 h-52 w-52 rounded-full border-[34px] border-[#8ecbd7]/10" />
 
           <div className="relative max-w-3xl">
@@ -221,11 +223,11 @@ export default function ExplorePage() {
               Източници и прозрачност
             </div>
 
-            <h2 className="mt-4 text-3xl font-semibold tracking-[-0.035em] text-[#153943]">
+            <h2 className="mt-3 text-2xl font-semibold tracking-[-0.035em] text-[#153943]">
               Данни с проследим произход.
             </h2>
 
-            <p className="mt-4 max-w-2xl leading-7 text-[#607b82]">
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#607b82]">
               SONDI.BG обединява официални публични данни, геоложки карти,
               научни публикации и европейски пространствени източници,
               като източникът и интерпретацията се разграничават.
@@ -233,7 +235,7 @@ export default function ExplorePage() {
 
             <Link
               href="/sources"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-[#1d788f] transition hover:gap-3"
+              className="mt-4 inline-flex items-center gap-2 text-sm font-medium text-[#1d788f] transition hover:gap-3"
             >
               Източници на данни <span>→</span>
             </Link>

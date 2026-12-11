@@ -431,3 +431,186 @@
     margin-bottom: 35px;
   }
 }
+
+/* SONDI_HOMEPAGE_COMPACT_V1 */
+
+:global([data-sondi-home-compact]) .root {
+  padding: clamp(32px, 4vw, 58px) 20px;
+}
+
+:global([data-sondi-home-compact]) .content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  max-width: 1260px;
+}
+
+:global([data-sondi-home-compact]) .introduction {
+  max-width: 900px;
+}
+
+:global([data-sondi-home-compact]) .introduction h2 {
+  margin: 14px 0;
+  font-size: clamp(34px, 4vw, 57px);
+  line-height: 1.05;
+}
+
+:global([data-sondi-home-compact]) .introduction p,
+:global([data-sondi-home-compact]) .depthIntro p {
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+:global([data-sondi-home-compact]) .mainStatistic {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: clamp(24px, 3vw, 38px);
+  border-radius: 28px;
+}
+
+:global([data-sondi-home-compact]) .statContent {
+  width: 100%;
+}
+
+:global([data-sondi-home-compact]) .statCaption {
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+:global([data-sondi-home-compact]) .primaryNumber {
+  font-size: clamp(48px, 6vw, 88px);
+  margin: 12px 0;
+  white-space: nowrap;
+}
+
+:global([data-sondi-home-compact]) .mainStatistic h3 {
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.25;
+}
+
+:global([data-sondi-home-compact]) .mainStatistic p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+:global([data-sondi-home-compact]) .mapLink {
+  margin-top: 22px;
+  padding: 12px 18px;
+  min-height: 44px;
+  gap: 12px;
+  font-size: 13px;
+}
+
+:global([data-sondi-home-compact]) .exhibitionMap {
+  margin: 0;
+  min-width: 0;
+}
+
+:global([data-sondi-home-compact]) .exhibitionBorehole {
+  margin: 0;
+  min-width: 0;
+}
+
+:global([data-sondi-home-compact]) .featureRibbon {
+  margin: 0;
+  gap: 8px;
+}
+
+:global([data-sondi-home-compact]) .feature {
+  padding: 16px 14px;
+}
+
+:global([data-sondi-home-compact]) .featureSignal {
+  margin-bottom: 8px;
+  width: 28px;
+  height: 3px;
+}
+
+:global([data-sondi-home-compact]) .feature strong {
+  font-size: clamp(28px, 3vw, 42px);
+}
+
+:global([data-sondi-home-compact]) .feature > span:last-child {
+  font-size: 13px;
+}
+
+:global([data-sondi-home-compact]) .depthSection {
+  padding: 22px 0 0;
+  gap: 22px;
+}
+
+:global([data-sondi-home-compact]) .depthIntro h3 {
+  font-size: clamp(30px, 3.6vw, 48px);
+  margin: 12px 0;
+}
+
+:global([data-sondi-home-compact]) .depthMetrics {
+  gap: 12px;
+}
+
+:global([data-sondi-home-compact]) .depthMetrics > div {
+  padding: 12px 0;
+}
+
+:global([data-sondi-home-compact]) .depthMetrics strong {
+  font-size: clamp(25px, 2.8vw, 38px);
+}
+
+:global([data-sondi-home-compact]) .dataNote {
+  margin: 0;
+  line-height: 1.6;
+}
+
+@media (min-width: 1100px) {
+
+  :global([data-sondi-home-compact]) .content {
+    grid-template-columns:
+      minmax(0, .8fr)
+      minmax(0, 1.2fr);
+    gap: 28px 20px;
+    align-items: stretch;
+  }
+
+  :global([data-sondi-home-compact]) .introduction,
+  :global([data-sondi-home-compact]) .featureRibbon,
+  :global([data-sondi-home-compact]) .depthSection,
+  :global([data-sondi-home-compact]) .exhibitionBorehole,
+  :global([data-sondi-home-compact]) .dataNote {
+    grid-column: 1 / -1;
+  }
+
+  :global([data-sondi-home-compact]) .featureRibbon {
+    grid-template-columns: repeat(6,minmax(0,1fr));
+  }
+}
+
+@media (max-width: 600px) {
+
+  :global([data-sondi-home-compact]) .root {
+    padding: 28px 16px;
+  }
+
+  :global([data-sondi-home-compact]) .content {
+    gap: 18px;
+  }
+
+  :global([data-sondi-home-compact]) .mainStatistic {
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  :global([data-sondi-home-compact]) .primaryNumber {
+    font-size: clamp(42px, 13vw, 65px);
+  }
+
+  :global([data-sondi-home-compact]) .feature {
+    padding: 12px 8px;
+  }
+
+  :global([data-sondi-home-compact]) .depthSection {
+    grid-template-columns: minmax(0,1fr);
+  }
+}

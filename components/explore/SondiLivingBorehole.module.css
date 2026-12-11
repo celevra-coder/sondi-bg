@@ -362,3 +362,106 @@
     transition: none !important;
   }
 }
+
+/* SONDI_HOMEPAGE_COMPACT_V1 */
+
+:global([data-sondi-home-compact]) .root {
+  padding: clamp(20px, 3vw, 38px);
+  border-radius: 28px;
+}
+
+:global([data-sondi-home-compact]) .heading h3 {
+  font-size: clamp(26px, 3vw, 40px);
+  margin: 12px 0 8px;
+}
+
+:global([data-sondi-home-compact]) .heading p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+:global([data-sondi-home-compact]) .navigation {
+  margin: 20px 0 14px;
+}
+
+:global([data-sondi-home-compact]) .profileButton {
+  padding: 10px 6px;
+  min-height: 44px;
+  border-radius: 11px;
+}
+
+:global([data-sondi-home-compact]) .stage {
+  grid-template-columns:
+    minmax(0,.8fr)
+    minmax(0,1.2fr);
+  gap: 24px;
+  padding: 18px;
+  border-radius: 18px;
+}
+
+:global([data-sondi-home-compact]) .column {
+  max-height: 430px;
+}
+
+:global([data-sondi-home-compact]) .information h4 {
+  margin: 8px 0 12px;
+  font-size: clamp(20px, 2.3vw, 28px);
+}
+
+:global([data-sondi-home-compact]) .depthReadout {
+  font-size: clamp(38px, 4vw, 58px);
+}
+
+:global([data-sondi-home-compact]) .depthCaption {
+  margin: 8px 0 14px;
+}
+
+:global([data-sondi-home-compact]) .materialPanel {
+  min-height: 0;
+  padding: 14px;
+  border-radius: 14px;
+}
+
+:global([data-sondi-home-compact]) .materialPanel strong {
+  font-size: 16px;
+}
+
+:global([data-sondi-home-compact]) .statistics {
+  gap: 6px 16px;
+  margin: 12px 0;
+}
+
+:global([data-sondi-home-compact]) .statistics > div {
+  padding: 8px 0;
+}
+
+:global([data-sondi-home-compact]) .statistics strong {
+  font-size: clamp(21px, 2.5vw, 30px);
+}
+
+:global([data-sondi-home-compact]) .sourceDetails,
+:global([data-sondi-home-compact]) .note {
+  margin-top: 14px;
+}
+
+:global([data-sondi-home-compact]) .playButton {
+  min-height: 44px;
+}
+
+@media (max-width: 800px) {
+
+  :global([data-sondi-home-compact]) .stage {
+    grid-template-columns: minmax(0,1fr);
+    padding: 12px;
+    gap: 16px;
+  }
+
+  :global([data-sondi-home-compact]) .column {
+    max-height: 400px;
+  }
+
+  :global([data-sondi-home-compact]) .root {
+    padding: 16px;
+    border-radius: 22px;
+  }
+}

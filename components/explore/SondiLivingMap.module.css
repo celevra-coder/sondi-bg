@@ -287,3 +287,99 @@
     transition: none !important;
   }
 }
+
+/* SONDI_HOMEPAGE_COMPACT_V1 */
+
+:global([data-sondi-home-compact]) .root {
+  padding: clamp(18px, 2vw, 28px);
+  border-radius: 28px;
+  height: 100%;
+  min-width: 0;
+}
+
+:global([data-sondi-home-compact]) .header {
+  gap: 14px;
+}
+
+:global([data-sondi-home-compact]) .header h3 {
+  font-size: clamp(23px, 2.2vw, 32px);
+  margin: 10px 0 8px;
+  line-height: 1.12;
+}
+
+:global([data-sondi-home-compact]) .header p {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+:global([data-sondi-home-compact]) .count {
+  padding: 0;
+}
+
+:global([data-sondi-home-compact]) .count strong {
+  font-size: clamp(26px, 3vw, 40px);
+}
+
+:global([data-sondi-home-compact]) .count span {
+  font-size: 11px;
+}
+
+:global([data-sondi-home-compact]) .mapArea {
+  margin-top: 18px;
+  border-radius: 18px;
+}
+
+:global([data-sondi-home-compact]) .canvas {
+  height: clamp(230px, 23vw, 310px);
+}
+
+:global([data-sondi-home-compact]) .legend {
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 7px;
+  margin-top: 14px;
+}
+
+:global([data-sondi-home-compact]) .legendButton {
+  min-height: 44px;
+  min-width: 0;
+  padding: 8px 10px;
+  gap: 7px;
+  border-radius: 10px;
+}
+
+:global([data-sondi-home-compact]) .legendLabel {
+  overflow-wrap: anywhere;
+}
+
+:global([data-sondi-home-compact]) .legendButton strong {
+  font-size: 12px;
+}
+
+:global([data-sondi-home-compact]) .footer {
+  margin-top: 12px;
+  gap: 10px;
+}
+
+@media (max-width: 600px) {
+
+  :global([data-sondi-home-compact]) .root {
+    padding: 16px;
+    border-radius: 22px;
+  }
+
+  :global([data-sondi-home-compact]) .canvas {
+    height: 245px;
+  }
+
+  :global([data-sondi-home-compact]) .legendButton {
+    padding: 8px 6px;
+    gap: 5px;
+  }
+}
+
+@media (max-width: 370px) {
+
+  :global([data-sondi-home-compact]) .legend {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
