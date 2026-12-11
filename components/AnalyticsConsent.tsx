@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import {
-  isSensitiveAnalyticsPath
+  isSensitiveAnalyticsPath,
+  inspectAnalyticsCampaignUrl
 } from "@/lib/sondi-analytics-policy";
 
 // SONDI_ANALYTICS_NAVIGATION_V2
@@ -49,7 +50,19 @@ function signalClarityConsent(
 
 let clarityWithdrawalInProgress = false;
 
+let clarityLoadTimer: number | undefined;
+let clarityLoadRevision = 0;
+
+function cancelClarityLoad() {
+  clarityLoadRevision++;
+  window.clearTimeout(clarityLoadTimer);
+  clarityLoadTimer = undefined;
+  resetAnalyticsEligibility();
+}
+
 function stopLoadedClarity() {
+  cancelClarityLoad();
+
   if (clarityWithdrawalInProgress) return;
   const script = document.getElementById(
     "sondi-clarity-script"
@@ -67,18 +80,104 @@ function stopLoadedClarity() {
   window.location.reload();
 }
 
-async function loadClarity() {
+
+// SONDI_SAFE_CAMPAIGN_CLEANUP_V1
+
+function prepareAnalyticsLandingUrl(): boolean {
+
+  try {
+
+    if (
+      window.localStorage.getItem(STORAGE_KEY) !== "granted" ||
+      isSensitiveAnalyticsPath(window.location.pathname)
+    ) {
+      return false;
+    }
+
+    const campaign = inspectAnalyticsCampaignUrl(
+      window.location.search,
+      window.location.hash
+    );
+
+    if (!campaign.safe) return false;
+
+    if (!campaign.cleanupRequired) return true;
+
+    // Limit URL cleanup to the public homepage.
+    // Other routes may require functional query parameters.
+
+    if (window.location.pathname !== "/") {
+      return false;
+    }
+
+    // Do not persist or export raw campaign parameters.
+
+    window.history.replaceState(
+      window.history.state,
+      "",
+      window.location.pathname
+    );
+
+    return (
+      window.location.search === "" &&
+      window.location.hash === ""
+    );
+
+  } catch {
+    return false;
+  }
+}
+
+function loadClarity() {
+
+  cancelClarityLoad();
+
+  if (clarityWithdrawalInProgress) return;
+
+  if (!prepareAnalyticsLandingUrl()) {
+    stopLoadedClarity();
+    return;
+  }
+
+  const revision = clarityLoadRevision;
+
+  clarityLoadTimer = window.setTimeout(() => {
+    clarityLoadTimer = undefined;
+
+    if (revision !== clarityLoadRevision) return;
+
+    void runClarityLoad(revision);
+
+  }, 200);
+}
+
+async function runClarityLoad(revision: number) {
+
+  if (
+    revision !== clarityLoadRevision ||
+    clarityWithdrawalInProgress
+  ) return;
+
   if (
     process.env.NEXT_PUBLIC_SONDI_CLARITY_ENABLED !== "true"
   ) {
     return;
   }
 
-  if (!(await refreshAnalyticsEligibility())) {
+  if (!prepareAnalyticsLandingUrl()) {
+    stopLoadedClarity();
     return;
   }
 
-  if (!canUseAnalytics()) {
+  const eligible = await refreshAnalyticsEligibility();
+
+  if (
+    revision !== clarityLoadRevision ||
+    clarityWithdrawalInProgress
+  ) return;
+
+  if (!eligible || !canUseAnalytics()) {
+    stopLoadedClarity();
     return;
   }
 
@@ -189,7 +288,7 @@ export default function AnalyticsConsent() {
     void loadClarity();
 
     return () => {
-      resetAnalyticsEligibility();
+      cancelClarityLoad();
     };
   }, [pathname]);
 
@@ -197,7 +296,11 @@ export default function AnalyticsConsent() {
     const supabase = createClient();
 
     function invalidate() {
-      resetAnalyticsEligibility();
+      cancelClarityLoad();
+    }
+
+    function onNavigation() {
+      loadClarity();
     }
 
     function onStorage(event: StorageEvent) {
@@ -229,19 +332,22 @@ export default function AnalyticsConsent() {
     const {
       data: { subscription }
     } = supabase.auth.onAuthStateChange(() => {
-      invalidate();
+      loadClarity();
     });
 
     window.addEventListener("storage", onStorage);
-    window.addEventListener("popstate", invalidate);
-    window.addEventListener("hashchange", invalidate);
+    window.addEventListener("popstate", onNavigation);
+    window.addEventListener("hashchange", onNavigation);
+    window.addEventListener("pageshow", onNavigation);
     window.addEventListener("pagehide", invalidate);
 
     return () => {
+      cancelClarityLoad();
       subscription.unsubscribe();
       window.removeEventListener("storage", onStorage);
-      window.removeEventListener("popstate", invalidate);
-      window.removeEventListener("hashchange", invalidate);
+      window.removeEventListener("popstate", onNavigation);
+      window.removeEventListener("hashchange", onNavigation);
+      window.removeEventListener("pageshow", onNavigation);
       window.removeEventListener("pagehide", invalidate);
       invalidate();
     };

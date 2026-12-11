@@ -153,3 +153,93 @@ export function hasSafeAnalyticsUrl(
 ): boolean {
   return search === "" && hash === "";
 }
+
+// SONDI_SAFE_CAMPAIGN_URL_V1
+
+const ANALYTICS_CAMPAIGN_PARAMS = new Set([
+  "fbclid",
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_content",
+  "utm_term",
+  "utm_id"
+]);
+
+export function inspectAnalyticsCampaignUrl(
+  search: string,
+  hash: string
+): {
+  safe: boolean;
+  cleanupRequired: boolean;
+  source: "facebook" | "instagram" | "google" | "other" | "unknown";
+  paidCampaign: boolean;
+} {
+
+  const blocked = {
+    safe: false,
+    cleanupRequired: false,
+    source: "unknown",
+    paidCampaign: false
+  } as const;
+
+  if (hash !== "") return blocked;
+
+  if (search === "") {
+    return {
+      safe: true,
+      cleanupRequired: false,
+      source: "unknown",
+      paidCampaign: false
+    };
+  }
+
+  if (!search.startsWith("?") || search.length > 4096) {
+    return blocked;
+  }
+
+  const params = new URLSearchParams(search);
+  const seen = new Set<string>();
+
+  for (const [key, value] of params) {
+    if (
+      !ANALYTICS_CAMPAIGN_PARAMS.has(key) ||
+      seen.has(key) ||
+      value.length > 1024
+    ) {
+      return blocked;
+    }
+    seen.add(key);
+  }
+
+  if (seen.size === 0) return blocked;
+
+  const rawSource =
+    (params.get("utm_source") || "").toLowerCase();
+
+  const medium =
+    (params.get("utm_medium") || "").toLowerCase();
+
+  let campaignSource:
+    "facebook" | "instagram" | "google" |
+    "other" | "unknown" = "unknown";
+
+  if (["facebook", "fb"].includes(rawSource)) {
+    campaignSource = "facebook";
+  } else if (["instagram", "ig"].includes(rawSource)) {
+    campaignSource = "instagram";
+  } else if (rawSource === "google") {
+    campaignSource = "google";
+  } else if (rawSource !== "") {
+    campaignSource = "other";
+  }
+
+  return {
+    safe: true,
+    cleanupRequired: true,
+    source: campaignSource,
+    paidCampaign: [
+      "paid_social", "cpc", "ppc", "paid"
+    ].includes(medium)
+  };
+}
