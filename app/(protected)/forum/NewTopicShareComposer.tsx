@@ -129,8 +129,19 @@ export default function NewTopicShareComposer({
   const mapPoint =
     draft?.source_type === "map_point";
 
+  const validMapPoint =
+    mapPoint &&
+    typeof draft?.latitude === "number" &&
+    typeof draft?.longitude === "number" &&
+    Number.isFinite(draft.latitude) &&
+    Number.isFinite(draft.longitude) &&
+    draft.latitude >= 40 &&
+    draft.latitude <= 45 &&
+    draft.longitude >= 20 &&
+    draft.longitude <= 30;
+
   const supported = !!draft && (
-    mapPoint ||
+    validMapPoint ||
     (
       ["groundwater", "mineral_water", "lithology"]
         .includes(draft.source_type) &&
@@ -144,6 +155,23 @@ export default function NewTopicShareComposer({
     mineral_water: "Анализ за минерални води",
     lithology: "Литоложки анализ",
   };
+
+  const publishBlocker =
+    !supported
+      ? mapPoint
+        ? "Избери валидна точка от картата."
+        : "Прикаченото съдържание не е готово."
+      : !categories.some(item => item.id === categoryId)
+        ? "Избери категория."
+        : title.trim().length < 5
+          ? "Въведи заглавие от поне 5 знака."
+          : body.trim().length < 10
+            ? "Напиши текст от поне 10 знака."
+            : mapPoint && !coordinates
+              ? "Разреши публикуването на точните координати."
+              : !confirmed
+                ? "Потвърди публичното споделяне."
+                : "";
 
   function resetConsent() {
     setConfirmed(false);
@@ -234,6 +262,12 @@ export default function NewTopicShareComposer({
         );
 
       setDraft(updated);
+
+      if (updated.status !== "ready") {
+        throw new Error(
+          "Прикаченото съдържание не е готово за публикуване."
+        );
+      }
 
       const result =
         await publishForumShare(updated, true);
@@ -568,17 +602,21 @@ export default function NewTopicShareComposer({
         </p>
       )}
 
+      {!publishedId && publishBlocker && (
+        <p
+          role="status"
+          className="rounded-lg bg-[#edf6f7] p-3 text-sm text-[#365d66]"
+        >
+          {publishBlocker}
+        </p>
+      )}
+
       <button
         type="button"
         disabled={
           busy ||
           (!publishedId && (
-          !supported ||
-          !confirmed ||
-          !categoryId ||
-          title.trim().length < 5 ||
-          body.trim().length < 10 ||
-          (mapPoint && !coordinates)
+          !!publishBlocker
           ))
         }
         onClick={() => void publish()}

@@ -305,10 +305,32 @@ export default function AnalyticsConsent() {
   const [choice, setChoice] =
     useState<"granted" | "denied" | null>(null);
 
+  // SONDI_CONSENT_INTERACTION_FIX_V1
+
+  const [noticeAccepted, setNoticeAccepted] =
+    useState(false);
+
+  const [consentError, setConsentError] =
+    useState("");
+
   useEffect(() => {
-    const stored =
-      window.localStorage.getItem(STORAGE_KEY);
-    syncAnalyticsConsentCookie(stored);
+    let stored: string | null = null;
+
+    try {
+      stored = window.localStorage.getItem(STORAGE_KEY);
+
+      setNoticeAccepted(
+        window.localStorage.getItem(
+          "sondi_traffic_notice_v1"
+        ) === "granted"
+      );
+
+      syncAnalyticsConsentCookie(stored);
+    } catch {
+      setConsentError(
+        "Браузърът ограничава запазването на настройките."
+      );
+    }
 
     observeTrafficPage();
 
@@ -363,9 +385,19 @@ export default function AnalyticsConsent() {
       ) {
         invalidate();
 
-        const stored = window.localStorage.getItem(
-          STORAGE_KEY
-        );
+        let stored: string | null = null;
+
+        try {
+          stored = window.localStorage.getItem(STORAGE_KEY);
+
+          setNoticeAccepted(
+            window.localStorage.getItem(
+              "sondi_traffic_notice_v1"
+            ) === "granted"
+          );
+        } catch {
+          setNoticeAccepted(false);
+        }
     syncAnalyticsConsentCookie(stored);
 
         setChoice(
@@ -419,29 +451,67 @@ export default function AnalyticsConsent() {
   function saveChoice(
     value: "granted" | "denied"
   ) {
-    window.localStorage.setItem(
-      STORAGE_KEY,
-      value
-    );
-    syncAnalyticsConsentCookie(value);
+    setConsentError("");
 
-    window.localStorage.setItem(
-      "sondi_traffic_notice_v1",
-      value
-    );
+    try {
+      window.localStorage.setItem(
+        "sondi_traffic_notice_v1",
+        value
+      );
 
-    document.cookie =
-      "sondi_traffic_notice_v1=" +
-      value +
-      "; Path=/; Max-Age=15552000; SameSite=Lax" +
-      (location.protocol==="https:" ? "; Secure":"");
+      window.localStorage.setItem(
+        STORAGE_KEY,
+        value
+      );
+    } catch {
+      if (value === "denied") {
+        cancelTrafficTracking();
+        cancelClarityLoad();
+        signalClarityConsent(false);
+
+        try {
+          window.localStorage.removeItem(STORAGE_KEY);
+          window.localStorage.removeItem(
+            "sondi_traffic_notice_v1"
+          );
+          syncAnalyticsConsentCookie("denied");
+        } catch {
+          // Browser storage is unavailable.
+        }
+      }
+
+      setConsentError(
+        "Изборът не може да бъде запазен. " +
+        "Провери настройките на браузъра и опитай отново."
+      );
+
+      return;
+    }
+
+    // The user's choice is stored independently
+    // of optional analytics service availability.
+
+    setChoice(value);
+    setNoticeAccepted(value === "granted");
+
+    try {
+      syncAnalyticsConsentCookie(value);
+
+      document.cookie =
+        "sondi_traffic_notice_v1=" +
+        value +
+        "; Path=/; Max-Age=15552000; SameSite=Lax" +
+        (location.protocol === "https:" ? "; Secure" : "");
+    } catch {
+      // Analytics clients still enforce their own
+      // cookie and consent requirements.
+    }
 
     resetAnalyticsEligibility();
-    setChoice(value);
 
     if (value === "granted") {
       observeTrafficPage();
-      void loadClarity();
+      loadClarity();
     } else {
       cancelTrafficTracking();
       stopLoadedClarity();
@@ -478,6 +548,11 @@ export default function AnalyticsConsent() {
               ? "Разрешена статистика"
               : "Само необходими технологии"}
           </p>
+          {consentError && (
+            <p role="alert" className="mt-2 text-sm text-red-700">
+              {consentError}
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button"
               onClick={() => saveChoice("denied")}
@@ -495,22 +570,16 @@ export default function AnalyticsConsent() {
     );
   }
 
-  if (choice !== null) {
-    if (
+  if (
+    choice !== null &&
+    !consentError &&
+    (
       !trafficAnalyticsEnabled() ||
-      choice==="denied" ||
-      (
-        typeof window!=="undefined" &&
-        window.localStorage.getItem(
-          "sondi_traffic_notice_v1"
-        )==="granted" &&
-        document.cookie.split(";").some(
-          item=>item.trim()==="sondi_traffic_notice_v1=granted"
-        )
-      )
-    ){
-      return null;
-    }
+      choice === "denied" ||
+      noticeAccepted
+    )
+  ) {
+    return null;
   }
 
   return (
@@ -532,6 +601,12 @@ export default function AnalyticsConsent() {
             </a>
           </p>
         </div>
+
+        {consentError && (
+          <p role="alert" className="mt-2 text-xs text-red-700">
+            {consentError}
+          </p>
+        )}
 
         <div className="mt-4 flex shrink-0 flex-col gap-2 sm:mt-0 sm:flex-row">
           <button

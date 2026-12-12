@@ -337,7 +337,16 @@ export default function ShareComposer({
 
   async function publishSharedComment() {
 
-    if (!draft || !begin()) return;
+    if (!draft) return;
+
+    if (!publishedPostId && sharedPublishBlocker) {
+      setError(sharedPublishBlocker);
+      return;
+    }
+
+    if (!publishedPostId && pickerOpen) return;
+
+    if (!begin()) return;
 
     let postId = publishedPostId;
 
@@ -388,6 +397,12 @@ export default function ShareComposer({
         );
 
       setDraft(updated);
+
+      if (updated.status !== "ready") {
+        throw new Error(
+          "Прикаченото съдържание не е готово за публикуване."
+        );
+      }
 
       const published =
         await publishForumShare(updated, true);
@@ -499,10 +514,50 @@ export default function ShareComposer({
     pdf: "PDF доклад",
   };
 
+  // SONDI_MAP_POINT_PUBLICATION_FIX_V1
+
+  const isMapPoint =
+    draft?.source_type === "map_point";
+
   const mapPointReady =
-    draft?.source_type === "map_point" &&
-    draft.latitude !== null &&
-    draft.longitude !== null;
+    isMapPoint &&
+    typeof draft?.latitude === "number" &&
+    typeof draft?.longitude === "number" &&
+    Number.isFinite(draft.latitude) &&
+    Number.isFinite(draft.longitude) &&
+    draft.latitude >= 40 &&
+    draft.latitude <= 45 &&
+    draft.longitude >= 20 &&
+    draft.longitude <= 30;
+
+  const attachmentReady =
+    !!draft && (
+      draft.status === "ready" ||
+      (
+        draft.status === "draft" &&
+        mapPointReady &&
+        coordinates
+      )
+    );
+
+  const sharedPublishBlocker =
+    !attachmentReady
+      ? isMapPoint
+        ? !mapPointReady
+          ? "Избери валидна точка от картата."
+          : !coordinates
+            ? "Разреши публикуването на точните координати."
+            : "Точката не е готова за публикуване."
+        : "Прикаченото съдържание още не е готово."
+      : !body.trim()
+        ? "Напиши коментар към прикаченото съдържание."
+        : isMapPoint && !mapPointReady
+          ? "Избери валидна точка от картата."
+          : isMapPoint && !coordinates
+            ? "Разреши публикуването на точните координати."
+            : !confirmed
+              ? "Потвърди публичното споделяне."
+              : "";
 
   if (loading) {
     return (
@@ -808,6 +863,16 @@ export default function ShareComposer({
           </p>
         )}
 
+        {draft && attached && !publishedPostId &&
+          sharedPublishBlocker && (
+          <p
+            role="status"
+            className="rounded-lg bg-[#edf6f7] p-3 text-sm text-[#365d66]"
+          >
+            {sharedPublishBlocker}
+          </p>
+        )}
+
         {publishedPostId && draft && attached ? (
 
           <button
@@ -826,11 +891,11 @@ export default function ShareComposer({
             disabled={
               busy ||
               !!publishedPostId || (pickerOpen && attached) ||
-              draft.status !== "ready" ||
+              !attachmentReady ||
               !attached ||
               !confirmed ||
               !body.trim() ||
-              (mapPointReady && !coordinates) ||
+              (isMapPoint && (!mapPointReady || !coordinates)) ||
               !["map_point", "groundwater", "mineral_water", "lithology", "pdf"].includes(
                 draft.source_type
               )
