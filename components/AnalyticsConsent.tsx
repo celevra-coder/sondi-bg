@@ -2,6 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+
+import {
+  captureTrafficLanding,
+  trackTrafficPage,
+  cancelTrafficTracking
+} from "@/lib/sondi-traffic-client";
 import { createClient } from "@/lib/supabase-browser";
 import {
   isSensitiveAnalyticsPath,
@@ -83,6 +89,43 @@ function stopLoadedClarity() {
 
 // SONDI_SAFE_CAMPAIGN_CLEANUP_V1
 
+// SONDI_TRAFFIC_CONSENT_BRIDGE_V1
+
+function trafficAnalyticsEnabled(): boolean {
+  return process.env.NEXT_PUBLIC_SONDI_TRAFFIC_ENABLED === "true";
+}
+
+function observeTrafficPage() {
+
+  if (!trafficAnalyticsEnabled()) return;
+
+  try {
+
+    if (
+      window.localStorage.getItem(STORAGE_KEY) !== "granted"
+    ){
+      cancelTrafficTracking();
+      return;
+    }
+
+    if (
+      isSensitiveAnalyticsPath(window.location.pathname)
+    ){
+      cancelTrafficTracking();
+      return;
+    }
+
+    captureTrafficLanding();
+
+    void trackTrafficPage(
+      window.location.pathname
+    ).catch(() => {});
+
+  } catch {
+    // Traffic analytics must never interrupt navigation.
+  }
+}
+
 function prepareAnalyticsLandingUrl(): boolean {
 
   try {
@@ -108,6 +151,11 @@ function prepareAnalyticsLandingUrl(): boolean {
 
     if (window.location.pathname !== "/") {
       return false;
+    }
+
+    // SONDI_CAPTURE_BEFORE_CAMPAIGN_CLEANUP
+    if (trafficAnalyticsEnabled()) {
+      captureTrafficLanding();
     }
 
     // Do not persist or export raw campaign parameters.
@@ -262,6 +310,8 @@ export default function AnalyticsConsent() {
       window.localStorage.getItem(STORAGE_KEY);
     syncAnalyticsConsentCookie(stored);
 
+    observeTrafficPage();
+
     if (
       stored === "granted" ||
       stored === "denied"
@@ -279,6 +329,8 @@ export default function AnalyticsConsent() {
     resetAnalyticsEligibility();
 
     if (!pathname) return;
+
+    observeTrafficPage();
 
     if (isSensitiveAnalyticsPath(pathname)) {
       stopLoadedClarity();
@@ -300,6 +352,7 @@ export default function AnalyticsConsent() {
     }
 
     function onNavigation() {
+      observeTrafficPage();
       loadClarity();
     }
 
@@ -322,8 +375,10 @@ export default function AnalyticsConsent() {
         );
 
         if (stored === "granted") {
+          observeTrafficPage();
           void loadClarity();
         } else {
+          cancelTrafficTracking();
           stopLoadedClarity();
         }
       }
@@ -331,7 +386,15 @@ export default function AnalyticsConsent() {
 
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange(() => {
+    } = supabase.auth.onAuthStateChange((event) => {
+
+      if (
+        trafficAnalyticsEnabled() &&
+        event === "SIGNED_OUT"
+      ){
+        cancelTrafficTracking();
+      }
+
       loadClarity();
     });
 
@@ -362,12 +425,25 @@ export default function AnalyticsConsent() {
     );
     syncAnalyticsConsentCookie(value);
 
+    window.localStorage.setItem(
+      "sondi_traffic_notice_v1",
+      value
+    );
+
+    document.cookie =
+      "sondi_traffic_notice_v1=" +
+      value +
+      "; Path=/; Max-Age=15552000; SameSite=Lax" +
+      (location.protocol==="https:" ? "; Secure":"");
+
     resetAnalyticsEligibility();
     setChoice(value);
 
     if (value === "granted") {
+      observeTrafficPage();
       void loadClarity();
     } else {
+      cancelTrafficTracking();
       stopLoadedClarity();
     }
 
@@ -391,6 +467,13 @@ export default function AnalyticsConsent() {
             Настройки за аналитична статистика
           </div>
           <p className="mt-2 text-xs">
+            Аналитичната статистика включва използването
+            на платформата, посещаемостта, общите източници
+            на трафик и оценката на рекламните кампании.
+            Не се съхраняват постоянни идентификатори
+            на посетителите в собствения модул за посещаемост.
+          </p>
+          <p className="mt-2 text-xs">
             Текущ избор: {choice === "granted"
               ? "Разрешена статистика"
               : "Само необходими технологии"}
@@ -413,7 +496,21 @@ export default function AnalyticsConsent() {
   }
 
   if (choice !== null) {
-    return null;
+    if (
+      !trafficAnalyticsEnabled() ||
+      choice==="denied" ||
+      (
+        typeof window!=="undefined" &&
+        window.localStorage.getItem(
+          "sondi_traffic_notice_v1"
+        )==="granted" &&
+        document.cookie.split(";").some(
+          item=>item.trim()==="sondi_traffic_notice_v1=granted"
+        )
+      )
+    ){
+      return null;
+    }
   }
 
   return (
@@ -425,7 +522,7 @@ export default function AnalyticsConsent() {
           </div>
 
           <p className="mt-1 max-w-2xl text-xs leading-5 text-[#617a81]">
-            {"SONDI.BG използва технически необходими технологии. С ваше съгласие отчитаме статистически събития за използването на картите, анализите, Луна и форума. Собствената статистика не включва текстове на разговори, точни координати или имейл адреси. Microsoft Clarity може да се използва за анализ на посещенията и потребителските взаимодействия след съгласие и активиране на услугата. Можете да промените избора си от страницата за бисквитки."}
+            {"SONDI.BG използва технически необходими технологии. С ваше съгласие отчитаме статистически събития за използването на картите, анализите, Луна и форума. Със същото аналитично съгласие можем да отчитаме посещенията на публични раздели, общия източник на трафика и ефективността на рекламните кампании. Собствената статистика не включва текстове на разговори, точни координати или имейл адреси. Microsoft Clarity може да се използва за анализ на посещенията и потребителските взаимодействия след съгласие и активиране на услугата. Можете да промените избора си от страницата за бисквитки."}
             {" "}
             <a
               href="/cookies"

@@ -35,6 +35,14 @@ export default async function AnalyticsPage() {
   >
     SONDI Analytics - собствена статистика
   </a>
+
+<a
+  href="/admin/analytics/traffic"
+  className="ml-3 inline-block rounded-xl bg-[#177f98] px-5 py-3 font-bold text-white"
+>
+  Traffic Analytics - посещаемост и реклами
+</a>
+
 <AnalyticsDashboard/>
 </>
         </div>
