@@ -28,6 +28,8 @@ import {
   saveDailyCost
 } from "./actions";
 
+import FacebookCsvImport from "./FacebookCsvImport";
+
 export const dynamic="force-dynamic";
 
 export const metadata:Metadata={
@@ -40,6 +42,8 @@ const messages:Record<string,string>={
   campaign_saved:"Кампанията е създадена.",
   campaign_updated:"Статусът е обновен.",
   cost_saved:"Дневният отчет е запазен.",
+  csv_saved:"CSV отчетът е импортиран успешно.",
+  csv_invalid:"Невалиден CSV или несъответстваща кампания.",
   duplicate:"Идентификаторът вече съществува.",
   invalid:"Невалидни данни. Проверете полетата.",
   error:"Операцията не е успешна."
@@ -130,7 +134,7 @@ export default async function CampaignPage({
             </h1>
 
             <p className="mt-2 text-sm text-[#d9eef2]">
-              Ръчно въвеждане на външни рекламни отчети.
+              CSV импорт и ръчно въвеждане на рекламни отчети.
               Без заявки към платени рекламни API.
             </p>
 
@@ -159,6 +163,8 @@ export default async function CampaignPage({
           ) : (
 
             <>
+
+              <FacebookCsvImport campaigns={campaigns}/>
 
               <div className="grid gap-6 lg:grid-cols-2">
 

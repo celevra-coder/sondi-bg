@@ -24,6 +24,11 @@ import {
   localDay
 } from "@/lib/sondi-traffic-report-model";
 
+import {
+  CSV_LIMIT,
+  parseFacebookCsv
+} from "@/lib/sondi-facebook-csv";
+
 const route="/admin/analytics/traffic/campaigns";
 
 async function authorize(){
@@ -185,4 +190,91 @@ export async function saveDailyCost(
   }
 
   finish("cost_saved");
+}
+
+export async function importFacebookCsv(
+  data:FormData
+){
+
+  const db=await authorize();
+
+  const key=data.get("campaign_key");
+  const sourceName=data.get("source_campaign");
+  const text=data.get("csv_text");
+
+  if(!validCampaignKey(key) ||
+     typeof sourceName!=="string" ||
+     typeof text!=="string" ||
+     new TextEncoder().encode(text).length>CSV_LIMIT ||
+     data.get("confirm")!=="yes"){
+    finish("csv_invalid");
+  }
+
+  let rows;
+
+  try{
+
+    rows=parseFacebookCsv(text)
+      .filter(row=>row.campaign_name===sourceName);
+
+  }catch{
+
+    finish("csv_invalid");
+  }
+
+  if(!rows.length ||
+     rows.length>366 ||
+     rows.some(row=>row.day>localDay())){
+    finish("csv_invalid");
+  }
+
+  const campaign=await db
+    .from("sondi_traffic_campaigns")
+    .select("campaign_key,source")
+    .eq("campaign_key",key)
+    .maybeSingle();
+
+  if(campaign.error ||
+     !campaign.data ||
+     !["facebook","instagram"].includes(
+       campaign.data.source
+     )){
+    finish("csv_invalid");
+  }
+
+  const now=new Date().toISOString();
+
+  const values=rows.map(row=>({
+
+    day:row.day,
+
+    campaign_key:key,
+
+    spend_cents:row.spend_cents,
+
+    currency:"EUR",
+
+    reported_landing_views:
+      row.reported_landing_views,
+
+    reported_link_clicks:
+      row.reported_link_clicks,
+
+    reported_impressions:
+      row.reported_impressions,
+
+    updated_at:now
+  }));
+
+  const result=await db
+    .from("sondi_traffic_ad_costs")
+    .upsert(values,{
+      onConflict:"day,campaign_key"
+    });
+
+  if(result.error){
+    finish("error");
+  }
+
+  finish("csv_saved");
 }
