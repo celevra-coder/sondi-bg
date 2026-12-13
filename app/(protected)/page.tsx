@@ -1,8 +1,31 @@
 export const metadata = {
   alternates: { canonical: "/" },
 
-  title: "Подземният свят вече е видим.",
+  title: { absolute: "SONDI.BG – Карта на подземните води и сондажите" },
   description: "Карти, официални данни и професионални инструменти за подземните води, геологията и сондажите.",
+
+  openGraph: {
+    type: "website",
+    locale: "bg_BG",
+    siteName: "SONDI.BG",
+    url: "https://www.sondi.bg/",
+    title: "SONDI.BG – Карта на подземните води и сондажите",
+    description: "Интерактивни карти, официални геоложки данни, сондажни профили и анализи на подземните води в България.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "SONDI.BG – Карта на подземните води и сондажите",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SONDI.BG – Карта на подземните води и сондажите",
+    description: "Интерактивни карти, официални геоложки данни, сондажни профили и анализи на подземните води в България.",
+    images: ["/opengraph-image"],
+  },
 };
 
 import Link from "next/link";
@@ -60,11 +83,23 @@ export default function ExplorePage() {
 
               <div className="absolute inset-0 overflow-hidden bg-[#d7edf2]">
 
-                <img
-                  src="/geology-map/data/bd_ibr_geology_2024_affine.png"
-                  alt="Геоложка карта"
-                  className="absolute inset-0 h-full w-full scale-[1.18] object-cover"
-                />
+                <picture>
+                  <source
+                    media="(min-width: 768px)"
+                    srcSet="/showcase/sondi-home-geology.webp"
+                    type="image/webp"
+                  />
+                  <source
+                    media="(min-width: 768px)"
+                    srcSet="/geology-map/data/bd_ibr_geology_2024_affine.png"
+                    type="image/png"
+                  />
+                  <img
+                    src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+                    alt="Геоложка карта"
+                    className="absolute inset-0 h-full w-full scale-[1.18] object-cover"
+                  />
+                </picture>
 
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-[#0e5262]/15" />
 

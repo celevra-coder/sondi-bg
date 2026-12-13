@@ -196,6 +196,22 @@ export default function SiteShell({
   const [mobileSectionOpen, setMobileSectionOpen] = useState<string | null>(null);
   const [headerOpen, setHeaderOpen] = useState(false);
 
+  // SONDI_DESKTOP_NAV_ACCESSIBILITY_V1
+
+  const [desktopMenuOpen, setDesktopMenuOpen] =
+    useState<string | null>(null);
+
+  useEffect(() => {
+    setDesktopMenuOpen(null);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!headerOpen && pathname !== "/" && pathname !== "/explore") {
+      setDesktopMenuOpen(null);
+    }
+  }, [headerOpen, pathname]);
+
+
   const [socialUnread, setSocialUnread] =
     useState(0);
   const [supabase] = useState(() => createClient());
@@ -352,6 +368,7 @@ const [authReady, setAuthReady] = useState(false);
       )}
 
       <header
+        inert={!keepHeaderVisible && !headerOpen}
         onMouseEnter={() => setHeaderOpen(true)}
         onMouseLeave={() => {
           if (!keepHeaderVisible) setHeaderOpen(false);
@@ -426,9 +443,42 @@ const [authReady, setAuthReady] = useState(false);
             </Link>
 
             {menus.map((menu) => (
-              <div key={menu.label} className="group relative flex h-full items-center">
+              <div
+                key={menu.label}
+                className="group relative flex h-full items-center"
+                onMouseEnter={() => setDesktopMenuOpen(menu.label)}
+                onMouseLeave={(event) => {
+                  if (!event.currentTarget.contains(document.activeElement)) {
+                    setDesktopMenuOpen(current =>
+                      current === menu.label ? null : current
+                    );
+                  }
+                }}
+                onBlur={(event) => {
+                  if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setDesktopMenuOpen(current =>
+                      current === menu.label ? null : current
+                    );
+                  }
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.currentTarget
+                      .querySelector("button")?.focus();
+                    setDesktopMenuOpen(null);
+                  }
+                }}
+              >
                 <button
                   type="button"
+                  aria-expanded={desktopMenuOpen === menu.label}
+                  aria-controls={"sondi-desktop-menu-" + menus.indexOf(menu)}
+                  onClick={() =>
+                    setDesktopMenuOpen(current =>
+                      current === menu.label ? null : menu.label
+                    )
+                  }
                   className="flex items-center gap-2 px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition group-hover:text-[#15809a]"
                 >
                   {menu.label}
@@ -436,7 +486,11 @@ const [authReady, setAuthReady] = useState(false);
                 </button>
 
                 {menu.label === "\u0420\u0410\u0417\u0428\u0418\u0420\u0415\u041d\u0418 \u0410\u041d\u0410\u041b\u0418\u0417\u0418" ? (
-                  <div className="pointer-events-none absolute left-1/2 top-[72px] w-[690px] -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100">
+                  <div
+                    id={"sondi-desktop-menu-" + menus.indexOf(menu)}
+                    hidden={!(desktopMenuOpen === menu.label)}
+                    className="left-1/2 top-[72px] w-[690px] -translate-x-1/2"
+                  >
                     <div className="border border-[#cde5eb] bg-[#f8fdfe] p-3 shadow-[0_22px_60px_rgba(29,77,90,.16)]">
                       <div className="mb-3 px-2 pt-1">
                         <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#3f8898]">
@@ -472,7 +526,11 @@ const [authReady, setAuthReady] = useState(false);
                     </div>
                   </div>
                 ) : (
-                  <div className="pointer-events-none absolute left-0 top-[72px] w-[315px] translate-y-2 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100">
+                  <div
+                    id={"sondi-desktop-menu-" + menus.indexOf(menu)}
+                    hidden={!(desktopMenuOpen === menu.label)}
+                    className="left-0 top-[72px] w-[315px]"
+                  >
                     <div className="overflow-hidden border border-[#cde5eb] bg-[#f8fdfe] shadow-[0_22px_60px_rgba(29,77,90,.16)]">
                       {menu.items.map(([label, href]) => (
                         <Link
@@ -492,8 +550,40 @@ const [authReady, setAuthReady] = useState(false);
               </div>
             ))}
 
-            <div className="group relative flex h-full items-center">
+            <div
+              className="group relative flex h-full items-center"
+              onMouseEnter={() => setDesktopMenuOpen("knowledge")}
+              onMouseLeave={(event) => {
+                if (!event.currentTarget.contains(document.activeElement)) {
+                  setDesktopMenuOpen(current =>
+                    current === "knowledge" ? null : current
+                  );
+                }
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  setDesktopMenuOpen(current =>
+                    current === "knowledge" ? null : current
+                  );
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  event.currentTarget
+                    .querySelector("button")?.focus();
+                  setDesktopMenuOpen(null);
+                }
+              }}
+            >
               <button
+                aria-expanded={desktopMenuOpen === "knowledge"}
+                aria-controls="sondi-desktop-knowledge"
+                onClick={() =>
+                  setDesktopMenuOpen(current =>
+                    current === "knowledge" ? null : "knowledge"
+                  )
+                }
                 type="button"
                 className="flex items-center gap-2 px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition group-hover:text-[#15809a]"
               >
@@ -501,7 +591,11 @@ const [authReady, setAuthReady] = useState(false);
                 <span className="text-[8px]">{"\u25bc"}</span>
               </button>
 
-              <div className="pointer-events-none absolute left-1/2 top-[72px] w-[330px] -translate-x-1/2 translate-y-2 opacity-0 transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100">
+              <div
+                    id="sondi-desktop-knowledge"
+                    hidden={!(desktopMenuOpen === "knowledge")}
+                    className="left-1/2 top-[72px] w-[330px] -translate-x-1/2"
+                  >
                 <div className="overflow-hidden border border-[#cde5eb] bg-[#f8fdfe] shadow-[0_22px_60px_rgba(29,77,90,.16)]">
                   <Link
                     href="/knowledge"

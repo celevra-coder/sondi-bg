@@ -7,6 +7,29 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/services",
   },
+
+  openGraph: {
+    type: "website",
+    locale: "bg_BG",
+    siteName: "SONDI.BG",
+    url: "https://www.sondi.bg/services",
+    title: "Сондажи за вода и кладенци | SONDI.BG",
+    description: "Намерете изпълнители за сондажи, проучвания за подземни води и кладенци във вашия район.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Сондажни услуги в SONDI.BG",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Сондажи за вода и кладенци | SONDI.BG",
+    description: "Намерете изпълнител или представете своите сондажни услуги в SONDI.BG.",
+    images: ["/opengraph-image"],
+  },
 };
 
 export default function Layout({

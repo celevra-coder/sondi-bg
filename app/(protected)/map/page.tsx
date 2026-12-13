@@ -8,6 +8,29 @@ export const metadata = {
 
   title: "Карта на подземните води в България",
   description: "Интерактивна карта с данни за подземни водни тела, геология, мониторинг, водовземане, сондажи и разломи в България.",
+
+  openGraph: {
+    type: "website",
+    locale: "bg_BG",
+    siteName: "SONDI.BG",
+    url: "https://www.sondi.bg/map",
+    title: "Карта на подземните води в България | SONDI.BG",
+    description: "Интерактивна карта на подземните води, сондажите, минералните води, геологията, мониторинга и разломите в България.",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "Карта на подземните води в България | SONDI.BG",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Карта на подземните води в България | SONDI.BG",
+    description: "Интерактивна карта на подземните води, сондажите, минералните води, геологията, мониторинга и разломите в България.",
+    images: ["/opengraph-image"],
+  },
 };
 
 export default async function GeologyPage({

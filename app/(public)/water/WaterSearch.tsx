@@ -26,19 +26,35 @@ export default function WaterSearch({
       return settlements.slice(0, 12);
     }
 
-    return settlements
-      .filter((item) => {
-        const haystack = [
-          item.name,
-          item.municipality,
-          item.district,
-        ]
-          .join(" ")
-          .toLocaleLowerCase("bg-BG");
+    const normalize = (value: string) =>
+      value.trim().toLocaleLowerCase("bg-BG")
+        .replace(/^(гр|с|град|село)\.?\s+/i, "");
 
-        return haystack.includes(q);
-      })
-      .slice(0, 20);
+    const normalizedQuery = normalize(q);
+
+    const rank = (item: SearchSettlement) => {
+      const name = normalize(item.name);
+      const municipality = normalize(item.municipality);
+      const district = normalize(item.district);
+
+      if (name === normalizedQuery) return 0;
+      if (name.startsWith(normalizedQuery)) return 1;
+      if (name.includes(normalizedQuery)) return 2;
+      if (municipality.includes(normalizedQuery)) return 3;
+      if (district.includes(normalizedQuery)) return 4;
+
+      return 5;
+    };
+
+    return settlements
+      .map(item => ({ item, rank: rank(item) }))
+      .filter(entry => entry.rank < 5)
+      .sort((a, b) =>
+        a.rank - b.rank ||
+        a.item.name.localeCompare(b.item.name, "bg-BG")
+      )
+      .slice(0, 20)
+      .map(entry => entry.item);
   }, [query, settlements]);
 
   return (
