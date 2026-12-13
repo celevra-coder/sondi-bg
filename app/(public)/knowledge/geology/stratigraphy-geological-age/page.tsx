@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/stratigraphy-geological-age" },
 
   title: "Геоложка възраст и стратиграфия",
   description: "Стратиграфията подрежда геоложките единици във времето и помага да се разбере кои пластове са по-стари, кои са по-млади и как са се натрупвали или променяли един.",
-};
+}, "/knowledge/geology/stratigraphy-geological-age");
 
 import Link from "next/link";
 

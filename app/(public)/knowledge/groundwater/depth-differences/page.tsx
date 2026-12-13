@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/depth-differences" },
 
   title: "Защо водата може да е на 15 m тук, а на 60 m съвсем наблизо?",
   description: "Защо водата може да бъде на различна дълбочина в близки точки? Геологията, релефът, наклонът на пластовете и пукнатинните зони могат да променят дълбочината значително.",
-};
+}, "/knowledge/groundwater/depth-differences");
 
 import Link from "next/link";
 

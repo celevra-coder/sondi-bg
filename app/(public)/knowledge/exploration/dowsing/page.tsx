@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/exploration/dowsing" },
 
   title: "Радиестезия при търсене на подземна вода",
   description:
     "Как се използва радиестезията като допълващ метод при търсене на подземна вода и защо резултатът трябва да се проверява с други независими данни.",
-};
+}, "/knowledge/exploration/dowsing");
 
 export default function DowsingKnowledgePage() {
   return (

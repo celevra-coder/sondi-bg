@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/exploration/selecting-drilling-point" },
 
   title: "Как се избира място за сондаж",
   description:
     "Разбираемо обяснение как се избира перспективно място за сондаж чрез геология, близки водоизточници, разломи и локално проучване.",
-};
+}, "/knowledge/exploration/selecting-drilling-point");
 
 export default function SelectingDrillingPointKnowledgePage() {
   return (

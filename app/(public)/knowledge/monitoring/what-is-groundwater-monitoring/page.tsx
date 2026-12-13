@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring/what-is-groundwater-monitoring" },
 
   title: "Какво е мониторинг на подземните води?",
   description:
     "Разбираемо обяснение какво представлява мониторингът на подземните води, какви данни се събират и как да се четат тези данни в анализите на SONDI.BG.",
-};
+}, "/knowledge/monitoring/what-is-groundwater-monitoring");
 
 export default function GroundwaterMonitoringKnowledgePage() {
   return (

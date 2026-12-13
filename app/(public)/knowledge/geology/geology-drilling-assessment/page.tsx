@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/geology-drilling-assessment" },
 
   title: "Как геологията участва в оценката на място за сондаж",
   description: "Добрата оценка на една точка за сондаж не се основава на един единствен признак. Необходимо е да се съберат и сравнят геологията, литологията, водоносните среди.",
-};
+}, "/knowledge/geology/geology-drilling-assessment");
 
 import Link from "next/link";
 

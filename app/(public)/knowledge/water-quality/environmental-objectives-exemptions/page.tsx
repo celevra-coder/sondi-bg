@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/environmental-objectives-exemptions" },
 
   title:
     "Екологични цели, срокове и изключения за подземните води",
   description:
     "Разбираемо обяснение на екологичните цели за подземните води, сроковете след 2027 г., по-малко строгите цели и защитата на питейните води.",
-};
+}, "/knowledge/water-quality/environmental-objectives-exemptions");
 
 export default function EnvironmentalObjectivesKnowledgePage() {
   const goalTypes = [

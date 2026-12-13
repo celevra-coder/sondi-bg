@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring/chemical-monitoring" },
 
   title: "Какво показва химичният мониторинг?",
   description:
     "Разбираемо обяснение какво се измерва при химичния мониторинг на подземните води и как да се тълкуват резултатите в анализите на SONDI.BG.",
-};
+}, "/knowledge/monitoring/chemical-monitoring");
 
 export default function ChemicalMonitoringKnowledgePage() {
   return (

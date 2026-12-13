@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/resources/resource-load" },
 
   title: "Какво означава натоварване на ресурса?",
   description:
     "Разбираемо обяснение какво означава ниско, умерено и високо натоварване на подземния воден ресурс и как се тълкува в SONDI.BG.",
-};
+}, "/knowledge/resources/resource-load");
 
 export default function ResourceLoadKnowledgePage() {
   return (

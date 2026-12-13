@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/signals-vs-official-assessment" },
 
   title:
     "Сигнал, становище и официална оценка: разлики",
   description:
     "Каква е разликата между сигнал за замърсяване, експертно становище, официална оценка, мониторингов резултат и лабораторна проба от конкретен сондаж.",
-};
+}, "/knowledge/water-quality/signals-vs-official-assessment");
 
 export default function SignalsVsOfficialAssessmentKnowledgePage() {
   const informationTypes = [

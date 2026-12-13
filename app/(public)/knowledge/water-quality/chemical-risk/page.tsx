@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/chemical-risk" },
 
   title:
     "Какво означава подземно водно тяло в риск?",
   description:
     "Разбираемо обяснение на химичния риск, разликата между риск и състояние и правилното тълкуване на официалната оценка.",
-};
+}, "/knowledge/water-quality/chemical-risk");
 
 export default function ChemicalRiskKnowledgePage() {
   const riskFactors = [

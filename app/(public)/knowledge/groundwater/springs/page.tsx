@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/springs" },
 
   title: "Как възникват естествените извори?",
   description: "Изворът е място, където подземната вода достига естествено до земната повърхност.",
-};
+}, "/knowledge/groundwater/springs");
 
 import Link from "next/link";
 

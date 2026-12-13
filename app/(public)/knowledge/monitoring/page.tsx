@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring" },
 
   title: "Мониторинг на подземните води",
   description: "Разбери какво означават мониторинговите пунктове, химичните и количествените измервания, превишенията и тенденциите, които виждаш в анализите на SONDI.BG.",
-};
+}, "/knowledge/monitoring");
 
 import Link from "next/link";
 

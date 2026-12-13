@@ -1,5 +1,7 @@
 "use client";
 
+import SondiAuthBackground from "@/components/SondiAuthBackground";
+
 import { isSafeSondiAuthReturn } from "@/lib/sondi-safe-auth-return";
 
 import {
@@ -264,19 +266,7 @@ export default function RegisterPage() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 py-12">
-      <video
-        className="absolute inset-0 h-full w-full object-cover object-[52%_center] sm:object-center"
-        autoPlay
-        muted
-        loop
-        playsInline
-        preload="metadata"
-      >
-        <source
-          src="/videos/sondi-hero-lite.mp4"
-          type="video/mp4"
-        />
-      </video>
+      <SondiAuthBackground />
 
       <div className="absolute inset-0 bg-black/45" />
       <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-black/10 to-black/60" />

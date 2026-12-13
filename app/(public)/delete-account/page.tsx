@@ -1,11 +1,12 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import Link from "next/link";
 import DeletionRequest from "./DeletionRequest";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   title: "Изтриване на акаунт | SONDI.BG",
   description: "Заявяване на изтриване на акаунт и лични данни в SONDI.BG.",
   alternates: { canonical: "/delete-account" },
-};
+}, "/delete-account");
 
 export default function DeleteAccountPage() {
   return (

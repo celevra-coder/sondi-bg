@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/exploration/geology-faults-geophysics" },
 
   title: "Как се съчетават геология, разломи и геофизични данни",
   description:
     "Как геоложкият строеж, разломните структури и геофизичните измервания се използват заедно при оценка на сондажна перспектива.",
-};
+}, "/knowledge/exploration/geology-faults-geophysics");
 
 export default function GeologyFaultsGeophysicsKnowledgePage() {
   return (

@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring/drinking-water-monitoring" },
 
   title: "Мониторинг за питейни води и защитни зони",
   description:
     "Разбираемо обяснение какво представлява мониторингът на подземни води за питейни цели и как се тълкуват данните за защитни зони в анализите на SONDI.BG.",
-};
+}, "/knowledge/monitoring/drinking-water-monitoring");
 
 export default function DrinkingWaterMonitoringKnowledgePage() {
   return (

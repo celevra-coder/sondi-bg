@@ -1,3 +1,4 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -28,11 +29,39 @@ function getSettlementSeo(
 
   const sameName = getIndexableSettlements().filter(
     (item) => item.name === settlement.name,
-  ).length > 1;
+  );
 
-  const placeName = sameName
-    ? `${settlement.name} (${settlement.municipality})`
-    : settlement.name;
+  const district = settlement.district
+    .replace(/^обл\.\s*/i, "")
+    .trim();
+
+  const collision = sameName.some(
+    (item) =>
+      item.slug !== settlement.slug &&
+      item.type === settlement.type &&
+      item.district === settlement.district,
+  );
+
+  const municipalityCollision = sameName.some(
+    (item) =>
+      item.slug !== settlement.slug &&
+      item.type === settlement.type &&
+      item.district === settlement.district &&
+      item.municipality === settlement.municipality,
+  );
+
+  const placeName = sameName.length === 1
+    ? settlement.name
+    : settlement.type + " " + settlement.name +
+      (
+        collision
+          ? " (общ. " + settlement.municipality +
+            ", обл. " + district +
+            (municipalityCollision
+              ? ", ЕКАТТЕ " + settlement.ekatte
+              : "") + ")"
+          : " (обл. " + district + ")"
+      );
 
   const title =
     "\u041f\u043e\u0434\u0437\u0435\u043c\u043d\u0438 \u0432\u043e\u0434\u0438 \u0432 " +
@@ -190,13 +219,13 @@ export async function generateMetadata({
 
   const { title, description } = getSettlementSeo(settlement);
 
-  return {
+  return withSondiPageMetadata({
     title,
     description,
     alternates: {
       canonical: `/water/${settlement.slug}`,
     },
-  };
+  }, `/water/${settlement.slug}`);
 }
 
 function typeLabel(type: string) {

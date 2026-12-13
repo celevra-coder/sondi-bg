@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/active-faults" },
 
   title: "Активните разломи и подземните води",
   description: "Разломите са едни от най-важните структурни елементи в земната кора. Те могат да влияят върху това къде се натрупва вода, по какви пътища се движи и къде могат да.",
-};
+}, "/knowledge/groundwater/active-faults");
 
 import fs from "fs";
 import path from "path";

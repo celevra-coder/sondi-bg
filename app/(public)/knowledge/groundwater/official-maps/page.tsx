@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/official-maps" },
 
   title: "Какво показват официалните карти?",
   description: "Официалните карти дават регионален контекст за подземните води, геологията, мониторинга и състоянието на водните ресурси.",
-};
+}, "/knowledge/groundwater/official-maps");
 
 import Link from "next/link";
 

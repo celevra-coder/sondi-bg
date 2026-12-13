@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/groundwater-competent-authorities" },
 
   title:
     "Коя институция отговаря за сондажите и подземните води?",
   description:
     "Към кого да се обърнеш при въпроси за подземни води, водовземане, разрешителни, мониторинг, защитени зони и басейнови дирекции.",
-};
+}, "/knowledge/water-quality/groundwater-competent-authorities");
 
 export default function GroundwaterCompetentAuthoritiesKnowledgePage() {
   const institutions = [

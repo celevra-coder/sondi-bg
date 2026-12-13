@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 ﻿import type { Metadata } from "next";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSondiPageMetadata({
   title: "Facebook група на SONDI.BG | Подземни води, сондажи и геология",
   description:
     "Присъединете се към Facebook общността на SONDI.BG за въпроси, опит и дискусии за подземни води, сондажи, геология и реални случаи от България.",
   alternates: {
     canonical: "https://www.sondi.bg/grupa",
   },
-};
+}, "/grupa");
 
 const GROUP_URL =
   "https://www.facebook.com/groups/1384411913062426";

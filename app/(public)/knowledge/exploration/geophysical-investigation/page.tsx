@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/exploration/geophysical-investigation" },
 
   title: "Какво показва геофизичното проучване",
   description:
     "Как геофизичните измервания помагат да се откриват контрасти в подземния строеж, възможни водоносни зони и структурни изменения.",
-};
+}, "/knowledge/exploration/geophysical-investigation");
 
 export default function GeophysicalInvestigationKnowledgePage() {
   return (

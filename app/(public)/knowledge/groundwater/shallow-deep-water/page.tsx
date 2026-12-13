@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/shallow-deep-water" },
 
   title: "Плитки и дълбоки подземни води",
   description: "Дълбочината има значение, но не е единственият фактор. Плитките и дълбоките водоносни системи могат да се подхранват различно и да реагират различно на суша.",
-};
+}, "/knowledge/groundwater/shallow-deep-water");
 
 import Link from "next/link";
 

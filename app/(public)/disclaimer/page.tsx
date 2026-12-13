@@ -1,12 +1,13 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/disclaimer" },
 
   title: "Отказ от отговорност",
   description:
     "Ограничения и отказ от отговорност при използване на информацията и анализите в SONDI.BG.",
-};
+}, "/disclaimer");
 
 function Section({
   title,

@@ -1,12 +1,13 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/terms" },
 
   title: "Условия за ползване",
   description:
     "Условия за използване на SONDI.BG, услугите, картите и marketplace платформата.",
-};
+}, "/terms");
 
 function Section({
   title,

@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/practice/before-drilling" },
 
   title: "Какво трябва да се провери преди сондаж",
   description:
     "Кратък практически списък с основните проверки преди сондаж за подземна вода.",
-};
+}, "/knowledge/practice/before-drilling");
 
 export default function BeforeDrillingKnowledgePage() {
   return (

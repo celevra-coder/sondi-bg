@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/types" },
 
   title: "Порови, пукнатинни и карстови води",
   description: "Водата може да се намира под земята по различен начин. Геоложката среда определя къде се съхранява, как се движи и как може да бъде достигната със сондаж.",
-};
+}, "/knowledge/groundwater/types");
 
 import Link from "next/link";
 

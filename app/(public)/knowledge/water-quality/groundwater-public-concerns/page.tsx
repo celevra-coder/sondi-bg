@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/groundwater-public-concerns" },
 
   title:
     "Проблеми с подземните води в обществените консултации",
   description:
     "Промишлен натиск, хром, уранодобив, мониторинг и водовземане: какво показват обществените становища за подземните води.",
-};
+}, "/knowledge/water-quality/groundwater-public-concerns");
 
 export default function GroundwaterPublicConcernsKnowledgePage() {
   const publicConcerns = [

@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/resources/permits" },
 
   title: "Разрешителни за водовземане",
   description:
     "Разбираемо обяснение какво показват разрешителните за водовземане, сроковете и разрешените количества и как да се тълкуват в SONDI.BG.",
-};
+}, "/knowledge/resources/permits");
 
 export default function WaterAbstractionPermitsKnowledgePage() {
   return (

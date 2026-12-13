@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology" },
 
   title: "Геология и хидрогеология",
   description: "Как скалите, литологията, геоложките структури и водоносните среди определят движението и натрупването на подземната вода.",
-};
+}, "/knowledge/geology");
 
 import Link from "next/link";
 

@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/resources/abstraction" },
 
   title: "Общо и разрешено водовземане",
   description:
     "Разбираемо обяснение какво означават общо, разрешено и отчетено водовземане и как да се тълкуват тези стойности в анализите на SONDI.BG.",
-};
+}, "/knowledge/resources/abstraction");
 
 export default function AbstractionKnowledgePage() {
   return (

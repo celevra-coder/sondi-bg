@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/artesian-water" },
 
   title: "Какво е артезианска вода?",
   description: "Артезианската вода е свързана с напорен водоносен хоризонт – система, в която водата се намира под налягане между по-слабо пропускливи пластове.",
-};
+}, "/knowledge/groundwater/artesian-water");
 
 import Link from "next/link";
 

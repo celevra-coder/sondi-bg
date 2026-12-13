@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/water-in-well" },
 
   title: "Откъде идва водата в един сондаж?",
   description: "Сондажът не създава вода. Той пресича геоложка среда, която вече съдържа и пропуска подземна вода, и създава възможност тя да постъпва към сондажния ствол.",
-};
+}, "/knowledge/groundwater/water-in-well");
 
 import Link from "next/link";
 

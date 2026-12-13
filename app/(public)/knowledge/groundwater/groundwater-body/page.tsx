@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/groundwater-body" },
 
   title: "Какво е подземно водно тяло?",
   description: "Подземното водно тяло, или ПВТ, е регионална единица, чрез която подземните води се описват, наблюдават и управляват.",
-};
+}, "/knowledge/groundwater/groundwater-body");
 
 import Link from "next/link";
 

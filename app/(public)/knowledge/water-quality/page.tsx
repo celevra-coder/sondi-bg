@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality" },
 
   title: "Качеството на водата и факторите, които го променят.",
   description: "Химично състояние, замърсяване, нитрати, защитени зони и други показатели, които помагат да разберем какво се случва с подземните води.",
-};
+}, "/knowledge/water-quality");
 
 import Link from "next/link";
 

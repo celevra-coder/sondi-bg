@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/exploration/combined-methods" },
 
   title: "Комбиниране на методи за по-надеждно проучване",
   description:
     "Защо най-надеждната оценка при търсене на подземна вода идва от съпоставяне на независими методи и различни източници на данни.",
-};
+}, "/knowledge/exploration/combined-methods");
 
 export default function CombinedMethodsKnowledgePage() {
   return (

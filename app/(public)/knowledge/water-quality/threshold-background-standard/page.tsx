@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/threshold-background-standard" },
 
   title:
     "Прагови, фонови стойности и стандарт за качество",
   description:
     "Разбираемо обяснение на праговата стойност, естествената фонова стойност, стандарта за качество и правилното сравняване на данните.",
-};
+}, "/knowledge/water-quality/threshold-background-standard");
 
 export default function ThresholdBackgroundStandardPage() {
   const concepts = [

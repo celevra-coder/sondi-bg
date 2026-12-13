@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/rbmp-comparison" },
 
   title:
     "Как се сравняват оценките от ПУРБ 2 и ПУРБ 3?",
   description:
     "Разбираемо обяснение на сравнението между ПУРБ 2016–2021 и ПУРБ 2022–2027, химичното състояние и оценката на риска.",
-};
+}, "/knowledge/water-quality/rbmp-comparison");
 
 export default function RbmpComparisonKnowledgePage() {
   const comparedFields = [

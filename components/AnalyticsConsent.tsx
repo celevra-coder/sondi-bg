@@ -583,8 +583,8 @@ export default function AnalyticsConsent() {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[9999] px-4 pb-4 sm:px-6 sm:pb-6">
-      <div className="pointer-events-auto mx-auto max-w-4xl rounded-2xl border border-[#cfe0e3] bg-white p-5 shadow-[0_18px_60px_rgba(13,50,60,.22)] sm:flex sm:items-center sm:justify-between sm:gap-6">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[9999] px-4 pb-4 sm:px-6 sm:pb-6 [@media(max-height:450px)]:pb-2">
+      <div className="pointer-events-auto mx-auto max-w-4xl rounded-2xl border border-[#cfe0e3] bg-white p-5 shadow-[0_18px_60px_rgba(13,50,60,.22)] sm:flex sm:items-center sm:justify-between sm:gap-6 [@media(max-height:450px)]:max-h-[36dvh] [@media(max-height:450px)]:overflow-y-auto [@media(max-height:450px)]:overscroll-contain [@media(max-height:450px)]:p-3 [@media(max-height:450px)]:items-start [@media(max-height:450px)]:gap-3">
         <div>
           <div className="text-sm font-bold text-[#173f48]">
             {"\u0411\u0438\u0441\u043a\u0432\u0438\u0442\u043a\u0438 \u0438 \u0430\u043d\u0430\u043b\u0438\u0437"}

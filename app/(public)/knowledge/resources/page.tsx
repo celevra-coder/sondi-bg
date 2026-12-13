@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/resources" },
 
   title: "Водовземане и ресурси",
   description: "Разбери как се оценява наличният ресурс, как се отчита водовземането и как да тълкуваш експлоатационния индекс, свободния ресурс и разрешителните в анализите на.",
-};
+}, "/knowledge/resources");
 
 import Link from "next/link";
 

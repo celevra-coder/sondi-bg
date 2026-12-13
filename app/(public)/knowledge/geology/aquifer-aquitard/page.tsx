@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/aquifer-aquitard" },
 
   title: "Водоносен хоризонт, водоупор и водоносен комплекс",
   description: "Под земята водата не е разпределена равномерно. Тя се съхранява и движи в различни геоложки слоеве и структури, които могат да бъдат добре пропускливи, слабо.",
-};
+}, "/knowledge/geology/aquifer-aquitard");
 
 import Link from "next/link";
 

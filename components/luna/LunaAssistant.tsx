@@ -817,6 +817,9 @@ export default function LunaAssistant(props: Props) {
   );
 
   useEffect(() => {
+    // SONDI_LUNA_ON_DEMAND_IMAGES_V1
+    if (!open) return;
+
 
     const assets = [
       "idle-animated",
@@ -842,7 +845,7 @@ export default function LunaAssistant(props: Props) {
       images.length = 0;
     };
 
-  }, []);
+  }, [open]);
 
   async function loadAccess() {
 

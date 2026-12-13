@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/transboundary-groundwater" },
 
   title:
     "Какво означава трансгранично подземно водно тяло?",
   description:
     "Какво представляват трансграничните подземни води, защо България обменя информация с Гърция и Турция и как това се отразява на управлението на водните ресурси.",
-};
+}, "/knowledge/water-quality/transboundary-groundwater");
 
 export default function TransboundaryGroundwaterKnowledgePage() {
   const cooperationTopics = [

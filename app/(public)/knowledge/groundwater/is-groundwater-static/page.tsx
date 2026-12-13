@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/is-groundwater-static" },
 
   title: "Подземната вода стои ли на едно място?",
   description: "Обикновено не. Подземната вода е част от водния кръговрат и в повечето водоносни системи постепенно се движи от зоните на подхранване към местата, където се оттича.",
-};
+}, "/knowledge/groundwater/is-groundwater-static");
 
 import Link from "next/link";
 

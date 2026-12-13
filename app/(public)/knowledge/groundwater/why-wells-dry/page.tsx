@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/why-wells-dry" },
 
   title: "Защо сондаж или кладенец може да пресъхне?",
   description: "„Пресъхнал“ водоизточник не винаги означава, че водата под земята е изчезнала. Причината може да бъде спад на нивото, недостатъчно подхранване, прекомерно.",
-};
+}, "/knowledge/groundwater/why-wells-dry");
 
 import Link from "next/link";
 

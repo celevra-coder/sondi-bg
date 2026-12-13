@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/public-consultations" },
 
   title:
     "Как обществените консултации променят ПУРБ",
   description:
     "Как граждани, организации, ВиК оператори и специалисти участват в обсъждането на плановете за управление на речните басейни и как предложенията се превръщат в официални мерки.",
-};
+}, "/knowledge/water-quality/public-consultations");
 
 export default function PublicConsultationsKnowledgePage() {
   const participants = [

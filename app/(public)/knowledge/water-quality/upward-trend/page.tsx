@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/upward-trend" },
 
   title:
     "Какво означава възходяща тенденция във водите?",
   description:
     "Разбираемо обяснение на възходящата тенденция, времевите серии и правилното тълкуване на промените в показателите на подземните води.",
-};
+}, "/knowledge/water-quality/upward-trend");
 
 export default function UpwardTrendKnowledgePage() {
   const interpretationCases = [

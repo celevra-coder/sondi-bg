@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring/monitoring-point" },
 
   title: "Какво е мониторингов пункт?",
   description:
     "Разбираемо обяснение какво представлява мониторинговият пункт, какви данни се събират от него и как да се тълкува в анализите на SONDI.BG.",
-};
+}, "/knowledge/monitoring/monitoring-point");
 
 export default function MonitoringPointKnowledgePage() {
   return (

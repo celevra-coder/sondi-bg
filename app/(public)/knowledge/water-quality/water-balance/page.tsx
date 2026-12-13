@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/water-balance" },
 
   title:
     "Какво показва официалният воден баланс?",
   description:
     "Разбираемо обяснение на разполагаемия ресурс, общото водовземане, самоснабдяването и водния баланс на подземните водни тела.",
-};
+}, "/knowledge/water-quality/water-balance");
 
 export default function WaterBalanceKnowledgePage() {
   const balanceComponents = [

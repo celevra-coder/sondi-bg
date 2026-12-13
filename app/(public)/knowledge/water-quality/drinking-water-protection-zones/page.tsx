@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/drinking-water-protection-zones" },
 
   title: "Зони за защита на подземни води за питейни нужди",
   description: "Тези зони показват кои подземни води имат важно значение за питейно-битовото водоснабдяване и са включени в официалната система за защита и наблюдение.",
-};
+}, "/knowledge/water-quality/drinking-water-protection-zones");
 
 import Link from "next/link";
 

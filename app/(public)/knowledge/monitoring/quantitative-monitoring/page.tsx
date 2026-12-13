@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring/quantitative-monitoring" },
 
   title: "Количествен мониторинг и водни нива",
   description:
     "Разбираемо обяснение какво показва количественият мониторинг на подземните води, как се следят водните нива и как да се тълкуват тези данни в SONDI.BG.",
-};
+}, "/knowledge/monitoring/quantitative-monitoring");
 
 export default function QuantitativeMonitoringKnowledgePage() {
   return (

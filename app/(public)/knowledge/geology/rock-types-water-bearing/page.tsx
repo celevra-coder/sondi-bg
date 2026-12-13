@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/rock-types-water-bearing" },
 
   title: "Основни видове скали и тяхната водоносност",
   description: "Видът на скалата дава първа представа как може да се съхранява и движи подземната вода, но реалната водоносност зависи и от напукването, изветрянето, порьозността и.",
-};
+}, "/knowledge/geology/rock-types-water-bearing");
 
 import Link from "next/link";
 

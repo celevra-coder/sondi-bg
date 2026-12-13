@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/gwb-vs-aquifer" },
 
   title: "ПВТ и водоносен пласт – каква е разликата?",
   description: "Двете понятия са свързани, но описват различни неща. Водоносният пласт е реалната геоложка среда, а ПВТ е регионална единица, използвана за управление и наблюдение.",
-};
+}, "/knowledge/groundwater/gwb-vs-aquifer");
 
 import Link from "next/link";
 

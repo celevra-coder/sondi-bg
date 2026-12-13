@@ -1,3 +1,4 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import type { Metadata } from "next";
 import Link from "next/link";
 import WaterSearch from "./WaterSearch";
@@ -6,7 +7,7 @@ import {
   getIndexableSettlements,
 } from "@/lib/settlements";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withSondiPageMetadata({
   title:
     "\u041f\u043e\u0434\u0437\u0435\u043c\u043d\u0438 \u0432\u043e\u0434\u0438 \u0432 \u0411\u044a\u043b\u0433\u0430\u0440\u0438\u044f \u2013 \u043a\u0430\u0440\u0442\u0430 \u0438 \u0438\u043d\u0444\u043e\u0440\u043c\u0430\u0446\u0438\u044f \u043f\u043e \u043d\u0430\u0441\u0435\u043b\u0435\u043d\u0438 \u043c\u0435\u0441\u0442\u0430",
   description:
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "/water",
   },
-};
+}, "/water");
 
 export default function WaterPage() {
   const settlements =

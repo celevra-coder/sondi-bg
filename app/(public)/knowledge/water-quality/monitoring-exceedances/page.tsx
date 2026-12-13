@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/monitoring-exceedances" },
 
   title:
     "Как се четат мониторинговите данни и превишенията?",
   description:
     "Разбираемо обяснение на мониторинговите пунктове, показателите, средните стойности, нормите и установените превишения.",
-};
+}, "/knowledge/water-quality/monitoring-exceedances");
 
 export default function MonitoringExceedancesKnowledgePage() {
   const recordFields = [

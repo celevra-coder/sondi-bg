@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/porosity-permeability" },
 
   title: "Порьозност и пропускливост",
   description: "Порьозността показва колко празно пространство има в една скала или седимент, а пропускливостта — доколко тези пространства са свързани и позволяват движение на.",
-};
+}, "/knowledge/geology/porosity-permeability");
 
 import Link from "next/link";
 

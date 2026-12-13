@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/resources/quantitative-resource" },
 
   title: "Какво е количествен ресурс на подземните води?",
   description:
     "Разбираемо обяснение какво означава количественият ресурс на едно подземно водно тяло и как да се тълкува в анализите на SONDI.BG.",
-};
+}, "/knowledge/resources/quantitative-resource");
 
 export default function QuantitativeResourceKnowledgePage() {
   return (

@@ -2,6 +2,7 @@ import "server-only";
 
 import { createClient } from "@supabase/supabase-js";
 import type { Metadata } from "next";
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 
 export const FORUM_BASE =
   "https://www.sondi.bg";
@@ -83,8 +84,8 @@ export function forumMetadata(
   indexable = true
 ): Metadata {
 
-  return {
-    title,
+  return withSondiPageMetadata({
+    title: { absolute: title },
     description,
 
     alternates: {
@@ -106,11 +107,11 @@ export function forumMetadata(
     },
 
     twitter: {
-      card: "summary",
+      card: "summary_large_image",
       title,
       description,
     },
-  };
+  }, url);
 
 }
 

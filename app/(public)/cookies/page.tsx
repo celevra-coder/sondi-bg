@@ -1,12 +1,13 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/cookies" },
 
   title: "Политика за бисквитки",
   description:
     "Информация за използваните бисквитки и сходни технологии в SONDI.BG.",
-};
+}, "/cookies");
 
 function Section({
   title,

@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/practice/official-check" },
 
   title: "Кога е нужна допълнителна официална проверка",
   description:
     "Кратък ориентир кога наличните данни трябва да бъдат потвърдени чрез актуален официален източник.",
-};
+}, "/knowledge/practice/official-check");
 
 export default function OfficialCheckKnowledgePage() {
   return (

@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/resources/abstraction-by-use" },
 
   title: "Водовземане по предназначение",
   description:
     "Разбираемо обяснение как се разпределя водовземането по предназначение и как се тълкуват категориите в анализите на SONDI.BG.",
-};
+}, "/knowledge/resources/abstraction-by-use");
 
 export default function AbstractionByUseKnowledgePage() {
   return (

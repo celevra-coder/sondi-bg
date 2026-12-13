@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring/missing-data" },
 
   title: "Какво означава „няма данни“?",
   description:
     "Разбираемо обяснение как да се тълкува липсата на мониторингови данни в анализите на SONDI.BG и какво не може да се заключи от нея.",
-};
+}, "/knowledge/monitoring/missing-data");
 
 export default function MissingMonitoringDataKnowledgePage() {
   return (

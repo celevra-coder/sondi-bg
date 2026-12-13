@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/gwb-overlap" },
 
   title: "Защо няколко ПВТ могат да се припокриват?",
   description: "Картата е двуизмерна, но подземната геология е триизмерна. На една и съща координата могат да съществуват различни водоносни системи на различна дълбочина.",
-};
+}, "/knowledge/groundwater/gwb-overlap");
 
 import Link from "next/link";
 

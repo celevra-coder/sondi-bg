@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater" },
 
   title: "Подземните води от основите до практиката.",
   description: "Как се образуват, къде се намират, как се движат и защо условията могат да се променят само на няколко десетки метра разстояние.",
-};
+}, "/knowledge/groundwater");
 
 import Link from "next/link";
 

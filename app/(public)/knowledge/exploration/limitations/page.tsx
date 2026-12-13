@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/exploration/limitations" },
 
   title: "Какво може и какво не може да предвиди едно проучване",
   description:
     "Какви изводи могат разумно да се направят преди сондиране и кои параметри могат да се потвърдят едва след изпълнение и изпитване на сондажа.",
-};
+}, "/knowledge/exploration/limitations");
 
 export default function InvestigationLimitationsKnowledgePage() {
   return (

@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/faults-fractures-groundwater" },
 
   title: "Разломи, пукнатини и движението на подземните води",
   description: "Разломите и пукнатините могат силно да влияят върху движението и натрупването на подземната вода. В зависимост от вида на скалите и строежа на самата зона те могат.",
-};
+}, "/knowledge/geology/faults-fractures-groundwater");
 
 import Link from "next/link";
 

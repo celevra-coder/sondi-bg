@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/what-is-groundwater" },
 
   title: "Какво е подземна вода?",
   description: "Подземната вода е вода, която се намира под земната повърхност и запълва порите, пукнатините и кухините в почвите и скалите.",
-};
+}, "/knowledge/groundwater/what-is-groundwater");
 
 import Link from "next/link";
 

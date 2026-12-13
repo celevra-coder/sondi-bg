@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/practice" },
 
   title: "Практика и регулации",
   description: "Кратък практически ориентир какво е важно да се провери преди сондаж и кога наличните данни трябва да се потвърдят официално.",
-};
+}, "/knowledge/practice");
 
 import Link from "next/link";
 

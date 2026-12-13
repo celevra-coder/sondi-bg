@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/chemical-status" },
 
   title:
     "Какво означава химично състояние на подземните води?",
   description:
     "Разбираемо обяснение на доброто и лошото химично състояние на подземните водни тела и правилното тълкуване на официалната оценка.",
-};
+}, "/knowledge/water-quality/chemical-status");
 
 export default function ChemicalStatusKnowledgePage() {
   const assessmentTests = [

@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/lithology" },
 
   title: "Какво е литология и защо е важна за подземните води",
   description: "Литологията описва от какви скали и седименти е изграден теренът, каква е тяхната структура и как тези свойства влияят върху движението и натрупването на подземната.",
-};
+}, "/knowledge/geology/lithology");
 
 import Link from "next/link";
 

@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/practice/protection-zones" },
 
   title: "Какво представляват защитените и санитарно-охранителните зони",
   description:
     "Кратко обяснение какво представляват защитените и санитарно-охранителните зони и защо са важни при планиране на сондаж.",
-};
+}, "/knowledge/practice/protection-zones");
 
 export default function ProtectionZonesKnowledgePage() {
   return (

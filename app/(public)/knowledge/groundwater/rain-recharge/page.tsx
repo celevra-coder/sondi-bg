@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/rain-recharge" },
 
   title: "Как валежите стигат до подземните води?",
   description: "Валежът е важен източник на подхранване, но само част от падналата вода достига до водоносните хоризонти.",
-};
+}, "/knowledge/groundwater/rain-recharge");
 
 import Link from "next/link";
 

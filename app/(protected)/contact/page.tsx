@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/contact" },
 
   title: "Контакти",
   description: "Контакти за въпроси относно платформата SONDI.BG, данните и техническата поддръжка.",
-};
+}, "/contact");
 
 export default function ContactPage() {
   return (

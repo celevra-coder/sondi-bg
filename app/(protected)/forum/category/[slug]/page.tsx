@@ -1,3 +1,4 @@
+import UserChatLink from "../../UserChatLink";
 import EditorialAuthor from "../../EditorialAuthor";
 import { loadEditorialPublicProfiles, loadEditorialPublicationModes } from "@/lib/sondi-forum-editorial-public";
 import MessageBell from "@/app/(protected)/forum/MessageBell";
@@ -215,10 +216,13 @@ export default async function ForumCategoryPage({
                 : topic.author;
 
               return (
-                <Link
-                  key={topic.id}
+                <div key={topic.id}
+  className="border-b border-[#e1eded] last:border-0"
+>
+  <Link
+
                   href={"/forum/topic/" + topic.id}
-                  className="block border-b border-[#e1eded] p-5 last:border-0 hover:bg-[#f5fafa]"
+                  className="block p-5 hover:bg-[#f5fafa]"
                 >
   <div className="flex items-center gap-3 rounded-xl border border-[#d9e7e9] bg-[#f5fafa] p-3 transition-colors hover:border-[#90c6ce] hover:bg-[#eaf5f6]">
 
@@ -285,6 +289,17 @@ export default async function ForumCategoryPage({
 
   </div>
 </Link>
+
+  {topic.editorial_persona_id &&
+    editorialProfiles.get(topic.editorial_persona_id)?.id && (
+      <div className="flex justify-end px-5 pb-3">
+        <UserChatLink
+          userId={editorialProfiles.get(topic.editorial_persona_id)?.id}
+          editorial
+        />
+      </div>
+    )}
+</div>
               );
             })
           )}

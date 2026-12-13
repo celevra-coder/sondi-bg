@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring/multiple-groundwater-bodies" },
 
   title: "Мониторинг при няколко подземни водни тела",
   description:
     "Разбираемо обяснение как се тълкуват мониторинговите данни, когато една координата попада в повече от едно подземно водно тяло.",
-};
+}, "/knowledge/monitoring/multiple-groundwater-bodies");
 
 export default function MultipleGroundwaterBodiesMonitoringPage() {
   return (

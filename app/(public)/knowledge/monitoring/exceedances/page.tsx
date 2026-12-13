@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/monitoring/exceedances" },
 
   title: "Какво означава превишение в мониторингов пункт?",
   description:
     "Разбираемо обяснение как се тълкуват превишенията в мониторинговите пунктове и какво означават те за подземното водно тяло и конкретния имот.",
-};
+}, "/knowledge/monitoring/exceedances");
 
 export default function MonitoringExceedancesPage() {
   return (

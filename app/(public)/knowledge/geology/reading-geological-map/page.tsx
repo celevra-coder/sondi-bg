@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/reading-geological-map" },
 
   title: "Как се чете геоложка карта",
   description: "Геоложката карта показва какви скали и геоложки единици изграждат дадена територия, каква е тяхната възраст, как се разполагат една спрямо друга и къде са основните.",
-};
+}, "/knowledge/geology/reading-geological-map");
 
 import Link from "next/link";
 

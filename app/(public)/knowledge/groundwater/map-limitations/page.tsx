@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/map-limitations" },
 
   title: "Какво не може да се определи само от картата?",
   description: "Картата може да даде много ценен контекст, но има въпроси, за които регионалните данни не са достатъчни.",
-};
+}, "/knowledge/groundwater/map-limitations");
 
 import Link from "next/link";
 

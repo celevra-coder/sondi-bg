@@ -19,6 +19,7 @@ export default function EditorialAuthor({
   profile,
   compact = false,
   showAvatar = true,
+  linkProfile = true,
   compactIdentity = false,
   publicationMode
 }: Props) {
@@ -91,7 +92,7 @@ export default function EditorialAuthor({
 
       </span>
 
-      {compactIdentity && profile?.id && (
+      {linkProfile && compactIdentity && profile?.id && (
         <UserChatLink
           userId={profile.id}
           editorial

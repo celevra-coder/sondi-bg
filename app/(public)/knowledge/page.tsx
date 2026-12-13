@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge" },
 
   title: "Подземните води, подредени по теми.",
   description: "Избери тема и разгледай конкретните материали в нея. Съдържанието е организирано от основните понятия към практическото им приложение.",
-};
+}, "/knowledge");
 
 import Link from "next/link";
 

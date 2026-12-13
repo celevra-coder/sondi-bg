@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/regional-vs-water-sample" },
 
   title:
     "Регионална оценка и водна проба от конкретен сондаж",
   description:
     "Разликата между официалната регионална оценка на подземното водно тяло и лабораторното изследване на вода от конкретен кладенец или сондаж.",
-};
+}, "/knowledge/water-quality/regional-vs-water-sample");
 
 export default function RegionalVsWaterSamplePage() {
   const regionalAssessment = [

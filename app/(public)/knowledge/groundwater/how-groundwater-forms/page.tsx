@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/how-groundwater-forms" },
 
   title: "Как се образуват подземните води?",
   description: "Как се образуват подземните води? Валежите проникват в почвата, просмукват се през пропускливи пластове и подхранват зоната на насищане и водоносните хоризонти.",
-};
+}, "/knowledge/groundwater/how-groundwater-forms");
 
 import Link from "next/link";
 

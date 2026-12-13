@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="bg">
 <head>
+<meta name="robots" content="noindex, follow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Сондажи, видими водни тела и активни разломи в България</title>
@@ -1146,7 +1147,7 @@ href="https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css">
   ></div>
 </div>
 </div>
-<div class="full"><select id="basin"><option value="">Всички дирекции</option></select></div>
+<div class="full" style="display:none"><select id="basin"><option value="">Всички дирекции</option></select></div>
 <div style="display:none"><select id="category"><option value=""></option></select></div>
 <div style="display:none"><input id="tempMin" aria-label="Минимална температура (°C)" type="number" step="0.1" value=""></div>
 <div style="display:none"><input id="depthMax" aria-label="Максимална дълбочина (м)" type="number" step="1" value=""></div>
@@ -2328,7 +2329,8 @@ if (!map.getPane(mrrbFaultPaneName)) {
   ).style.pointerEvents = "auto";
 }
 
-const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+/* SONDI_SINGLE_BASEMAP_STARTUP_V1 */
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'});
 const topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'© OpenTopoMap'});
 
 const researchBoreholesPaneName =
@@ -2477,6 +2479,15 @@ const rightLayerControl = L.control.layers(
   }
 
   try {
+    /* SONDI_MAPLIBRE_DEPENDENCY_GUARD_V1 */
+    if (
+      typeof maplibregl === "undefined" ||
+      !maplibregl ||
+      typeof maplibregl.Map !== "function"
+    ) {
+      throw new Error("MapLibre core library unavailable");
+    }
+
     if (typeof L.maplibreGL !== "function")
       throw new Error("MapLibre Leaflet adapter missing");
 
@@ -4399,13 +4410,78 @@ document.addEventListener(
 );
 
 
+/* SONDI_LAYER_STATUS_SYNC_V1 */
+
 function setLayerStatus(id,text,color){
  const el=document.getElementById(id);
- if(el){
-   el.textContent=text;
-   el.style.color=color||'#555';
+ if(!el) return;
+
+ const cache = setLayerStatus.sondiCache ||
+   (setLayerStatus.sondiCache = new Map());
+
+ const registry = setLayerStatus.sondiRegistry;
+
+ const binding = registry
+   ? registry.get(id)
+   : null;
+
+ const statusText = String(text || "");
+
+ const isOff =
+   statusText.trim().toLowerCase() ===
+     "\u0438\u0437\u043a\u043b\u044e\u0447\u0435\u043d\u043e" ||
+   statusText.trim() === 'Ð¸Ð·ÐºÐ»ÑŽÑ‡ÐµÐ½Ð¾';
+
+ if(!isOff){
+   cache.set(id,{
+     text: statusText,
+     color: color || '#555'
+   });
  }
+
+ if(binding && !map.hasLayer(binding.layer)){
+   el.textContent =
+     "\u0438\u0437\u043a\u043b\u044e\u0447\u0435\u043d\u043e";
+   el.style.color = "#64748b";
+   return;
+ }
+
+ if(binding && isOff){
+   sondiRefreshLayerStatus(binding);
+   return;
+ }
+
+ el.textContent = text;
+ el.style.color = color || '#555';
 }
+
+function sondiRefreshLayerStatus(binding){
+ const el = document.getElementById(binding.status);
+ if(!el) return;
+
+ const active = map.hasLayer(binding.layer);
+
+ if(!active){
+   el.textContent =
+     "\u0438\u0437\u043a\u043b\u044e\u0447\u0435\u043d\u043e";
+   el.style.color = "#64748b";
+   return;
+ }
+
+ const cached = setLayerStatus.sondiCache
+   ?.get(binding.status);
+
+ if(cached){
+   el.textContent = cached.text;
+   el.style.color = cached.color;
+   return;
+ }
+
+ el.textContent =
+   "\u0432\u043a\u043b\u044e\u0447\u0435\u043d\u043e";
+ el.style.color = "#64748b";
+}
+
 
 
 
@@ -9671,6 +9747,35 @@ async function loadQuantitativeMonitoring(){
   }
 }
 
+
+/* SONDI_EEA_AVAILABILITY_V1 */
+
+async function sondiFetchEeaMetadata(url) {
+  const controller = new AbortController();
+
+  const timeout = setTimeout(
+    () => controller.abort(),
+    12000
+  );
+
+  try {
+    const response = await fetch(url, {
+      signal: controller.signal
+    });
+
+    if (!response.ok) {
+      throw new Error(
+        "EEA metadata HTTP " + response.status
+      );
+    }
+
+    return response;
+
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 async function loadGroundwaterBodies(){
   if(groundwaterLoaded || groundwaterLoading) return;
 
@@ -9683,7 +9788,7 @@ async function loadGroundwaterBodies(){
     const metaUrl =
       `https://www.arcgis.com/sharing/rest/content/items/${itemId}?f=json`;
 
-    const meta = await fetch(metaUrl).then(r => {
+    const meta = await sondiFetchEeaMetadata(metaUrl).then(r => {
       if(!r.ok) throw new Error('ArcGIS metadata HTTP ' + r.status);
       return r.json();
     });
@@ -9695,7 +9800,7 @@ async function loadGroundwaterBodies(){
 
     const baseUrl = serviceUrl.replace(/\/\d+$/,'');
 
-    const serviceMeta = await fetch(
+    const serviceMeta = await sondiFetchEeaMetadata(
       baseUrl + '?f=json'
     ).then(r => {
       if(!r.ok) throw new Error('Service metadata HTTP ' + r.status);
@@ -9710,7 +9815,7 @@ async function loadGroundwaterBodies(){
       const candidateUrl = baseUrl + '/' + candidate.id;
 
       try{
-        const candidateMeta = await fetch(
+        const candidateMeta = await sondiFetchEeaMetadata(
           candidateUrl + '?f=json'
         ).then(r => r.json());
 
@@ -9792,12 +9897,12 @@ async function loadGroundwaterBodies(){
 
     setLayerStatus(
       'gw-load-status',
-      'грешка при зареждане',
+      'Външният източник EEA / WFD е недостъпен. Опитайте отново.',
       '#b00020'
     );
+  } finally {
+    groundwaterLoading = false;
   }
-
-  groundwaterLoading = false;
 }
 
 
@@ -13586,6 +13691,58 @@ function toggleUnmapped(){
 
 
 
+
+const sondiStatusBindings = [
+  { checkbox: "layer-danube-wells", status: "danube-wells-load-status", layer: danubeGroundwaterWellsLayer },
+  { checkbox: "layer-ordinary-wells", status: "ordinary-wells-load-status", layer: ordinaryGroundwaterWellsLayer },
+  { checkbox: "layer-east-aegean-wells", status: "east-aegean-wells-load-status", layer: eastAegeanGroundwaterWellsLayer },
+  { checkbox: "layer-western-aegean-wells", status: "western-aegean-wells-load-status", layer: westernAegeanGroundwaterWellsLayer },
+  { checkbox: "layer-bd-danube", status: "bd-danube-load-status", layer: bdDanubeGroundwaterLayer },
+  { checkbox: "layer-bd-bs", status: "bd-bs-load-status", layer: bdBsGroundwaterLayer },
+  { checkbox: "layer-bd-ibr", status: "bd-ibr-load-status", layer: bdIbrGroundwaterLayer },
+  { checkbox: "layer-bd-wabd", status: "bd-wabd-load-status", layer: bdWabdGroundwaterLayer },
+  { checkbox: "layer-groundwater", status: "gw-load-status", layer: groundwaterLayer },
+  { checkbox: "layer-research-boreholes", status: "research-boreholes-load-status", layer: researchBoreholesLayer },
+  { checkbox: "layer-geology-age", status: "geology-age-load-status", layer: geologyAgeLayer },
+  { checkbox: "layer-quant-monitoring", status: "quant-monitoring-load-status", layer: quantitativeMonitoringLayer },
+  { checkbox: "layer-faults", status: "fault-load-status", layer: faultsLayer },
+  { checkbox: "layer-fault-corridors", status: "fault-corridor-load-status", layer: mrrbFaultsLayer },
+];
+
+setLayerStatus.sondiRegistry = new Map(
+  sondiStatusBindings.map(
+    binding => [binding.status, binding]
+  )
+);
+
+const sondiStatusBindingsByLayer = new Map(
+  sondiStatusBindings.map(
+    binding => [binding.layer, binding]
+  )
+);
+
+map.on("layeradd layerremove", function(event){
+  const binding =
+    sondiStatusBindingsByLayer.get(event.layer);
+
+  if(!binding) return;
+
+  sondiRefreshLayerStatus(binding);
+
+  queueMicrotask(function(){
+    sondiRefreshLayerStatus(binding);
+  });
+});
+
+// Existing checkbox handlers, thematic modes,
+// layer restoration and session storage remain intact.
+
+sondiStatusBindings.forEach(
+  sondiRefreshLayerStatus
+);
+
+/* SONDI_LAYER_STATUS_SYNC_V1_END */
+
 function zoomOutForRegionalLayer(maxZoom = 9){
   if (sondiRestoringLayers) return;
   if (map.getZoom() > maxZoom) {
@@ -13988,7 +14145,7 @@ document.getElementById('layer-geology-age').addEventListener('change',e=>{
 
     setLayerStatus(
       'geology-age-load-status',
-      'Ð·Ð°Ñ€ÐµÐ´ÐµÐ½Ð¾ âœ“',
+      'заредено ✓',
       '#0b6b43'
     );
 
@@ -13997,7 +14154,7 @@ document.getElementById('layer-geology-age').addEventListener('change',e=>{
 
     setLayerStatus(
       'geology-age-load-status',
-      'Ð¸Ð·ÐºÐ»ÑŽÑ‡ÐµÐ½Ð¾',
+      'изключено',
       '#666'
     );
   }
@@ -14119,7 +14276,7 @@ map.on('overlayadd',e=>{
 
    setLayerStatus(
      'geology-age-load-status',
-     'Ð·Ð°Ñ€ÐµÐ´ÐµÐ½Ð¾ âœ“',
+     'заредено ✓',
      '#0b6b43'
    );
 
@@ -14166,7 +14323,7 @@ map.on('overlayremove',e=>{
 
    setLayerStatus(
      'geology-age-load-status',
-     'Ð¸Ð·ÐºÐ»ÑŽÑ‡ÐµÐ½Ð¾',
+     'изключено',
      '#666'
    );
  }
@@ -21558,6 +21715,10 @@ if (!feature && params.get("legal_registry")) {
   );
 
   coordinateSearchMarker.openPopup();
+
+  requestAnimationFrame(function () {
+    sondiKeepSearchMarkerOutsidePanel();
+  });
 }
 
 function showSearchedCoordinates(
@@ -22707,6 +22868,111 @@ document
 let mobilePanelHistoryActive = false;
 let mobilePopupHistoryActive = false;
 
+
+/* SONDI_MARKER_PANEL_VISIBILITY_V3 */
+
+function sondiKeepSearchMarkerOutsidePanel() {
+  if (
+    window.innerWidth <= 700 ||
+    window.innerWidth > 1024 ||
+    !coordinateSearchMarker ||
+    !map.hasLayer(coordinateSearchMarker)
+  ) {
+    return;
+  }
+
+  const panel = document.querySelector(".panel");
+  const container = map.getContainer();
+
+  if (
+    !panel ||
+    !container ||
+    !panel.getClientRects().length
+  ) {
+    return;
+  }
+
+  const panelRect = panel.getBoundingClientRect();
+  const mapRect = container.getBoundingClientRect();
+
+  const freeLeft = Math.max(
+    0,
+    panelRect.right - mapRect.left
+  ) + 16;
+
+  const freeRight = container.clientWidth - 16;
+  const freeWidth = freeRight - freeLeft;
+
+  if (freeWidth < 80) return;
+
+  const markerPoint = map.latLngToContainerPoint(
+    coordinateSearchMarker.getLatLng()
+  );
+
+  const icon = coordinateSearchMarker.getElement();
+
+  if (!icon) return;
+
+  const iconRect = icon.getBoundingClientRect();
+
+  const markerLeft = iconRect.left - mapRect.left;
+  const markerRight = iconRect.right - mapRect.left;
+
+  const popup = coordinateSearchMarker.getPopup();
+
+  const popupElement =
+    popup && coordinateSearchMarker.isPopupOpen()
+      ? popup.getElement()
+      : null;
+
+  let currentLeft = markerLeft;
+  let currentRight = markerRight;
+
+  if (popupElement) {
+    const popupRect =
+      popupElement.getBoundingClientRect();
+
+    currentLeft = Math.min(
+      currentLeft,
+      popupRect.left - mapRect.left
+    );
+
+    currentRight = Math.max(
+      currentRight,
+      popupRect.right - mapRect.left
+    );
+  }
+
+  if (
+    currentLeft >= freeLeft &&
+    currentRight <= freeRight
+  ) {
+    return;
+  }
+
+  const footprintWidth =
+    currentRight - currentLeft;
+
+  let targetX;
+
+  if (footprintWidth <= freeWidth) {
+    const footprintCenter =
+      (currentLeft + currentRight) / 2;
+
+    targetX =
+      markerPoint.x +
+      (freeLeft + freeRight) / 2 -
+      footprintCenter;
+  } else {
+    targetX = (freeLeft + freeRight) / 2;
+  }
+
+  map.panBy(
+    [Math.round(markerPoint.x - targetX), 0],
+    { animate: false }
+  );
+}
+
 function openMobilePanel(){
   const panel = document.querySelector('.panel');
   const panelButton = document.getElementById('mobile-panel-button');
@@ -22737,6 +23003,10 @@ function openMobilePanel(){
 
   } else {
     panel.style.display = 'block';
+
+    requestAnimationFrame(function () {
+      sondiKeepSearchMarkerOutsidePanel();
+    });
   }
 }
 
@@ -23205,6 +23475,7 @@ window.addEventListener('resize', function(){
   if (typeof map !== 'undefined') {
     setTimeout(function(){
       map.invalidateSize();
+      sondiKeepSearchMarkerOutsidePanel();
     }, 100);
   }
 });

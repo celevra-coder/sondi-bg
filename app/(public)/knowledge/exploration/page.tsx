@@ -1,9 +1,10 @@
-export const metadata = {
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/exploration" },
 
   title: "Проучване за вода",
   description: "Как се съчетават геология, геофизика, структурни данни, локални наблюдения и допълващи методи при избора на перспективна точка за сондаж.",
-};
+}, "/knowledge/exploration");
 
 import Link from "next/link";
 

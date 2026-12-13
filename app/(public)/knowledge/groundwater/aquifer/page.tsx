@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/aquifer" },
 
   title: "Какво е водоносен пласт?",
   description: "Водоносният пласт е геоложка среда, която може едновременно да съдържа вода и да позволява тя да се движи през нея.",
-};
+}, "/knowledge/groundwater/aquifer");
 
 import Link from "next/link";
 

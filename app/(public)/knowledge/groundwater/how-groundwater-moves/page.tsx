@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/groundwater/how-groundwater-moves" },
 
   title: "Как се движи водата под земята?",
   description: "Подземната вода обикновено не стои неподвижно. Тя се движи през пори, пукнатини и кухини, но често много по-бавно от водата в една река.",
-};
+}, "/knowledge/groundwater/how-groundwater-moves");
 
 import Link from "next/link";
 

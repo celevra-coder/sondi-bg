@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/practice/property-conclusions" },
 
   title: "Какво може да се заключи за конкретен имот",
   description:
     "Кратко обяснение кои изводи могат да се направят за конкретен имот от наличните официални и пространствени данни.",
-};
+}, "/knowledge/practice/property-conclusions");
 
 export default function PropertyConclusionsKnowledgePage() {
   return (

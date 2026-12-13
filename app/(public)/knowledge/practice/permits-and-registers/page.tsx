@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/practice/permits-and-registers" },
 
   title: "Какво показват разрешителните и регистрите",
   description:
     "Кратко обяснение каква информация дават официалните разрешителни и регистри и как да се използват правилно.",
-};
+}, "/knowledge/practice/permits-and-registers");
 
 export default function PermitsAndRegistersKnowledgePage() {
   return (

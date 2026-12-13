@@ -1,14 +1,15 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/water-quality/quantitative-status" },
 
   title:
     "Какво е количествено състояние на подземните води?",
   description:
     "Разбираемо обяснение на количественото състояние, водния баланс, разполагаемия ресурс и водовземането от подземните водни тела.",
-};
+}, "/knowledge/water-quality/quantitative-status");
 
 export default function QuantitativeStatusKnowledgePage() {
   const balanceElements = [

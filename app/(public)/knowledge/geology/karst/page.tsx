@@ -1,10 +1,11 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/geology/karst" },
 
   title: "Карст и карстови води",
   description: "Карстът се развива главно в разтворими карбонатни скали и може да създаде много продуктивни, но силно нееднородни водоносни системи, в които водата се движи по.",
-};
+}, "/knowledge/geology/karst");
 
 import Link from "next/link";
 

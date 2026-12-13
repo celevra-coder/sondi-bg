@@ -389,7 +389,7 @@ const [authReady, setAuthReady] = useState(false);
         ].join(" ")}
       >
         <div className="mx-auto flex h-[86px] max-w-[1540px] items-center px-7 lg:px-10">
-          <Link href="/" className="group flex shrink-0 items-center gap-3">
+          <Link prefetch={false} href="/" className="group flex shrink-0 items-center gap-3">
             <div className="relative h-14 w-14 overflow-hidden">
               <img
                 src="/sondi-mark-web.webp"
@@ -412,7 +412,7 @@ const [authReady, setAuthReady] = useState(false);
           </Link>
 
           <nav className="ml-auto hidden h-full items-center gap-1 xl:flex">
-            <Link
+            <Link prefetch={false}
               href="/"
               className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
@@ -440,7 +440,7 @@ const [authReady, setAuthReady] = useState(false);
               НА ЛАФЧЕ
             </Link>
 
-            <Link
+            <Link prefetch={false}
               href="/legal"
               className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
@@ -538,7 +538,7 @@ const [authReady, setAuthReady] = useState(false);
                   >
                     <div className="overflow-hidden border border-[#cde5eb] bg-[#f8fdfe] shadow-[0_22px_60px_rgba(29,77,90,.16)]">
                       {menu.items.map(([label, href]) => (
-                        <Link
+                        <Link prefetch={false}
                           key={label}
                           href={href}
                           className="flex items-center justify-between border-b border-[#e0eef2] px-5 py-4 text-sm text-[#355863] transition last:border-b-0 hover:bg-[#dff2f7] hover:pl-7 hover:text-[#137891]"
@@ -602,7 +602,7 @@ const [authReady, setAuthReady] = useState(false);
                     className="left-1/2 top-[72px] w-[330px] -translate-x-1/2"
                   >
                 <div className="overflow-hidden border border-[#cde5eb] bg-[#f8fdfe] shadow-[0_22px_60px_rgba(29,77,90,.16)]">
-                  <Link
+                  <Link prefetch={false}
                     href="/knowledge"
                     className="flex items-center justify-between border-b border-[#e0eef2] px-5 py-4 text-sm text-[#355863] transition hover:bg-[#dff2f7] hover:pl-7 hover:text-[#137891]"
                   >
@@ -610,7 +610,7 @@ const [authReady, setAuthReady] = useState(false);
                     <span className="text-[#7caab5]">{"\u2192"}</span>
                   </Link>
 
-                  <Link
+                  <Link prefetch={false}
                     href="/water"
                     className="flex items-center justify-between px-5 py-4 text-sm text-[#355863] transition hover:bg-[#dff2f7] hover:pl-7 hover:text-[#137891]"
                   >
@@ -621,7 +621,7 @@ const [authReady, setAuthReady] = useState(false);
               </div>
             </div>
 
-            <Link
+            <Link prefetch={false}
               href="/about"
               className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
@@ -633,7 +633,7 @@ const [authReady, setAuthReady] = useState(false);
             {authReady && (
               isAuthenticated ? (
                 <>
-                  <Link
+                  <Link prefetch={false}
                     href={isAdmin ? "/admin" : "/account"}
                     className="px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
                   >
@@ -654,7 +654,7 @@ const [authReady, setAuthReady] = useState(false);
                 </>
               ) : (
                 <>
-                  <Link
+                  <Link prefetch={false}
                     href="/login"
                     onClick={rememberAuthReturn}
                     className="px-2 py-3 text-[13px] font-medium text-[#294e59]"
@@ -662,7 +662,7 @@ const [authReady, setAuthReady] = useState(false);
                     {"ВХОД"}
                   </Link>
 
-                  <Link
+                  <Link prefetch={false}
                     href="/register"
                     onClick={rememberAuthReturn}
                     className="ml-1 rounded-full bg-[#177f98] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#126a80]"
@@ -695,7 +695,7 @@ const [authReady, setAuthReady] = useState(false);
         {mobileOpen && (
           <div className="max-h-[calc(100vh-86px)] overflow-y-auto border-t border-[#cde5eb] bg-[#f5fbfd] px-7 py-6 xl:hidden">
             <div className="grid gap-5 text-sm">
-              <Link
+              <Link prefetch={false}
                 href="/"
                 onClick={() => setMobileOpen(false)}
                 className="font-medium text-[#294e59]"
@@ -727,7 +727,7 @@ const [authReady, setAuthReady] = useState(false);
                 На лафче
               </Link>
 
-              <Link
+              <Link prefetch={false}
                 href="/legal"
                 onClick={() => setMobileOpen(false)}
                 className="font-medium text-[#294e59]"
@@ -777,7 +777,7 @@ const [authReady, setAuthReady] = useState(false);
                       <div className="mt-1 grid gap-1.5 pb-2 pl-2">
                         {menu.items.map(
                           ([label, href]) => (
-                            <Link
+                            <Link prefetch={false}
                               key={`mobile-${href}`}
                               href={href}
                               onClick={() => {
@@ -844,7 +844,7 @@ const [authReady, setAuthReady] = useState(false);
 
                     {mobileSectionOpen === "knowledge" && (
                       <div className="mt-3 grid gap-2 pl-3">
-                        <Link
+                        <Link prefetch={false}
                           href="/knowledge"
                           onClick={() => {
                             setMobileOpen(false);
@@ -855,7 +855,7 @@ const [authReady, setAuthReady] = useState(false);
                           {"\u0411\u0430\u0437\u0430 \u0437\u043d\u0430\u043d\u0438\u044f"}
                         </Link>
 
-                        <Link
+                        <Link prefetch={false}
                           href="/water"
                           onClick={() => {
                             setMobileOpen(false);
@@ -869,7 +869,7 @@ const [authReady, setAuthReady] = useState(false);
                     )}
                   </div>
 
-                  <Link
+                  <Link prefetch={false}
                     href="/about"
                     onClick={() => setMobileOpen(false)}
                     className="font-medium text-[#294e59]"
@@ -883,7 +883,7 @@ const [authReady, setAuthReady] = useState(false);
                 <div className="border-t border-[#d7e9ed] pt-4">
                   {isAuthenticated ? (
                     <div className="grid gap-4">
-                      <Link
+                      <Link prefetch={false}
                         href={
                           isAdmin
                             ? "/admin"
@@ -909,7 +909,7 @@ const [authReady, setAuthReady] = useState(false);
                     </div>
                   ) : (
                     <div className="grid gap-4">
-                      <Link
+                      <Link prefetch={false}
                         href="/login"
                         onClick={() => {
                           rememberAuthReturn();
@@ -920,7 +920,7 @@ const [authReady, setAuthReady] = useState(false);
                         {"\u0412\u0445\u043e\u0434"}
                       </Link>
 
-                      <Link
+                      <Link prefetch={false}
                         href="/register"
                         onClick={() => {
                           rememberAuthReturn();
@@ -960,15 +960,15 @@ const [authReady, setAuthReady] = useState(false);
               <div className="mt-5 flex flex-col gap-3 text-sm text-white/55">
                 <Link href="/map">Интерактивна карта</Link>
                 <Link href="/forum">На лафче</Link>
-                <Link href="/expert">Sondi EXPERT</Link>
-                <Link href="/contact">Контакти</Link>
+                <Link prefetch={false} href="/expert">Sondi EXPERT</Link>
+                <Link prefetch={false} href="/contact">Контакти</Link>
               </div>
             </div>
 
             <div>
               <div className="text-sm font-semibold">ИНФОРМАЦИЯ</div>
               <div className="mt-5 flex flex-col gap-3 text-sm text-white/55">
-                <Link href="/sources">Източници на данни</Link>
+                <Link prefetch={false} href="/sources">Източници на данни</Link>
               </div>
             </div>
 
@@ -976,11 +976,11 @@ const [authReady, setAuthReady] = useState(false);
             <div>
               <div className="text-sm font-semibold">ПРАВНА ИНФОРМАЦИЯ</div>
               <div className="mt-5 flex flex-col gap-3 text-sm text-white/55">
-                <Link href="/privacy">Политика за поверителност</Link>
-                <Link href="/terms">Условия за ползване</Link>
-                <Link href="/cookies">Политика за бисквитки</Link>
+                <Link prefetch={false} href="/privacy">Политика за поверителност</Link>
+                <Link prefetch={false} href="/terms">Условия за ползване</Link>
+                <Link prefetch={false} href="/cookies">Политика за бисквитки</Link>
                 <div id="sondi-ad-consent-footer" />
-                <Link href="/disclaimer">Отказ от отговорност</Link>
+                <Link prefetch={false} href="/disclaimer">Отказ от отговорност</Link>
               </div>
             </div>
             <div>

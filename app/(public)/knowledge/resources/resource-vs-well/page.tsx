@@ -1,13 +1,14 @@
+import { withSondiPageMetadata } from "@/lib/sondi-page-metadata";
 import KnowledgeArticleJsonLd from "@/components/KnowledgeArticleJsonLd";
 import Link from "next/link";
 
-export const metadata = {
+export const metadata = withSondiPageMetadata({
   alternates: { canonical: "/knowledge/resources/resource-vs-well" },
 
   title: "Как ресурсът на ПВТ се отнася към конкретен сондаж",
   description:
     "Разбираемо обяснение защо ресурсът на подземното водно тяло не е прогноза за дебита на конкретен сондаж и как правилно да се използва тази информация.",
-};
+}, "/knowledge/resources/resource-vs-well");
 
 export default function ResourceVsWellKnowledgePage() {
   return (
