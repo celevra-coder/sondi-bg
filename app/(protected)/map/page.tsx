@@ -205,6 +205,16 @@ export default async function GeologyPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(mapSchema) }}
       />
 
+
+      <style>{`
+        @media (max-width: 1279px) {
+          iframe[data-sondi-map-frame="true"] {
+            top: 60px !important;
+            height: calc(100dvh - 60px) !important;
+          }
+        }
+      `}</style>
+
       <h1 className="sr-only">
         Карта на подземните води в България
       </h1>
@@ -213,6 +223,7 @@ export default async function GeologyPage({
           <iframe
         src={iframeSrc}
         title="Карта на подземните води"
+        data-sondi-map-frame="true"
         style={{
           position: "fixed",
           inset: 0,

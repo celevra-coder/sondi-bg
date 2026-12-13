@@ -21610,9 +21610,30 @@ if (coordinateSearchMarker) {
 
     "</div>";
 
-  coordinateSearchMarker
-    .bindPopup(popupHtml)
-    .openPopup();
+  /* SONDI_MOBILE_SEARCH_VISIBILITY_V2 */
+  coordinateSearchMarker.bindPopup(popupHtml);
+
+  if (window.innerWidth <= 700) {
+    const panel = document.querySelector(".panel");
+
+    if (panel) {
+      panel.classList.remove("mobile-open");
+    }
+  } else if (window.innerWidth <= 1024) {
+    closeMobilePanel();
+  }
+
+  if (zoomToPoint) {
+    map.invalidateSize({ pan: false });
+
+    map.setView(
+      [latitude, longitude],
+      15,
+      { animate: false }
+    );
+  }
+
+  coordinateSearchMarker.openPopup();
 
   void applyLegalMineralContextToSearchPopup(
     latitude,
@@ -21620,12 +21641,6 @@ if (coordinateSearchMarker) {
     label
   );
 
-  if (zoomToPoint) {
-    map.setView(
-      [latitude, longitude],
-      15
-    );
-  }
 
   if (status) {
     status.textContent =
@@ -21635,15 +21650,7 @@ if (coordinateSearchMarker) {
       longitude.toFixed(7);
   }
 
-  if (window.innerWidth <= 700) {
-    closeMobilePanel();
 
-    setTimeout(function () {
-      if (typeof map !== "undefined") {
-        map.invalidateSize();
-      }
-    }, 150);
-  }
 
 }
 
@@ -22310,6 +22317,10 @@ function focusSondiSearchLocation(latitude, longitude){
     return;
   }
 
+  if (window.innerWidth <= 1024) {
+    return;
+  }
+
   const target = [
     Number(latitude),
     Number(longitude)
@@ -22396,15 +22407,7 @@ function selectSondiPlaceResult(index) {
       label;
   }
 
-  if (window.innerWidth <= 700) {
-    closeMobilePanel();
 
-    setTimeout(function () {
-      if (typeof map !== "undefined") {
-        map.invalidateSize();
-      }
-    }, 150);
-  }
 }
 
 function renderSondiPlaceResults(results, status) {
@@ -22794,6 +22797,27 @@ map.on("popupopen", function () {
       "is-open"
     )
   ) {
+    return;
+  }
+
+  if (
+    mobilePanelHistoryActive &&
+    history.state?.sondiMobilePanel === true &&
+    coordinateSearchMarker &&
+    coordinateSearchMarker.isPopupOpen()
+  ) {
+    history.replaceState(
+      {
+        ...(history.state || {}),
+        sondiMobilePanel: false,
+        sondiLeafletPopup: true
+      },
+      "",
+      window.location.href
+    );
+
+    mobilePanelHistoryActive = false;
+    mobilePopupHistoryActive = true;
     return;
   }
 

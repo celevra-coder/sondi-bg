@@ -476,27 +476,29 @@ export default function ServicesPage() {
       } else {
         const rows = (data || []) as ProviderRecord[];
 
-        const withLogos = await Promise.all(
-          rows.map(async item => {
-            if (!item.logo_path) {
-              return item;
-            }
+        // SONDI_PUBLIC_PROVIDER_LOGOS_V1
 
-            const { data: signed } =
-              await supabase.storage
-                .from("provider-media")
-                .createSignedUrl(
-                  item.logo_path,
-                  3600
-                );
+        let logoUrls: Record<string, string> = {};
 
-            return {
-              ...item,
-              logo_url:
-                signed?.signedUrl || "",
-            };
-          })
-        );
+        try {
+          const response = await fetch(
+            "/api/public-provider-logos",
+            { cache: "no-store" }
+          );
+
+          if (response.ok) {
+            const result = await response.json();
+
+            logoUrls = result.logos || {};
+          }
+        } catch {
+          // Keep the existing company-initial fallback.
+        }
+
+        const withLogos = rows.map(item => ({
+          ...item,
+          logo_url: logoUrls[item.id] || "",
+        }));
 
         if (!active) return;
         setProviders(withLogos);

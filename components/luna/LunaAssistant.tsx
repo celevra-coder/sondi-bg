@@ -1,5 +1,7 @@
 "use client";
 
+import { createClient as createLunaBrowserClient } from "@/lib/supabase-browser";
+
 import { recordNativeAnalytics } from "@/lib/sondi-native-analytics-client";
 
 import {
@@ -843,6 +845,22 @@ export default function LunaAssistant(props: Props) {
   }, []);
 
   async function loadAccess() {
+
+    /* SONDI_LUNA_GUEST_PREFLIGHT_V1 */
+
+    const supabase = createLunaBrowserClient();
+
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabase.auth.getSession();
+
+    if (!sessionError && !session) {
+      setAvailable(true);
+      requireLunaRegistration();
+      return;
+    }
+
     const params = new URLSearchParams();
 
     if (props.analysisId) {

@@ -122,16 +122,7 @@ export default function ExplorePage() {
             {/* СРЕДНА КАРТА — реалното видео на Sondi.bg */}
             <div className="absolute left-[4%] top-[19%] z-10 h-[325px] w-[57%] -rotate-[7deg] overflow-hidden rounded-[18px] border-[10px] border-white bg-[#173f49] shadow-[0_28px_70px_rgba(25,72,84,.20)]">
 
-              <video
-                className="absolute inset-0 h-full w-full object-cover"
-                autoPlay
-                muted
-                loop
-                playsInline
-                preload="metadata"
-              >
-                <source src="/videos/sondi-hero-lite.mp4" type="video/mp4" />
-              </video>
+
 
               <div className="absolute inset-0 bg-gradient-to-t from-[#082d36]/65 via-transparent to-black/10" />
 

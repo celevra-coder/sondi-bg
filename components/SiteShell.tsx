@@ -330,7 +330,12 @@ const [authReady, setAuthReady] = useState(false);
 
       {!keepHeaderVisible && (
         <div
-          className="fixed left-0 right-0 top-0 z-[110] h-5"
+          className={
+            "fixed left-0 right-0 top-0 z-[110] h-5" +
+            (pathname === "/map"
+              ? " [@media(hover:none)]:hidden"
+              : "")
+          }
           onMouseEnter={() => setHeaderOpen(true)}
         />
       )}
@@ -387,7 +392,7 @@ const [authReady, setAuthReady] = useState(false);
           <Link href="/" className="group flex shrink-0 items-center gap-3">
             <div className="relative h-14 w-14 overflow-hidden">
               <img
-                src="/sondi-mark.png"
+                src="/sondi-mark-web.webp"
                 alt=""
                 aria-hidden="true"
                 className="h-full w-full object-contain mix-blend-multiply transition duration-500 group-hover:scale-[1.04]"
