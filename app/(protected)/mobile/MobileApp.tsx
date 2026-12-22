@@ -45,18 +45,7 @@ export default function MobileApp() {
       setTab("profile");
     }
 
-    if (params.get("tab") === "forum") {
-      const social = params.get("social");
-
-      if (social === "messages") {
-        setForumUrl("/forum/messages");
-      } else if (social === "notifications") {
-        setForumUrl("/forum/notifications");
-      }
-
-      setForumOpened(true);
-      setTab("forum");
-    }
+    
 
     const view = params.get("view");
 
@@ -185,7 +174,7 @@ export default function MobileApp() {
 
   const tabs = [
     { id: "map", label: "Карта", icon: Map },
-    { id: "forum", label: "На лафче", icon: MessagesSquare },
+
     { id: "profile", label: "Профил", icon: UserRound }
   ] as const;
 
@@ -266,46 +255,7 @@ export default function MobileApp() {
           />
         </div>
 
-        {forumOpened && (
-          <section
-            className="absolute inset-0 flex flex-col bg-white"
-            style={{
-              visibility: tab === "forum" ? "visible" : "hidden",
-              pointerEvents: tab === "forum" ? "auto" : "none"
-            }}
-          >
-            <div className="flex items-center gap-2 border-b border-[#cde5eb] bg-white p-2">
-              <button
-                type="button"
-                onClick={() => openForum("/forum")}
-                className="rounded-xl bg-[#e5f5f8] px-3 py-2 text-sm font-semibold text-[#177f98]"
-              >
-                <span>На лафче</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  try {
-                    communityFrame.current?.contentWindow?.history.back();
-                  } catch {
-                    openForum("/forum");
-                  }
-                }}
-                className="ml-auto flex items-center gap-1 px-3 py-2 text-sm text-[#177f98]"
-              >
-                <ArrowLeft size={17} /> Назад
-              </button>
-            </div>
-            <iframe
-              key={forumVersion}
-              ref={communityFrame}
-              name="sondi_mobile_community"
-              src={forumUrl}
-              title="На лафче"
-              className="min-h-0 w-full flex-1 border-0"
-            />
-          </section>
-        )}
+        
 
         {tab === "profile" && (
           <div
@@ -475,7 +425,7 @@ export default function MobileApp() {
               setAnalysisUrl(null);
               setAdminOpen(false);
               setDeletionOpen(false);
-              if (id === "forum") setForumOpened(true);
+              
               setTab(id);
             }}
             aria-pressed={tab === id}
@@ -487,11 +437,7 @@ export default function MobileApp() {
           >
             <span className="relative">
               <Icon size={23} />
-              {id === "forum" && socialCount > 0 && (
-                <span className="absolute -right-3 -top-2 min-w-5 rounded-full bg-red-600 px-1 text-center text-[10px] font-bold leading-5 text-white">
-                  {socialCount > 99 ? "99+" : socialCount}
-                </span>
-              )}
+              
             </span>
             {label}
           </button>

@@ -120,7 +120,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Forum categories and topics use /forum/sitemap.xml.
 
   return [
-    ...staticEntries,
+    ...staticEntries.filter((entry) => {
+      const path = new URL(entry.url).pathname;
+      return path !== "/forum" && !path.startsWith("/forum/");
+    }),
     ...settlementEntries,
   ];
 }

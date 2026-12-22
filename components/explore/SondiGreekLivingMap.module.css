@@ -1,0 +1,105 @@
+
+.root {
+  height: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: clamp(20px,3vw,34px);
+  border-radius: 28px;
+  color: #e7faff;
+  background:
+    radial-gradient(ellipse at 75% 20%,#226981,transparent 65%),
+    linear-gradient(145deg,#102f45,#10253b);
+  box-shadow: 0 24px 60px #123b4925;
+}
+.kicker {
+  font-size: 10px;
+  letter-spacing: .14em;
+  color: #8bdcd9;
+}
+.root h3 {
+  font-size: clamp(24px,3vw,38px);
+  line-height: 1.15;
+  margin: 12px 0;
+}
+.root p {
+  color: #a9d8e6;
+  font-size: 14px;
+}
+.canvas {
+  display: block;
+  width: 100%;
+  height: clamp(260px,32vw,420px);
+  margin: 10px 0;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #b8e4ef30;
+  border-radius: 22px;
+  min-height: 44px;
+  padding: 8px 12px;
+  color: #cceaf3;
+  background: #ffffff08;
+  font-size: 12px;
+  cursor: pointer;
+}
+.filters button[aria-pressed="true"] {
+  border-color: #9af4eb;
+  background: #67d8df26;
+  color: white;
+}
+.filters i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+
+/* SONDI_GR_MAP_VISUAL_V2 */
+
+.categoryCount {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: #a9e5ef;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 7px;
+}
+
+.filters button {
+  border-radius: 9px;
+  justify-content: flex-start;
+  min-width: 0;
+  font-size: 11px;
+  padding: 8px 10px;
+}
+
+.filters button:first-child {
+  grid-column: 1 / -1;
+}
+
+.root h3 {
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+
+.canvas {
+  border-radius: 15px;
+  background: #071d3025;
+}
+
+@media (max-width: 480px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}

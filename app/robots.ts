@@ -16,7 +16,7 @@ export default function robots(): MetadataRoute.Robots {
     },
     sitemap: [
       "https://www.sondi.bg/sitemap.xml",
-      "https://www.sondi.bg/forum/sitemap.xml",
+
     ],
     host: "https://www.sondi.bg",
   };

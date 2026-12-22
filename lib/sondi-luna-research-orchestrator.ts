@@ -1,3 +1,4 @@
+import { executeSharedResearchCycle } from "./sondi-shared-research-cycle";
 import {
   searchLunaNationalSpatialEvidence
 } from "./sondi-luna-national-spatial-index";
@@ -201,6 +202,12 @@ export async function runLunaResearchCycle(
   const parsed = JSON.parse(payload) as {
     coordinate: { latitude: number; longitude: number }
   };
+
+  // SONDI_LUNA_RESEARCH_COUNTRY_ISOLATION_V1
+  const country = (parsed as { country?: unknown }).country;
+  if (country !== undefined && country !== "BG") {
+    throw new Error("LUNA_RESEARCH_NATIONAL_PROVIDER_REQUIRED");
+  }
 
   const lat = parsed.coordinate.latitude;
   const lon = parsed.coordinate.longitude;
@@ -1687,258 +1694,197 @@ Do not add arbitrary regional depth ceilings.
       return false;
     }
   }
-  let executedCalls = 0;
 
-  for (let round = 0; round < 5; round++) {
-    const roundStart = Date.now();
-    if(process.env.NODE_ENV !== "production")
-      console.info("[SONDI_LUNA_RESEARCH] ROUND_START=" + (round + 1));
-    const response = await client.responses.create({
+
+  // SONDI_BG_PREPARED_RESEARCH_V1
+
+  async function executePreparedResearchCycle(
+    cycleTools: OpenAI.Responses.Tool[],
+    cycleInstructions: string
+  ): Promise<{ status: string; output_text: string | null }> {
+
+    return executeSharedResearchCycle(
+      client,
       model,
-      instructions: researchInstructions + synthesisInstructionsV17,
-      input: history as OpenAI.Responses.ResponseInput,
-      tools,
-      tool_choice: round === 0 ? "required" :
-                   round === 4 ? "none" : "auto",
-      include: ["reasoning.encrypted_content"],
-      max_output_tokens: 20000,
-      store: false
-    });
+      history,
+      cycleTools,
+      cycleInstructions,
+      async (call) => {
+        let result: unknown;
 
-    if(process.env.NODE_ENV !== "production")
-      console.info("[SONDI_LUNA_RESEARCH] ROUND_END=" + (round + 1) +
-        " ELAPSED_MS=" + (Date.now() - roundStart) +
-        " STATUS=" + response.status);
+        try {
+          const args = JSON.parse(call.arguments) as Record<string, unknown>;
 
-    if (response.status !== "completed") {
-      const details = response.incomplete_details;
-      console.error(
-        "[SONDI_LUNA_RESEARCH] INCOMPLETE_DIAGNOSTIC",
-        "ROUND=" + (round + 1),
-        "STATUS=" + response.status,
-        "REASON=" + (details?.reason ?? "UNKNOWN"),
-        "OUTPUT_TOKENS=" + (response.usage?.output_tokens ?? "UNKNOWN"),
-        "INPUT_TOKENS=" + (response.usage?.input_tokens ?? "UNKNOWN"),
-        "OUTPUT_ITEMS=" + (response.output?.length ?? 0)
-      );
-      throw new Error("LUNA_RESEARCH_INCOMPLETE");
-    }
+          if (call.name === "search_national_spatial_evidence") {
+            result = searchLunaNationalSpatialEvidence({
+              latitude: lat,
+              longitude: lon,
+              radius_km: typeof args.radius_km === "number"
+                ? args.radius_km : undefined,
+              region: typeof args.region === "string"
+                ? args.region : undefined
+            });
+          } else if (call.name === "search_national_research") {
+            result = searchLunaNationalResearch({
+              query: typeof args.query === "string"
+                ? args.query : undefined,
+              region: typeof args.region === "string"
+                ? args.region : undefined
+            });
+            const searchSummary = result as {
+              returned_count?: number;
+              error?: string;
+            };
+          } else if (call.name === "read_national_research") {
+            const requestedId = String(args.id ?? "");
+            result = readLunaNationalResearch(requestedId);
 
-    history.push(...response.output);
+            const original = result as Record<string, unknown>;
 
-    const calls = response.output.filter(
-      item => item.type === "function_call"
-    );
+            if (original.record && !original.error &&
+                !documentAssessmentMapV17.has(requestedId)) {
 
-    if (!calls.length) {
-      if (process.env.NODE_ENV !== "production") {
-        console.info("[SONDI_LUNA_RESEARCH] FINAL_RESPONSE TOOLS_USED=" + executedCalls);
-      }
-      if (!response.output_text?.trim()) {
-        throw new Error("LUNA_RESEARCH_NO_FINAL_TEXT");
-      }
+              await assessDocumentGroupV17([{
+                discovered_id: requestedId,
+                original_document: result,
+                discovered_category: "additional_autonomous_research"
+              }]);
 
-      // SONDI_LUNA_AUTONOMY_V1
-      // SONDI_LUNA_AUDIT_HANDOFF_V12
-      // Use one normalized result for every validation and cache handoff.
-      const finalTextV12=normalizeAuditV12(attachCompletedAuditV17(response.output_text));
+              const assessment =
+                documentAssessmentMapV17.get(requestedId);
 
-      // SONDI_LUNA_REVIEW_FEEDBACK_V15
-      const auditOKV15=documentAuditComplete(finalTextV12);
-      const geologicalOKV15=auditOKV15 &&
-        (!acceptFinal || acceptFinal(finalTextV12));
+              if (!assessment) {
+                throw new Error("ADDITIONAL_DOCUMENT_ASSESSMENT_FAILED");
+              }
 
-      if(!auditOKV15 || !geologicalOKV15){
-        if(process.env.NODE_ENV!=="production"){
-          console.warn("[SONDI_LUNA_RESEARCH] REVIEW_REJECTED_V15",
-            "AUDIT="+(auditOKV15?"PASS":"FAIL"),
-            "GEOLOGY="+(auditOKV15
-              ?(geologicalOKV15?"PASS":"FAIL"):"NOT_CHECKED"));
-        }
-        if (round === 4) {
-          throw new Error("LUNA_REVIEW_RETRIES_EXHAUSTED");
+              documentAuditIds.push(requestedId);
+              finalDocumentAuditV17.push({
+                id: assessment.id,
+                applicability: assessment.applicability,
+                reason: assessment.reason
+              });
+
+              result = {
+                ...original,
+                completed_document_assessment: assessment
+              };
+            }
+          } else if (call.name === "search_geological_records") {
+            result = searchLunaGeologicalRecords({
+              latitude: lat,
+              longitude: lon,
+              query: typeof args.query === "string"
+                ? args.query : undefined,
+              radius_km: typeof args.radius_km === "number"
+                ? args.radius_km : undefined
+            });
+          } else if (call.name === "search_national_boreholes") {
+            result = searchLunaNationalBoreholes({
+              latitude: lat,
+              longitude: lon,
+              radius_km: typeof args.radius_km === "number"
+                ? args.radius_km : undefined,
+              borehole_id: typeof args.borehole_id === "string"
+                ? args.borehole_id : undefined
+            });        } else if (call.name === "read_geological_record") {
+            const requestedId = String(args.id ?? "");
+            const nearbyEvidence = searchLunaGeologicalRecords({
+              latitude: lat,
+              longitude: lon,
+              radius_km: 15
+            });
+            const exactNearbyMatch = (nearbyEvidence.spatial ?? []).some(
+              item => item.id === requestedId
+            );
+            result = exactNearbyMatch
+              ? readLunaGeologicalRecord(requestedId)
+              : { error: "LEGACY_RECORD_NOT_SPATIALLY_MATCHED" };
+          } else {
+            result = { error: "UNKNOWN_RESEARCH_TOOL" };
+          }
+        } catch {
+          result = { error: "INVALID_TOOL_ARGUMENTS_OR_SOURCE" };
         }
 
         if (process.env.NODE_ENV !== "production") {
-          console.info("[SONDI_LUNA_RESEARCH] SELF_CORRECTION_REQUESTED");
+          console.info("[SONDI_LUNA_RESEARCH] TOOL_RESULT",
+            call.name, "CHARS=" + JSON.stringify(result).length);
         }
 
         history.push({
-          role: "user",
-          content:
-            (!auditOKV15
-              ? "Документалният одит е невалиден. Включи всеки предоставен документ точно веднъж с валиден ID и обоснована оценка. "
-              : "The documentary audit passed, but the final result failed validation. Check the output format and citations separately from geological support. Use 2 to 6 Bulgarian regionalParagraphs, each 35 to 1700 characters, and explanations of 45 to 240 characters. Use no more than 8 depth interpretations. Cite exact numerical borehole IDs from the supplied observations. For documentary-only boreholes, use their assessed catalog intake_id. Keep the DEPTH analysis and its supported interpretations when correcting only formatting or citation identifiers. Reconsider geological conclusions only if the underlying evidence is insufficient or incompatible. Never invent depths, materials or sources. ") +
-            "Прегледай източниците и поправи неподкрепените твърдения. " +
-            "Можеш да продължиш проучването с инструментите. " +
-            "Разграничавай документирани измервания от прогнози. " +
-            "Върни коригиран JSON."
-        });
-
-        continue;
-      }
-
-return {
-        status: response.status,
-        output_text: finalTextV12
-      };
-    }
-
-    if (round === 4) {
-      throw new Error("LUNA_RESEARCH_UNFINISHED_CALLS");
-    }
-
-    for (const call of calls) {
-      executedCalls++;
-      if (process.env.NODE_ENV !== "production") {
-        console.info("[SONDI_LUNA_RESEARCH] TOOL_CALL", call.name);
-      }
-
-      if (executedCalls > 14) {
-          // Every Responses API function call needs a corresponding
-          // function_call_output. Stop additional research gracefully
-          // instead of discarding already collected evidence.
-          history.push({
-            type: "function_call_output",
-            call_id: call.call_id,
-            output: JSON.stringify({
-              error: "RESEARCH_TOOL_BUDGET_REACHED",
-              executed_tool_limit: 14,
-              instruction:
-                "Do not request further tools. Complete the geological analysis using the evidence already collected. Preserve all evidence and depth-validation restrictions."
-            })
-          });
-
-          if (process.env.NODE_ENV !== "production") {
-            console.info(
-              "[SONDI_LUNA_RESEARCH] TOOL_BUDGET_EXHAUSTED"
-            );
-          }
-
-          continue;
-        }
-
-      let result: unknown;
-
-      try {
-        const args = JSON.parse(call.arguments) as Record<string, unknown>;
-
-        if (call.name === "search_national_spatial_evidence") {
-          result = searchLunaNationalSpatialEvidence({
-            latitude: lat,
-            longitude: lon,
-            radius_km: typeof args.radius_km === "number"
-              ? args.radius_km : undefined,
-            region: typeof args.region === "string"
-              ? args.region : undefined
-          });
-        } else if (call.name === "search_national_research") {
-          result = searchLunaNationalResearch({
-            query: typeof args.query === "string"
-              ? args.query : undefined,
-            region: typeof args.region === "string"
-              ? args.region : undefined
-          });
-          const searchSummary = result as {
-            returned_count?: number;
-            error?: string;
-          };
-        } else if (call.name === "read_national_research") {
-          const requestedId = String(args.id ?? "");
-          result = readLunaNationalResearch(requestedId);
-
-          const original = result as Record<string, unknown>;
-
-          if (original.record && !original.error &&
-              !documentAssessmentMapV17.has(requestedId)) {
-
-            await assessDocumentGroupV17([{
-              discovered_id: requestedId,
-              original_document: result,
-              discovered_category: "additional_autonomous_research"
-            }]);
-
-            const assessment =
-              documentAssessmentMapV17.get(requestedId);
-
-            if (!assessment) {
-              throw new Error("ADDITIONAL_DOCUMENT_ASSESSMENT_FAILED");
+          type: "function_call_output",
+          call_id: call.call_id,
+          output: (() => {
+            const serialized = JSON.stringify(result);
+            if (process.env.NODE_ENV !== "production") {
+              console.info(
+                "[SONDI_LUNA_RESEARCH] EVIDENCE_DELIVERY",
+                call.name,
+                "TOTAL=" + serialized.length,
+                "DELIVERED=" + Math.min(serialized.length, 48000)
+              );
             }
+            // SONDI_VALID_JSON_TOOL_DELIVERY_V19
+            if (serialized.length <= 48000) return serialized;
+            return compactMandatoryEvidence(result);
+          })()
+        });
+      },
+      async (response, round) => {
 
-            documentAuditIds.push(requestedId);
-            finalDocumentAuditV17.push({
-              id: assessment.id,
-              applicability: assessment.applicability,
-              reason: assessment.reason
-            });
-
-            result = {
-              ...original,
-              completed_document_assessment: assessment
-            };
-          }
-        } else if (call.name === "search_geological_records") {
-          result = searchLunaGeologicalRecords({
-            latitude: lat,
-            longitude: lon,
-            query: typeof args.query === "string"
-              ? args.query : undefined,
-            radius_km: typeof args.radius_km === "number"
-              ? args.radius_km : undefined
-          });
-        } else if (call.name === "search_national_boreholes") {
-          result = searchLunaNationalBoreholes({
-            latitude: lat,
-            longitude: lon,
-            radius_km: typeof args.radius_km === "number"
-              ? args.radius_km : undefined,
-            borehole_id: typeof args.borehole_id === "string"
-              ? args.borehole_id : undefined
-          });        } else if (call.name === "read_geological_record") {
-          const requestedId = String(args.id ?? "");
-          const nearbyEvidence = searchLunaGeologicalRecords({
-            latitude: lat,
-            longitude: lon,
-            radius_km: 15
-          });
-          const exactNearbyMatch = (nearbyEvidence.spatial ?? []).some(
-            item => item.id === requestedId
-          );
-          result = exactNearbyMatch
-            ? readLunaGeologicalRecord(requestedId)
-            : { error: "LEGACY_RECORD_NOT_SPATIALLY_MATCHED" };
-        } else {
-          result = { error: "UNKNOWN_RESEARCH_TOOL" };
+        // Preserve the completed-response invariant
+        // across the shared runtime callback boundary.
+        if (response.status !== "completed") {
+          throw new Error("LUNA_RESEARCH_INCOMPLETE");
         }
-      } catch {
-        result = { error: "INVALID_TOOL_ARGUMENTS_OR_SOURCE" };
-      }
 
-      if (process.env.NODE_ENV !== "production") {
-        console.info("[SONDI_LUNA_RESEARCH] TOOL_RESULT",
-          call.name, "CHARS=" + JSON.stringify(result).length);
-      }
+        const finalTextV12=normalizeAuditV12(attachCompletedAuditV17(response.output_text));
 
-      history.push({
-        type: "function_call_output",
-        call_id: call.call_id,
-        output: (() => {
-          const serialized = JSON.stringify(result);
-          if (process.env.NODE_ENV !== "production") {
-            console.info(
-              "[SONDI_LUNA_RESEARCH] EVIDENCE_DELIVERY",
-              call.name,
-              "TOTAL=" + serialized.length,
-              "DELIVERED=" + Math.min(serialized.length, 48000)
-            );
+        // SONDI_LUNA_REVIEW_FEEDBACK_V15
+        const auditOKV15=documentAuditComplete(finalTextV12);
+        const geologicalOKV15=auditOKV15 &&
+          (!acceptFinal || acceptFinal(finalTextV12));
+
+        if(!auditOKV15 || !geologicalOKV15){
+          if(process.env.NODE_ENV!=="production"){
+            console.warn("[SONDI_LUNA_RESEARCH] REVIEW_REJECTED_V15",
+              "AUDIT="+(auditOKV15?"PASS":"FAIL"),
+              "GEOLOGY="+(auditOKV15
+                ?(geologicalOKV15?"PASS":"FAIL"):"NOT_CHECKED"));
           }
-          // SONDI_VALID_JSON_TOOL_DELIVERY_V19
-          if (serialized.length <= 48000) return serialized;
-          return compactMandatoryEvidence(result);
-        })()
-      });
-    }
+          if (round === 4) {
+            throw new Error("LUNA_REVIEW_RETRIES_EXHAUSTED");
+          }
+
+          if (process.env.NODE_ENV !== "production") {
+            console.info("[SONDI_LUNA_RESEARCH] SELF_CORRECTION_REQUESTED");
+          }
+
+          history.push({
+            role: "user",
+            content:
+              (!auditOKV15
+                ? "Документалният одит е невалиден. Включи всеки предоставен документ точно веднъж с валиден ID и обоснована оценка. "
+                : "The documentary audit passed, but the final result failed validation. Check the output format and citations separately from geological support. Use 2 to 6 Bulgarian regionalParagraphs, each 35 to 1700 characters, and explanations of 45 to 240 characters. Use no more than 8 depth interpretations. Cite exact numerical borehole IDs from the supplied observations. For documentary-only boreholes, use their assessed catalog intake_id. Keep the DEPTH analysis and its supported interpretations when correcting only formatting or citation identifiers. Reconsider geological conclusions only if the underlying evidence is insufficient or incompatible. Never invent depths, materials or sources. ") +
+              "Прегледай източниците и поправи неподкрепените твърдения. " +
+              "Можеш да продължиш проучването с инструментите. " +
+              "Разграничавай документирани измервания от прогнози. " +
+              "Върни коригиран JSON."
+          });
+
+          return null;
+        }
+
+  return {
+          status: response.status,
+          output_text: finalTextV12
+        };
+      }
+    );
   }
 
-  throw new Error("LUNA_RESEARCH_NO_FINAL_RESPONSE");
+  return executePreparedResearchCycle(
+    tools,
+    researchInstructions + synthesisInstructionsV17
+  );
 }

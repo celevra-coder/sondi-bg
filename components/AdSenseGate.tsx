@@ -23,7 +23,7 @@ function allowedPath(pathname: string) {
     "/water",
     "/drilling",
     "/services",
-    "/forum",
+
   ];
 
   const publicSections = [
@@ -31,8 +31,8 @@ function allowedPath(pathname: string) {
     "/water/",
     "/drilling/",
     "/services/",
-    "/forum/category/",
-    "/forum/topic/",
+
+
   ];
 
   return (

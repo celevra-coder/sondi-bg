@@ -101,7 +101,107 @@ function normalizeInterval(
 
 let cache: IndexedBorehole[] | null = null;
 
-export function getNationalBoreholeIndex(): IndexedBorehole[] {
+
+// SONDI_COUNTRY_BOREHOLE_ADAPTER_V1
+
+export type NationalBoreholeRequestContext =
+  | { readonly country: "BG" }
+  | {
+      readonly country: "GR";
+      readonly references:
+        readonly Record<string, unknown>[];
+    };
+
+function adaptGreekBoreholeReferences(
+  references: readonly Record<string, unknown>[]
+): IndexedBorehole[] {
+
+  const result: IndexedBorehole[] = [];
+  const seen = new Set<string>();
+
+  for (const reference of references) {
+
+    if (reference.country !== "GR") {
+      throw new Error("SONDI_COUNTRY_MISMATCH");
+    }
+
+    const category = reference.point_category;
+
+    if (
+      category !== "BOREHOLE" &&
+      category !== "BOREHOLE_CANDIDATE"
+    ) continue;
+
+    const id = reference.reference_id;
+
+    if (
+      typeof id !== "string" ||
+      !id.startsWith("GR:")
+    ) {
+      throw new Error("INVALID_GR_REFERENCE_ID");
+    }
+
+    if (seen.has(id)) {
+      throw new Error("DUPLICATE_GR_REFERENCE_ID");
+    }
+
+    seen.add(id);
+
+    const latitude = reference.latitude;
+    const longitude = reference.longitude;
+
+    if (
+      typeof latitude !== "number" ||
+      typeof longitude !== "number" ||
+      !Number.isFinite(latitude) ||
+      !Number.isFinite(longitude) ||
+      latitude < 32 || latitude > 44 ||
+      longitude < 18 || longitude > 31
+    ) {
+      throw new Error("INVALID_GR_REFERENCE_COORDINATES");
+    }
+
+    // Greek registry records are research references.
+    // Total drilling depth is NOT a lithology interval.
+    // No surveyed mouth or verified interval is inferred.
+
+    result.push({
+      id,
+      oblast: "",
+      region_code: null,
+      zone_type: null,
+      latitude,
+      longitude,
+      coordinate_status: "GR_RESEARCH_REFERENCE_ONLY",
+      intervals: [],
+      origin: "NATIONAL",
+    });
+  }
+
+  return result;
+}
+
+
+export function getNationalBoreholeIndex(
+  context?: NationalBoreholeRequestContext
+): IndexedBorehole[] {
+
+  if (context?.country === "GR") {
+
+    if (!Array.isArray(context.references)) {
+      throw new Error("MISSING_GR_REFERENCES");
+    }
+
+    return adaptGreekBoreholeReferences(
+      context.references
+    );
+  }
+
+  if (context && context.country !== "BG") {
+    throw new Error("UNSUPPORTED_SONDI_COUNTRY");
+  }
+
+
   if (cache !== null) return cache;
 
   const national = read(

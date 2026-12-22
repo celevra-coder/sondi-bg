@@ -24,11 +24,7 @@ const items: {
     title: "Услуги",
     href: "/admin/services",
   },
-  {
-    id: "forum",
-    title: "На лафче",
-    href: "/forum/admin",
-  },
+  
   {
     id: "advertising",
     title: "Реклами",

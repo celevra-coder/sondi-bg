@@ -292,10 +292,149 @@ function rasterValue(
   return Number(raster.data[index]);
 }
 
+
+// SONDI_COUNTRY_GEOLOGY_ADAPTER_V1
+
+export type GreekMappedGeology = {
+  country: "GR";
+  latitude: number;
+  longitude: number;
+  membership: {
+    status: string;
+    matches: readonly Record<string, unknown>[];
+  };
+};
+
+export type GeologyRequestContext =
+  | { country: "BG" }
+  | GreekMappedGeology;
+
+function resolveGreekMappedGeology(
+  lat: number,
+  lon: number,
+  context: GreekMappedGeology
+): GeologyLocationResult {
+
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lon) ||
+    lat !== context.latitude ||
+    lon !== context.longitude
+  ) {
+    throw new Error("GR_GEOLOGY_COORDINATE_MISMATCH");
+  }
+
+  const membership = context.membership;
+
+  if (
+    !membership ||
+    !Array.isArray(membership.matches)
+  ) {
+    throw new Error("MISSING_GR_GEOLOGY_CONTEXT");
+  }
+
+  const base: GeologyLocationResult = {
+    status: "UNRESOLVED",
+    classId: 0,
+    directId: 0,
+    reliableId: 0,
+    obscured: false,
+    unit: null,
+    pixel: null,
+    source: "EAGME Geological Map",
+    sourceScale: "1:500000",
+    qa: {
+      country: "GR",
+      geometry_type: "VECTOR_POLYGON",
+      membership_status: membership.status,
+      membership_count: membership.matches.length,
+      depth_lithology_verified: false,
+      hydraulic_continuity_verified: false,
+      public_reuse_verified: false,
+    },
+  };
+
+  if (
+    membership.status !== "UNIQUE_MATCH" ||
+    membership.matches.length !== 1
+  ) {
+    return base;
+  }
+
+  const record = membership.matches[0];
+
+  const id = record.source_id;
+  const code = record.class_code;
+
+  if (
+    typeof id !== "number" ||
+    !Number.isSafeInteger(id) ||
+    id <= 0 ||
+    typeof code !== "string" ||
+    !code.trim()
+  ) {
+    return base;
+  }
+
+  const greekName =
+    typeof record.description_el === "string"
+      ? record.description_el : "";
+
+  const englishName =
+    typeof record.description_en === "string"
+      ? record.description_en : "";
+
+  if (
+    code.trim().toUpperCase() === "WATER" ||
+    (!greekName.trim() && !englishName.trim())
+  ) {
+    return base;
+  }
+
+  // Polygon membership is direct mapped evidence.
+  // It is not a verified subsurface column.
+
+  return {
+    ...base,
+    status: "DIRECT",
+    classId: 0,
+    directId: 0,
+    reliableId: 0,
+    unit: {
+      id,
+      code: "GR:" + code,
+      name_bg: "",
+      name_en: englishName,
+    },
+    qa: {
+      ...base.qa,
+      source_polygon_id: id,
+      source_class_code: code,
+      name_el: greekName,
+      numeric_raster_class_applicable: false,
+      mapped_surface_context_only: true,
+    },
+  };
+}
+
+
 export function getGeologyAtLocation(
   lat: number,
-  lon: number
+  lon: number,
+  context?: GeologyRequestContext
 ): GeologyLocationResult {
+
+  if (context?.country === "GR") {
+    return resolveGreekMappedGeology(
+      lat, lon, context
+    );
+  }
+
+  if (context && context.country !== "BG") {
+    throw new Error("UNSUPPORTED_SONDI_COUNTRY");
+  }
+
+
   try {
     const machine = loadMachine();
     const meta = machine.meta;

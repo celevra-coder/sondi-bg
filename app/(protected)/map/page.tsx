@@ -1,6 +1,6 @@
 import MapAnalyticsBridge from "@/components/MapAnalyticsBridge";
 // SONDI_FORUM_MAP_BRIDGE_V1
-import MapShareBridge from "@/app/(protected)/forum/MapShareBridge";
+
 import { createClient } from "@/lib/supabase-server";
 
 export const metadata = {
@@ -62,18 +62,7 @@ export default async function GeologyPage({
 
   // SONDI_FORUM_IFRAME_CONTEXT_V1
 
-  const forumShare =
-    typeof incoming.forum_share === "string"
-      ? incoming.forum_share.trim()
-      : "";
-
-  if (
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
-      forumShare
-    )
-  ) {
-    iframeParams.set("forum_share", forumShare);
-  }
+  
 
 
   if (isAdmin) {
@@ -232,7 +221,7 @@ export default async function GeologyPage({
           border: 0,
         }}
       />
-          <MapShareBridge />
+          
           <MapAnalyticsBridge />
         </>
     </>

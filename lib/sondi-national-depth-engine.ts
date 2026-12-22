@@ -105,12 +105,34 @@ type RegionalModel = {
 };
 
 export type NationalDepthInput = {
+  country?: "BG" | "GR";
+  greekEvidence?: {
+    readonly country: "GR";
+    readonly latitude: number;
+    readonly longitude: number;
+    readonly references: readonly Record<string, unknown>[];
+    readonly geologyMembership: {
+      status: string;
+      matches: readonly Record<string, unknown>[];
+    };
+  };
   latitude: number;
   longitude: number;
   depthM: number;
 };
 
 export type NationalDepthResult = {
+  country?: "BG" | "GR";
+  greek_reference_context?: {
+    reference_count: number;
+    borehole_count: number;
+    mapped_geology: ReturnType<
+      typeof import("./geology-location").getGeologyAtLocation
+    >;
+    verified_vertical_intervals: 0;
+    depth_prediction_authorized: false;
+    evidence_scope: "RESEARCH_ONLY";
+  };
   regional_sequence_context?: {
     units: Array<{
       unit: string;
@@ -835,6 +857,17 @@ function resolveNationalDepthLithologyBase(
 export function resolveNationalDepthLithology(
   input: NationalDepthInput
 ): NationalDepthResult {
+
+  if (input.country === "GR") {
+    return resolveGreekDepthEvidence(input);
+  }
+
+
+  // SONDI_COUNTRY_ISOLATION_V1
+  if (input.country !== undefined && input.country !== "BG") {
+    throw new Error("NATIONAL_DEPTH_COUNTRY_PROVIDER_REQUIRED");
+  }
+
   const resolvedBase = resolveNationalDepthLithologyBase(input);
 
   // Preserve the verified legacy Vratsa behavior until the
@@ -1411,6 +1444,11 @@ export type NationalDepthResearchComparison = {
 export function resolveNationalDepthResearchComparison(
   input: NationalDepthInput
 ): NationalDepthResearchComparison {
+  // SONDI_COUNTRY_ISOLATION_V1
+  if (input.country !== undefined && input.country !== "BG") {
+    throw new Error("NATIONAL_DEPTH_COUNTRY_PROVIDER_REQUIRED");
+  }
+
   const national = resolveNationalDepthLithology(input);
 
   // The validated Vratsa branch keeps exclusive precedence.
@@ -1453,6 +1491,11 @@ export type NationalSpatialBridgeComparison = {
 export function resolveNationalDepthSpatialComparison(
   input: NationalDepthInput
 ): NationalSpatialBridgeComparison {
+  // SONDI_COUNTRY_ISOLATION_V1
+  if (input.country !== undefined && input.country !== "BG") {
+    throw new Error("NATIONAL_DEPTH_COUNTRY_PROVIDER_REQUIRED");
+  }
+
   const national = resolveNationalDepthLithology(input);
   // Do not change the reference-only and Vratsa branches.
   if (
@@ -1478,6 +1521,11 @@ export function resolveNationalDepthSpatialComparison(
 }
 // SONDI_NATIONAL_SPATIAL_BRIDGE_V2_LOCAL - strictly read-only diagnostic comparison.
 export function resolveNationalDepthSpatialMaterialComparison(input: NationalDepthInput) {
+  // SONDI_COUNTRY_ISOLATION_V1
+  if (input.country !== undefined && input.country !== "BG") {
+    throw new Error("NATIONAL_DEPTH_COUNTRY_PROVIDER_REQUIRED");
+  }
+
   const bridge = resolveNationalDepthSpatialComparison(input);
   const material = bridge.spatial && process.env.NODE_ENV !== "production"
     ? assessNationalSiteMaterialEvidence(input.latitude,input.longitude) : null;
@@ -1493,6 +1541,11 @@ export function resolveNationalDepthSpatialMaterialComparison(input: NationalDep
 // SONDI_NATIONAL_GEOLOGICAL_DECISION_CORE_V1 — independent national evidence decision.
 // Default production behavior remains identical to resolveNationalDepthLithology().
 export function resolveNationalDepthGeologicalDecision(input: NationalDepthInput) {
+  // SONDI_COUNTRY_ISOLATION_V1
+  if (input.country !== undefined && input.country !== "BG") {
+    throw new Error("NATIONAL_DEPTH_COUNTRY_PROVIDER_REQUIRED");
+  }
+
   const national = resolveNationalDepthLithology(input);
   const policy = process.env.NODE_ENV !== "production"
     ? assessNationalGeologicalDecision(input.latitude, input.longitude, national)
@@ -1578,3 +1631,81 @@ export function resolveNationalDocumentaryRegion(
     ? Array.from(matches)[0]
     : undefined;
 }
+
+
+// SONDI_GR_DEPTH_EVIDENCE_V1
+
+import {
+  getNationalBoreholeIndex as getCountryBoreholeIndex
+} from "./sondi-national-borehole-index";
+
+import {
+  getGeologyAtLocation as getCountryGeology
+} from "./geology-location";
+
+function resolveGreekDepthEvidence(
+  input: NationalDepthInput
+): NationalDepthResult {
+
+  const evidence = input.greekEvidence;
+
+  if (
+    !Number.isFinite(input.latitude) ||
+    !Number.isFinite(input.longitude) ||
+    !Number.isFinite(input.depthM) ||
+    input.latitude < -90 ||
+    input.latitude > 90 ||
+    input.longitude < -180 ||
+    input.longitude > 180 ||
+    input.depthM < 0
+  ) {
+    return {
+      ...emptyResult(input, "INVALID_INPUT"),
+      country: "GR",
+    };
+  }
+
+  if (!evidence || evidence.country !== "GR") {
+    throw new Error("GR_DEPTH_EVIDENCE_REQUIRED");
+  }
+
+  if (
+    evidence.latitude !== input.latitude ||
+    evidence.longitude !== input.longitude
+  ) {
+    throw new Error("GR_DEPTH_COORDINATE_MISMATCH");
+  }
+
+  const boreholes = getCountryBoreholeIndex({
+    country: "GR",
+    references: evidence.references,
+  });
+
+  const geology = getCountryGeology(
+    input.latitude,
+    input.longitude,
+    {
+      country: "GR",
+      latitude: evidence.latitude,
+      longitude: evidence.longitude,
+      membership: evidence.geologyMembership,
+    }
+  );
+
+  // Surface geology and total drilling depth
+  // do not establish vertical lithology.
+
+  return {
+    ...emptyResult(input, "UNRESOLVED"),
+    country: "GR",
+    greek_reference_context: {
+      reference_count: evidence.references.length,
+      borehole_count: boreholes.length,
+      mapped_geology: geology,
+      verified_vertical_intervals: 0,
+      depth_prediction_authorized: false,
+      evidence_scope: "RESEARCH_ONLY",
+    },
+  };
+}
+

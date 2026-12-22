@@ -2,6 +2,27 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 
 export async function middleware(request: NextRequest) {
+  // SONDI_FORUM_DISABLED_V1
+  const forumPath = new URL(request.url).pathname;
+
+  if (
+    forumPath === "/forum" ||
+    forumPath.startsWith("/forum/") ||
+    forumPath === "/api/forum" ||
+    forumPath.startsWith("/api/forum/") ||
+    forumPath.startsWith("/api/cron/forum-") ||
+    forumPath.startsWith("/admin/forum-")
+  ) {
+    return new NextResponse(null, {
+      status: 410,
+      headers: {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store"
+      }
+    });
+  }
+
+
   const pathname = request.nextUrl.pathname;
   // SONDI_REGISTERED_GEOLOGY_ACCESS_V1
     /* SONDI_PUBLIC_MAP_ASSETS_V1 */
@@ -90,6 +111,50 @@ export async function middleware(request: NextRequest) {
     "/geology-map/vendor/leaflet.markercluster/MarkerCluster.css",
     "/geology-map/vendor/leaflet.markercluster/MarkerCluster.Default.css",
   ]);
+
+
+  /* SONDI_GR_LOCAL_MAP_ASSETS_V1 */
+
+  const sondiGreekPreviewAssets = new Set([
+    "/geology-map/gr-country-display.geojson",
+    "/geology-map/gr-country-display-mask.geojson",
+    "/geology-map/gr-preview.html",
+    "/geology-map/gr-map-runtime.js",
+    "/geology-map/country-config.js",
+  ]);
+
+  if (sondiGreekPreviewAssets.has(pathname)) {
+    const allowed =
+      process.env.SONDI_GR_ENABLED === "1" ||
+      process.env.NODE_ENV === "development" &&
+      process.env.SONDI_GR_PREVIEW === "1" &&
+      ["localhost", "127.0.0.1", "[::1]"].includes(
+        request.nextUrl.hostname
+      );
+
+    if (!allowed) {
+      return new Response("Not Found", {
+        status: 404,
+        headers: {
+          "Cache-Control": "private, no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+          "X-Content-Type-Options": "nosniff",
+        },
+      });
+    }
+
+    const previewResponse = NextResponse.next();
+
+    previewResponse.headers.set(
+      "Cache-Control", "private, no-store"
+    );
+
+    previewResponse.headers.set(
+      "X-Robots-Tag", "noindex, nofollow"
+    );
+
+    return previewResponse;
+  }
 
   const sondiIsPublicMapAsset =
     sondiPublicMapAssets.has(pathname);

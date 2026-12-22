@@ -1,5 +1,8 @@
 "use client";
 
+import SondiCountrySelector from "@/components/SondiCountrySelector";
+
+
 import { prepareMobilePushLogout } from "@/lib/sondi-mobile-push-logout";
 
 import Link from "next/link";
@@ -341,7 +344,12 @@ const [authReady, setAuthReady] = useState(false);
       )}
 
       {!keepHeaderVisible && (
-        <button
+        <div className="fixed right-4 top-3 z-[120] flex items-center gap-2">
+
+          
+          
+
+          <button
           type="button"
           onClick={() => {
             const nextOpen = !headerOpen;
@@ -351,7 +359,7 @@ const [authReady, setAuthReady] = useState(false);
               setMobileOpen(nextOpen);
             }
           }}
-          className="fixed right-4 top-3 z-[120] rounded-full border border-[#b9dbe3] bg-[#e8f6f9]/95 px-4 py-2 text-xs font-medium text-[#24505b] shadow-md backdrop-blur-xl transition hover:bg-white"
+          className="relative rounded-full border border-[#b9dbe3] bg-[#e8f6f9]/95 px-4 py-2 text-xs font-medium text-[#24505b] shadow-md backdrop-blur-xl transition hover:bg-white"
         >
           {headerOpen && mobileOpen ? "Затвори" : "Меню"}
 
@@ -370,6 +378,7 @@ const [authReady, setAuthReady] = useState(false);
 
           )}
         </button>
+        </div>
       )}
 
       <header
@@ -412,7 +421,8 @@ const [authReady, setAuthReady] = useState(false);
           </Link>
 
           <nav className="ml-auto hidden h-full items-center gap-1 xl:flex">
-            <Link prefetch={false}
+            <div className="mr-3 shrink-0"><SondiCountrySelector country="BG" /></div>
+<Link prefetch={false}
               href="/"
               className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
             >
@@ -426,6 +436,10 @@ const [authReady, setAuthReady] = useState(false);
               КАРТА
             </Link>
 
+            
+            
+
+
             <Link
               href="/services"
               className="px-2 2xl:px-2 py-3 text-[13px] font-medium text-[#294e59] transition hover:text-[#15809a]"
@@ -433,12 +447,7 @@ const [authReady, setAuthReady] = useState(false);
               УСЛУГИ
             </Link>
 
-            <Link
-              href="/forum"
-              className="rounded-lg bg-[#177f98] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#14596a] whitespace-nowrap"
-            >
-              НА ЛАФЧЕ
-            </Link>
+            
 
             <Link prefetch={false}
               href="/legal"
@@ -644,13 +653,19 @@ const [authReady, setAuthReady] = useState(false);
                     onCounts={setSocialUnread}
                   />
 
-                  <button
+                  
+                  <div className="ml-2 flex min-w-[105px] shrink-0 flex-col items-stretch gap-1.5">
+                    <button
                     type="button"
                     onClick={() => void handleSignOut()}
-                    className="ml-1 rounded-full bg-[#177f98] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#126a80]"
+                    className="flex h-[29px] w-full items-center justify-center whitespace-nowrap rounded-full bg-[#177f98] px-4 text-[11px] font-semibold text-white transition hover:bg-[#126a80]"
                   >
                     {"ИЗХОД"}
                   </button>
+                    
+
+                  </div>
+
                 </>
               ) : (
                 <>
@@ -662,17 +677,26 @@ const [authReady, setAuthReady] = useState(false);
                     {"ВХОД"}
                   </Link>
 
-                  <Link prefetch={false}
+                  
+                  <div className="ml-2 flex min-w-[105px] shrink-0 flex-col items-stretch gap-1.5">
+                    <Link prefetch={false}
                     href="/register"
                     onClick={rememberAuthReturn}
-                    className="ml-1 rounded-full bg-[#177f98] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#126a80]"
+                    className="flex h-[29px] w-full items-center justify-center whitespace-nowrap rounded-full bg-[#177f98] px-4 text-[11px] font-semibold text-white transition hover:bg-[#126a80]"
                   >
                     {"РЕГИСТРАЦИЯ"}
                   </Link>
+                    
+
+                  </div>
+
                 </>
               )
             )}
-          </nav>
+          
+            {/* SONDI_FORUM_POSITION_73 */}
+            
+</nav>
 
           <div className="ml-auto flex items-center gap-2 xl:hidden">
 
@@ -711,6 +735,9 @@ const [authReady, setAuthReady] = useState(false);
                 {"\u041a\u0430\u0440\u0442\u0430"}
               </Link>
 
+              
+
+
               <Link
                 href="/services"
                 onClick={() => setMobileOpen(false)}
@@ -719,13 +746,7 @@ const [authReady, setAuthReady] = useState(false);
                 {"\u0423\u0441\u043b\u0443\u0433\u0438"}
               </Link>
 
-              <Link
-                href="/forum"
-                onClick={() => setMobileOpen(false)}
-                className="rounded-xl bg-[#177f98] px-4 py-3 font-bold text-white"
-              >
-                На лафче
-              </Link>
+              <SondiCountrySelector country="BG" />
 
               <Link prefetch={false}
                 href="/legal"
@@ -942,6 +963,9 @@ const [authReady, setAuthReady] = useState(false);
 
       <div className="flex-1">{children}</div>
 
+      
+
+
       <footer className="bg-[#143d47] text-white">
         <div className="mx-auto max-w-[1540px] px-7 py-14 lg:px-10">
           <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-5">
@@ -959,7 +983,8 @@ const [authReady, setAuthReady] = useState(false);
               <div className="text-sm font-semibold">ПЛАТФОРМА</div>
               <div className="mt-5 flex flex-col gap-3 text-sm text-white/55">
                 <Link href="/map">Интерактивна карта</Link>
-                <Link href="/forum">На лафче</Link>
+                
+                
                 <Link prefetch={false} href="/expert">Sondi EXPERT</Link>
                 <Link prefetch={false} href="/contact">Контакти</Link>
               </div>
