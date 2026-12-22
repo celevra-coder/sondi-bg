@@ -1,7 +1,6 @@
 import type { MetadataRoute } from "next";
 import fs from "node:fs";
 import path from "node:path";
-import { getIndexableSettlements } from "@/lib/settlements";
 
 const BASE_URL = "https://www.sondi.bg";
 
@@ -107,15 +106,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
               : 0.8,
     }));
 
-  const settlementEntries: MetadataRoute.Sitemap =
-    getIndexableSettlements().map(
-      (settlement) => ({
-        url:
-          `${BASE_URL}/water/${settlement.slug}`,
-        changeFrequency: "monthly",
-        priority: 0.75,
-      }),
-    );
 
   // Forum categories and topics use /forum/sitemap.xml.
 
@@ -124,6 +114,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       const path = new URL(entry.url).pathname;
       return path !== "/forum" && !path.startsWith("/forum/");
     }),
-    ...settlementEntries,
   ];
 }

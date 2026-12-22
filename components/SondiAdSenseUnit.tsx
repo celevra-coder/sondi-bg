@@ -6,6 +6,13 @@ import {
   useState,
 } from "react";
 
+function isWaterRoute(pathname: string) {
+  return (
+    pathname === "/water" ||
+    pathname.startsWith("/water/")
+  );
+}
+
 type Props = {
   publisher: string;
   slot: string;
@@ -30,6 +37,7 @@ export default function SondiAdSenseUnit({
   useEffect(() => {
 
     if (
+      isWaterRoute(window.location.pathname) ||
       process.env.NODE_ENV !== "production" ||
       !["sondi.bg", "www.sondi.bg"]
         .includes(window.location.hostname)
@@ -45,7 +53,7 @@ export default function SondiAdSenseUnit({
 
     async function prepare() {
 
-      if (registered || !active) return;
+      if (registered || !active || isWaterRoute(window.location.pathname)) return;
 
       const script =
         document.getElementById(
@@ -72,6 +80,7 @@ export default function SondiAdSenseUnit({
 
         if (
           !active ||
+          isWaterRoute(window.location.pathname) ||
           data.eligible !== true
         ) return;
 
@@ -97,7 +106,7 @@ export default function SondiAdSenseUnit({
 
           CONSENT_DATA_READY: () => {
 
-            if (active) {
+            if (active && !isWaterRoute(window.location.pathname)) {
               setReady(true);
             }
 
@@ -147,6 +156,7 @@ export default function SondiAdSenseUnit({
 
       if (
         !active ||
+        isWaterRoute(window.location.pathname) ||
         requested.current ||
         !element.isConnected ||
         element.clientWidth <= 0 ||

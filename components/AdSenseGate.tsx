@@ -20,7 +20,6 @@ function allowedPath(pathname: string) {
     "/contact",
     "/grupa",
     "/knowledge",
-    "/water",
     "/drilling",
     "/services",
 
@@ -28,7 +27,6 @@ function allowedPath(pathname: string) {
 
   const publicSections = [
     "/knowledge/",
-    "/water/",
     "/drilling/",
     "/services/",
 

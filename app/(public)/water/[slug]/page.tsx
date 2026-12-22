@@ -222,6 +222,10 @@ export async function generateMetadata({
   return withSondiPageMetadata({
     title,
     description,
+    robots: {
+      index: false,
+      follow: true,
+    },
     alternates: {
       canonical: `/water/${settlement.slug}`,
     },
