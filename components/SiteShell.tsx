@@ -346,8 +346,35 @@ const [authReady, setAuthReady] = useState(false);
       {!keepHeaderVisible && (
         <div className="fixed right-4 top-3 z-[120] flex items-center gap-2">
 
-          
-          
+          {/* SONDI_AGRO_MAP_BUTTON_74 */}
+          {pathname==="/map"&&
+            !headerOpen&&
+            (process.env.NODE_ENV==="development"||process.env.NEXT_PUBLIC_SONDI_AGRO_ENABLED==="true")&&(
+              <Link
+                href="/agro"
+                prefetch={false}
+                aria-label="SONDI AGRO — Земеделски анализ"
+                title="Земеделски анализ на имот"
+                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#a5cfb2] bg-[#e2f3e7] px-3 py-2 text-xs font-bold text-[#216447] shadow-md transition hover:bg-[#216447] hover:text-white sm:px-4"
+              >
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 22V12"/>
+                  <path d="M12 16C5 16 3 12 3 7c6 0 9 3 9 9Z"/>
+                  <path d="M12 12C12 5 16 2 22 2c0 6-3 10-10 10Z"/>
+                </svg>
+                SONDI AGRO
+              </Link>
+          )}
 
           <button
           type="button"
@@ -436,8 +463,25 @@ const [authReady, setAuthReady] = useState(false);
               КАРТА
             </Link>
 
-            
-            
+            {/* SONDI_AGRO_NAV_72 */}
+            {(process.env.NODE_ENV==="development"||process.env.NEXT_PUBLIC_SONDI_AGRO_ENABLED==="true")&&(
+              <Link
+                prefetch={false}
+                href="/agro"
+                className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-[#dcefe3] px-2 py-2 text-[12px] font-bold text-[#216447] transition hover:bg-[#216447] hover:text-white"
+              >
+                <svg
+      width="18" height="18" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round"
+      strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22V12"/>
+      <path d="M12 16C5 16 3 12 3 7c6 0 9 3 9 9Z"/>
+      <path d="M12 12C12 5 16 2 22 2c0 6-3 10-10 10Z"/>
+    </svg>
+                SONDI AGRO
+              </Link>
+            )}
 
 
             <Link
@@ -735,7 +779,25 @@ const [authReady, setAuthReady] = useState(false);
                 {"\u041a\u0430\u0440\u0442\u0430"}
               </Link>
 
-              
+              {(process.env.NODE_ENV==="development"||process.env.NEXT_PUBLIC_SONDI_AGRO_ENABLED==="true")&&(
+                <Link
+                  prefetch={false}
+                  href="/agro"
+                  onClick={()=>setMobileOpen(false)}
+                  className="flex items-center gap-3 rounded-xl bg-[#e2f3e7] px-4 py-3 font-bold text-[#216447]"
+                >
+                  <svg
+      width="18" height="18" viewBox="0 0 24 24"
+      fill="none" stroke="currentColor"
+      strokeWidth="1.8" strokeLinecap="round"
+      strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 22V12"/>
+      <path d="M12 16C5 16 3 12 3 7c6 0 9 3 9 9Z"/>
+      <path d="M12 12C12 5 16 2 22 2c0 6-3 10-10 10Z"/>
+    </svg>
+                  SONDI AGRO
+                </Link>
+              )}
 
 
               <Link
@@ -963,7 +1025,147 @@ const [authReady, setAuthReady] = useState(false);
 
       <div className="flex-1">{children}</div>
 
-      
+      {/* SONDI_AGRO_HOME_72 */}
+      {pathname==="/"&&(process.env.NODE_ENV==="development"||process.env.NEXT_PUBLIC_SONDI_AGRO_ENABLED==="true")&&(
+        <section
+          aria-labelledby="sondi-agro-home-title"
+          className="bg-white px-5 py-10 md:px-10 md:py-16"
+        >
+          <div className="relative mx-auto max-w-[1460px] overflow-hidden rounded-[26px] bg-[#103f38] text-white">
+
+            <div className="grid items-stretch lg:grid-cols-[1.15fr_1fr]">
+
+              <div className="relative z-10 px-7 py-10 sm:px-12 lg:px-16 lg:py-16">
+
+                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#a5dab4]/30 bg-white/10 px-4 py-2 text-xs font-semibold tracking-[0.15em] text-[#c7edce]">
+                  ЗЕМЕДЕЛИЕ И ПРИРОДНИ РЕСУРСИ
+                </div>
+
+                <h2
+                  id="sondi-agro-home-title"
+                  className="text-4xl font-bold tracking-tight text-white sm:text-5xl"
+                >
+                  SONDI <span className="text-[#a9df8b]">AGRO</span>
+                </h2>
+
+                <p className="mt-4 text-xl font-medium text-white sm:text-2xl">
+                  Вашето дигитално стопанство
+                </p>
+
+                <p className="mt-4 max-w-xl text-base leading-7 text-[#d3e9e1]">
+                  Изберете земеделски имот по кадастрален номер
+                  или очертайте площ върху картата.
+                  Анализирайте почвата, релефа и растителността
+                  и планирайте напояването според нуждите на културата.
+                </p>
+
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {[
+                    "Почви и релеф",
+                    "Сателитни наблюдения",
+                    "14-дневна прогноза",
+                    "Напояване",
+                    "Предупреждения"
+                  ].map(label=>(
+                    <span
+                      key={label}
+                      className="rounded-full border border-white/20 px-3 py-1.5 text-xs text-[#e2f3e7]"
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+
+                <Link
+                  prefetch={false}
+                  href="/agro"
+                  className="mt-8 inline-flex items-center gap-4 rounded-xl bg-[#b9e596] px-6 py-4 font-bold text-[#123f32] transition hover:bg-[#d2efba]"
+                >
+                  Анализирай своя имот
+                  <span aria-hidden="true">→</span>
+                </Link>
+
+              </div>
+
+              <div className="relative min-h-[240px] overflow-hidden lg:min-h-[440px]">
+
+                <svg
+                  viewBox="0 0 620 500"
+                  preserveAspectRatio="xMidYMid slice"
+                  className="absolute inset-0 h-full w-full"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="agroSky72" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#80c7bb"/>
+                      <stop offset="100%" stopColor="#e1e9aa"/>
+                    </linearGradient>
+
+                    <pattern id="agroRows72"
+                      width="15" height="15"
+                      patternUnits="userSpaceOnUse"
+                      patternTransform="rotate(32)">
+                      <path d="M0 0V15" stroke="#fff" strokeWidth="3" opacity=".16"/>
+                    </pattern>
+                  </defs>
+
+                  <rect width="620" height="500" fill="url(#agroSky72)"/>
+                  <circle cx="460" cy="94" r="52" fill="#fff1ba"/>
+
+                  <path d="M0 170Q140 78 290 160T620 130V500H0Z"
+                    fill="#619d78"/>
+
+                  <path d="M0 190Q180 140 330 190T620 165V500H0Z"
+                    fill="#397f60"/>
+
+                  <path d="M0 232L215 177L355 210L115 350L0 315Z"
+                    fill="#b3cf6c"/>
+
+                  <path d="M215 177L450 163L620 207L355 210Z"
+                    fill="#e1cd76"/>
+
+                  <path d="M355 210L620 207V350L485 325Z"
+                    fill="#79b668"/>
+
+                  <path d="M115 350L355 210L485 325L285 500H0Z"
+                    fill="#87b957"/>
+
+                  <path d="M115 350L355 210L485 325L285 500H0Z"
+                    fill="url(#agroRows72)"/>
+
+                  <path d="M485 325L620 350V500H285Z"
+                    fill="#d5b75f"/>
+
+                  <path d="M0 315L115 350L0 500Z"
+                    fill="#387a4c"/>
+
+                  <g stroke="#f6edce" strokeWidth="5" fill="none" opacity=".8">
+                    <path d="M0 315L115 350L355 210L620 207"/>
+                    <path d="M215 177L355 210L485 325L620 350"/>
+                    <path d="M485 325L285 500"/>
+                  </g>
+
+                  <path d="M115 350L355 210L485 325L285 500H0Z"
+                    fill="#b8efaf" fillOpacity=".08"
+                    stroke="white" strokeWidth="3"
+                    strokeDasharray="9 6"/>
+
+                  {[ [115,350],[355,210],[485,325],[285,500] ].map(
+                    ([x,y],i)=>(
+                      <circle key={i} cx={x} cy={y} r="5"
+                        fill="#fff" stroke="#22684a" strokeWidth="2"/>
+                    )
+                  )}
+
+                </svg>
+
+                
+
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
 
       <footer className="bg-[#143d47] text-white">
@@ -983,7 +1185,11 @@ const [authReady, setAuthReady] = useState(false);
               <div className="text-sm font-semibold">ПЛАТФОРМА</div>
               <div className="mt-5 flex flex-col gap-3 text-sm text-white/55">
                 <Link href="/map">Интерактивна карта</Link>
-                
+                {(process.env.NODE_ENV==="development"||process.env.NEXT_PUBLIC_SONDI_AGRO_ENABLED==="true")&&(
+                  <Link prefetch={false} href="/agro">
+                    SONDI AGRO
+                  </Link>
+                )}
                 
                 <Link prefetch={false} href="/expert">Sondi EXPERT</Link>
                 <Link prefetch={false} href="/contact">Контакти</Link>

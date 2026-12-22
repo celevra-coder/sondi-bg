@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>SONDI AGRO карта</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<style>
+html,body,#map {
+  width:100%;
+  height:100%;
+  margin:0;
+  background:#f0f7f8;
+}
+.agro-legend {
+  background:#f0f7f8;
+  color:#176b76;
+  padding:10px 14px;
+  border:1px solid #98cbd0;
+  border-radius:8px;
+  font:13px Arial,sans-serif;
+}
+.agro-draw-tools {
+  background:#ffffff;
+  color:#176b76;
+  border:1px solid #98cbd0;
+  border-radius:8px;
+  padding:6px;
+  max-width:210px;
+  box-shadow:0 2px 8px #0002;
+}
+.agro-draw-tools button {
+  display:block;
+  width:100%;
+  margin:3px 0;
+  padding:8px;
+  border:1px solid #98cbd0;
+  border-radius:5px;
+  background:#f0f7f8;
+  color:#176b76;
+  font-weight:600;
+  cursor:pointer;
+}
+.agro-draw-tools button[hidden] {
+  display:none;
+}
+#draw-actions[hidden] {
+  display:none;
+}
+#draw-finish {
+  background:#247d87;
+  color:white;
+}
+#draw-info {
+  font-size:12px;
+  line-height:1.4;
+}
+</style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script>
+"use strict";
+
+const map = L.map("map", {
+  zoomControl:true,
+  preferCanvas:true
+}).setView([42.75,25.25],7);
+
+const standardMap = L.tileLayer(
+  "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  {
+    maxZoom:19,
+    attribution:"&copy; OpenStreetMap contributors"
+  }
+).addTo(map);
+
+const satelliteMap = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  {
+    maxZoom:19,
+    attribution:"Imagery &copy; Esri and contributors"
+  }
+);
+
+L.control.layers({
+  "Стандартна карта":standardMap,
+  "Сателитна карта":satelliteMap
+},null,{
+  position:"topright",
+  collapsed:false
+}).addTo(map);
+
+let drawing = false;
+let vertices = [];
+let draft = null;
+let drawPoints = L.layerGroup().addTo(map);
+
+const drawControl = L.control({position:"topleft"});
+
+drawControl.onAdd = function() {
+  const panel = L.DomUtil.create("div","agro-draw-tools");
+
+  panel.innerHTML = `
+    <button id="draw-start">Очертай площ</button>
+    <div id="draw-actions" hidden>
+      <button id="draw-undo">Последна точка назад</button>
+      <button id="draw-finish">Завърши</button>
+      <button id="draw-cancel">Отмени</button>
+    </div>
+    <div id="draw-info"></div>
+  `;
+
+  L.DomEvent.disableClickPropagation(panel);
+  L.DomEvent.disableScrollPropagation(panel);
+
+  return panel;
+};
+
+drawControl.addTo(map);
+
+const startButton = document.getElementById("draw-start");
+const actions = document.getElementById("draw-actions");
+const drawInfo = document.getElementById("draw-info");
+
+function calculateArea(points) {
+  const R = 6371008.8;
+  const rad = Math.PI / 180;
+  let sum = 0;
+
+  for (let i=0;i<points.length;i++) {
+    const a=points[i];
+    const b=points[(i+1)%points.length];
+
+    sum += (b.lng-a.lng)*rad*
+      (2+Math.sin(a.lat*rad)+Math.sin(b.lat*rad));
+  }
+
+  return Math.abs(sum*R*R/2);
+}
+
+function validPolygon(points) {
+  if (points.length<3) return false;
+
+  function cross(a,b,c) {
+    return (b.lng-a.lng)*(c.lat-a.lat)-
+           (b.lat-a.lat)*(c.lng-a.lng);
+  }
+
+  function onSegment(a,b,c) {
+    return c.lng>=Math.min(a.lng,b.lng) &&
+           c.lng<=Math.max(a.lng,b.lng) &&
+           c.lat>=Math.min(a.lat,b.lat) &&
+           c.lat<=Math.max(a.lat,b.lat);
+  }
+
+  function intersects(a,b,c,d) {
+    const x=cross(a,b,c);
+    const y=cross(a,b,d);
+    const z=cross(c,d,a);
+    const w=cross(c,d,b);
+
+    if (x*y<0 && z*w<0) return true;
+
+    return (x===0 && onSegment(a,b,c)) ||
+           (y===0 && onSegment(a,b,d)) ||
+           (z===0 && onSegment(c,d,a)) ||
+           (w===0 && onSegment(c,d,b));
+  }
+
+  const n=points.length;
+  const unique=new Set(points.map(p=>`${p.lng},${p.lat}`));
+
+  if (unique.size!==n) return false;
+
+  for(let i=0;i<n;i++) {
+    for(let j=i+1;j<n;j++) {
+      if(j===i+1 || (i===0 && j===n-1)) continue;
+
+      if(intersects(
+        points[i],points[(i+1)%n],
+        points[j],points[(j+1)%n]
+      )) return false;
+    }
+  }
+
+  return calculateArea(points)>1;
+}
+
+function refreshDrawing() {
+  if(draft) map.removeLayer(draft);
+
+  draft=null;
+  drawPoints.clearLayers();
+
+  vertices.forEach(function(point) {
+    L.circleMarker(point,{
+      radius:5,
+      color:"#176b76",
+      fillColor:"#ffffff",
+      fillOpacity:1,
+      interactive:false
+    }).addTo(drawPoints);
+  });
+
+  if(vertices.length>=2) {
+    draft=(vertices.length>=3 ? L.polygon : L.polyline)(
+      vertices,{
+        color:"#008c83",
+        weight:3,
+        fillColor:"#20b5a3",
+        fillOpacity:0.25,
+        interactive:false
+      }
+    ).addTo(map);
+  }
+
+  drawInfo.textContent=vertices.length<3
+    ? `Точки: ${vertices.length} — необходими са поне 3`
+    : "Приблизителна площ: "+
+      (calculateArea(vertices)/1000).toLocaleString("bg-BG",{
+        maximumFractionDigits:3
+      })+" дка";
+}
+
+function stopDrawing() {
+  drawing=false;
+  vertices=[];
+
+  if(draft) map.removeLayer(draft);
+
+  draft=null;
+  drawPoints.clearLayers();
+
+  actions.hidden=true;
+  startButton.hidden=false;
+  drawInfo.textContent="";
+  map.getContainer().style.cursor="";
+  map.doubleClickZoom.enable();
+}
+
+startButton.onclick=function() {
+  
+
+  drawing=true;
+  if(selected) {
+    map.removeLayer(selected);
+    selected=null;
+  }
+  vertices=[];
+  startButton.hidden=true;
+  actions.hidden=false;
+  map.getContainer().style.cursor="crosshair";
+  map.doubleClickZoom.disable();
+
+  if(selected) selected.closePopup();
+
+  refreshDrawing();
+};
+
+document.getElementById("draw-undo").onclick=function() {
+  vertices.pop();
+  refreshDrawing();
+};
+
+document.getElementById("draw-cancel").onclick=stopDrawing;
+
+document.getElementById("draw-finish").onclick=function() {
+  if(!validPolygon(vertices)) {
+    drawInfo.textContent="Невалидно очертание. Проверете точките и пресичанията.";
+    return;
+  }
+
+  const ring=vertices.map(p=>[p.lng,p.lat]);
+  ring.push([...ring[0]]);
+
+  const area=calculateArea(vertices);
+
+  const parcel={
+    cadnum:"",
+    area_m2:area,
+    area_dka:area/1000,
+    purpose:"Ръчно очертана площ",
+    geometry:{
+      type:"Polygon",
+      coordinates:[ring]
+    },
+    geometry_source:"USER_DRAWN",
+    is_cadastral_parcel:false,
+    status:"AVAILABLE"
+  };
+
+  stopDrawing();
+
+  window.parent.postMessage({
+    type:"SONDI_AGRO_DRAW_COMPLETE",
+    parcel
+  },window.location.origin);
+};
+
+map.on("click",function(e) {
+  if(drawing) {
+    if(vertices.length>=500) {
+      drawInfo.textContent="Достигнат е лимитът от 500 точки.";
+      return;
+    }
+
+    vertices.push(e.latlng);
+    refreshDrawing();
+    return;
+  }
+  if (map.getZoom()<14) {
+    return;
+  }
+
+  window.parent.postMessage({
+    type:"SONDI_AGRO_POINT_SELECT",
+    lon:e.latlng.lng,
+    lat:e.latlng.lat
+  },window.location.origin);
+});
+
+let selected = null;
+
+const legend = L.control({position:"bottomleft"});
+
+legend.onAdd = function() {
+  const div = L.DomUtil.create("div","agro-legend");
+  div.textContent = "SONDI AGRO";
+  return div;
+};
+
+legend.addTo(map);
+
+window.addEventListener("message", function(event) {
+  if (
+    event.origin !== window.location.origin ||
+    event.source !== window.parent
+  ) return;
+
+  if (event.data?.type === "SONDI_AGRO_PING") {
+    window.parent.postMessage(
+      {type:"SONDI_AGRO_MAP_READY"},
+      window.location.origin
+    );
+    return;
+  }
+
+  if (
+    event.data?.type !== "SONDI_AGRO_SELECT_PARCEL"
+  ) return;
+
+  const parcel = event.data.parcel;
+
+  if(drawing) stopDrawing();
+
+  if (
+    !parcel ||
+    !["Polygon","MultiPolygon"].includes(parcel.geometry?.type)
+  ) return;
+
+  const layer = L.geoJSON(parcel.geometry,{
+    style:{
+      color:"#008c83",
+      weight:3,
+      fillColor:"#20b5a3",
+      fillOpacity:0.35
+    }
+  });
+
+  if (!layer.getBounds().isValid()) return;
+
+  if (selected) map.removeLayer(selected);
+
+  selected = layer.addTo(map);
+
+  const popup = document.createElement("div");
+
+  const title = document.createElement("strong");
+  title.textContent = parcel.geometry_source === "USER_DRAWN"
+  ? "Ръчно очертана площ"
+  : parcel.is_cadastral_parcel === false
+  ? "Земеделска площ — 2025"
+  : parcel.cadnum;
+
+  const area = document.createElement("div");
+  area.textContent =
+    Number(parcel.area_dka).toLocaleString("bg-BG",{
+  maximumFractionDigits:3
+}) + " дка";
+
+  popup.append(title,area);
+
+  selected.bindPopup(popup);
+
+  map.invalidateSize();
+
+  map.fitBounds(selected.getBounds(),{
+    padding:[40,40],
+    maxZoom:18
+  });
+
+  selected.openPopup();
+
+  window.parent.postMessage({
+    type:"SONDI_AGRO_PARCEL_RENDERED",
+    cadnum:parcel.cadnum
+  },window.location.origin);
+
+  console.info("AGRO_PARCEL_RENDERED",parcel.cadnum);
+});
+
+window.addEventListener("resize",function() {
+  map.invalidateSize();
+});
+
+window.parent.postMessage(
+  {type:"SONDI_AGRO_MAP_READY"},
+  window.location.origin
+);
+</script>
+</body>
+</html>
