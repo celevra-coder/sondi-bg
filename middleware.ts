@@ -120,6 +120,7 @@ export async function middleware(request: NextRequest) {
     "/geology-map/gr-country-display-mask.geojson",
     "/geology-map/gr-preview.html",
     "/geology-map/gr-map-runtime.js",
+    "/geology-map/gr-discovery.json",
     "/geology-map/country-config.js",
   ]);
 

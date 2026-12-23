@@ -50,7 +50,7 @@ export default function GreecePage() {
   return (
 
 
-    <main lang="el"
+    <main className="sondi-gr-map-page" lang="el"
 
 
       style={{
@@ -74,7 +74,7 @@ export default function GreecePage() {
       }}>
 
 
-      <header style={{
+      <header className="sondi-gr-map-header" style={{
 
 
         display: "flex",
@@ -111,7 +111,7 @@ export default function GreecePage() {
         <div>
 
 
-          
+
 <span style={{
     display: "inline-flex",
     alignItems: "center",
@@ -147,7 +147,7 @@ export default function GreecePage() {
 
 
 
-          <span style={{ marginLeft: 12 }}>
+          <span className="sondi-gr-map-title" style={{ marginLeft: 12 }}>
 
 
             Υδρογεωλογικός χάρτης
@@ -160,7 +160,7 @@ export default function GreecePage() {
 
 
         {/* SONDI_GR_HOME_NAV_V1 */}
-        <nav style={{
+        <nav className="sondi-gr-map-nav" style={{
           display: "flex",
           alignItems: "center",
           flexWrap: "wrap",
@@ -201,7 +201,7 @@ export default function GreecePage() {
               <path d="M5 9v12h14V9" />
               <path d="M9 21v-8h6v8" />
             </svg>
-            Αρχική σελίδα
+            <span className="sondi-gr-home-label">Αρχική σελίδα</span>
           </a>
           <SondiCountrySelector country="GR" />
         </nav>
@@ -244,6 +244,50 @@ export default function GreecePage() {
       />
 
 
+
+      <style>{`
+        /* SONDI_GR_MOBILE_LAYOUT_V3 */
+        @media (max-width: 700px) {
+          .sondi-gr-map-page {
+            overflow: hidden;
+          }
+          .sondi-gr-map-header {
+            flex-wrap: nowrap !important;
+            min-height: 58px !important;
+            padding: 6px 9px !important;
+            gap: 5px !important;
+            flex-shrink: 0;
+            box-sizing: border-box;
+          }
+          .sondi-gr-map-header > div {
+            min-width: 0;
+          }
+          .sondi-gr-map-header img[src="/sondi-mark.png"] {
+            width: 30px !important;
+            height: 30px !important;
+          }
+          .sondi-gr-map-header strong {
+            font-size: 19px !important;
+          }
+          .sondi-gr-map-header small,
+          .sondi-gr-map-title,
+          .sondi-gr-home-label {
+            display: none !important;
+          }
+          .sondi-gr-map-nav {
+            flex-wrap: nowrap !important;
+            gap: 5px !important;
+          }
+          .sondi-gr-map-nav > a {
+            padding: 8px !important;
+          }
+          .sondi-gr-map-nav img {
+            max-width: 29px !important;
+            object-fit: contain;
+          }
+        }
+      `}</style>
+
     </main>
 
 
@@ -251,5 +295,3 @@ export default function GreecePage() {
 
 
 }
-
-

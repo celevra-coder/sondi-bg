@@ -26,7 +26,7 @@
         return result;
     };
 
-    
+
 })();
 
 
@@ -13777,7 +13777,7 @@ window.SondiGreekAnalysis = {
 
 
 
-    
+
 
 
 
@@ -14512,7 +14512,7 @@ window.SondiGreekAnalysis = {
 
 
 
-    
+
 
 
 
@@ -23752,7 +23752,7 @@ window.SondiGreekAnalysis = {
 
 
 
-    
+
 
 
 
@@ -37192,7 +37192,7 @@ let selected = null;
 
 
 
-      
+
 
 
 
@@ -37647,7 +37647,7 @@ let selected = null;
 
 
 
-  
+
 
 
 
@@ -45172,7 +45172,7 @@ let selected = null;
 
 
 
-    
+
 
 
 
@@ -52137,7 +52137,7 @@ function render(data) {
 
 
 
-      
+
 
 
 
@@ -71394,7 +71394,7 @@ if (data.analysis_focus === "THERMAL") {
 
 
 
-  
+
 
 
 
@@ -78499,13 +78499,13 @@ window.SondiGreekPointLayers = {
 
 
 
-          
+
 
                 window.SondiGreekPersistentCartography.bind(
 
                     layer, feature, label, () => {
 
-                
+
 
 
 
@@ -90230,7 +90230,7 @@ window.SondiGreekPointLayers = {
 
 
 
-      
+
 
 
 
@@ -97405,7 +97405,7 @@ window.SondiGreekPointLayers = {
 
 
 
-        
+
 /* SONDI_GR_CLUSTER_RENDER_V1 */
 if (data.clustered === true) {
     const colors = {
@@ -97432,7 +97432,7 @@ if (data.clustered === true) {
 
         if (!Number.isInteger(count) || count < 1) continue;
 
-        
+
         const marker = L.circleMarker(
             [coords[1], coords[0]],
             {
@@ -145665,7 +145665,7 @@ window.SondiGreekPassport = {
 
 
 
-          
+
 
 
 
@@ -146365,7 +146365,7 @@ window.SondiGreekPassport = {
 
 
 
-    
+
     /* SONDI_GR_STANDARD_CHEMICAL_PASSPORT_V2 */
 
     if (
@@ -175016,7 +175016,7 @@ layer.on("click", function () {
 
 
 
-            
+
 
 
 
@@ -175037,7 +175037,7 @@ layer.on("click", function () {
 
                     layer, feature, label, () => {
 
-                
+
 
 
 
@@ -175292,7 +175292,7 @@ layer.on("click", function () {
 
 
 
-    
+
 
 
 
@@ -175324,7 +175324,7 @@ layer.on("click", function () {
 
 
 
-                
+
 
 
 
@@ -213505,7 +213505,6 @@ layer.on("click", function () {
 
 
 
-  
 
 
 
@@ -213680,7 +213679,8 @@ layer.on("click", function () {
 
 
 
-  
+
+
 const map = L.map("map", {
     zoomControl: false,
     zoomSnap: 1,
@@ -213716,14 +213716,14 @@ const map = L.map("map", {
         const mobile = width <= 700;
 
         const left = mobile ? 20 : Math.round(width * 0.31) + 24;
-        const bottom = mobile ? Math.round(height * 0.42) : 25;
+        const bottom = mobile ? 65 : 25;
 
         const previousBounds = map.options.maxBounds;
 
         map.setMaxBounds(null);
 
         map.fitBounds(bounds, {
-            paddingTopLeft: [left, 25],
+            paddingTopLeft: [left, mobile ? 65 : 25],
             paddingBottomRight: [25, bottom],
             maxZoom: 8,
             animate: false
@@ -220917,7 +220917,7 @@ const map = L.map("map", {
 
 
 
-  
+
 
 
 
@@ -231840,7 +231840,7 @@ const rightLayerControl = L.control.layers(
 
 
 
-  
+
 
 
 
@@ -234500,7 +234500,7 @@ const rightLayerControl = L.control.layers(
 
 
 
-  
+
 
 
 
@@ -339360,7 +339360,7 @@ const rightLayerControl = L.control.layers(
 
 
 
-  
+
 /* SONDI_GR_LIVE_GPS_V1 */
 
 (function(){
@@ -339584,7 +339584,7 @@ function sondiGpsAcceptPosition(position) {
     return;
   }
 
-  
+
     if (latitude < 34 || latitude > 42.5 ||
         longitude < 18.5 || longitude > 30.5) {
 
@@ -460378,7 +460378,7 @@ window.SondiGreekWaterbodyResult = {
 
 
 
-            
+
 
 
 
@@ -460703,7 +460703,7 @@ window.SondiGreekWaterbodyResult = {
 
 
 
-    
+
 
 
 
@@ -474298,7 +474298,7 @@ window.SondiGreekWaterbodyResult = {
 
 
 
-                
+
 
 
 
@@ -474423,7 +474423,7 @@ window.SondiGreekWaterbodyResult = {
 
 
 
-    
+
 
 
 
@@ -474603,7 +474603,7 @@ window.SondiGreekWaterbodyResult = {
 
 
 
-                
+
 
 
 
@@ -474728,7 +474728,7 @@ window.SondiGreekWaterbodyResult = {
 
 
 
-    
+
 
 
 
@@ -492686,6 +492686,7 @@ window.SondiGreekWaterbodyResult = {
 
         function sync() {
 
+            if (window.matchMedia("(max-width:700px)").matches) return;
             const useMobilePanel = !hostVisible();
 
             if (useMobilePanel) {
@@ -493218,4 +493219,719 @@ window.SondiGreekWaterbodyResult = {
     } else {
         start();
     }
+})();
+
+/* SONDI_GR_MOBILE_LAYOUT_V3 */
+
+
+/* SONDI_GR_MOBILE_UNIFIED_LAYERS_V1 */
+(function () {
+    const media = window.matchMedia("(max-width:700px)");
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+        @media(max-width:700px) {
+            #sondi-gr-salinity-mobile-button,
+            #sondi-gr-salinity-mobile-panel {
+                display:none !important;
+            }
+
+            .mobile-panel-button {
+                display:inline-flex !important;
+                visibility:visible !important;
+                opacity:1 !important;
+                position:fixed !important;
+                top:10px !important;
+                left:10px !important;
+                bottom:auto !important;
+                width:auto !important;
+                z-index:1900 !important;
+                min-height:42px;
+                background:#e6f4f7 !important;
+                color:#173f49 !important;
+            }
+
+            body:has(.panel.mobile-open)
+            .mobile-panel-button {
+                display:none !important;
+            }
+
+            #sondi-gr-unified-salinity {
+                margin:8px 0;
+                padding:8px;
+                border:1px solid #c9dce0;
+                border-radius:9px;
+                background:#edf7f8;
+                box-sizing:border-box;
+            }
+
+            #sondi-gr-unified-salinity
+            #sondi-gr-salinity-module {
+                display:block !important;
+                position:relative !important;
+                width:100% !important;
+                box-sizing:border-box !important;
+                overflow:visible !important;
+            }
+
+            #sondi-gr-unified-salinity input[type="checkbox"] {
+                width:20px !important;
+                height:20px !important;
+                flex:0 0 20px;
+                appearance:auto !important;
+            }
+
+            #sondi-gr-unified-salinity select {
+                width:100% !important;
+                min-height:42px;
+                font-size:16px;
+            }
+        }
+
+        #sondi-gr-unified-salinity[hidden] {
+            display:none !important;
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    let originalParent = null;
+    let originalNext = null;
+
+    function sync() {
+        const module = document.getElementById(
+            "sondi-gr-salinity-module"
+        );
+
+        const layers = document.getElementById(
+            "sondi-gr-native-layers"
+        );
+
+        if (!module || !layers) return;
+
+        let host = document.getElementById(
+            "sondi-gr-unified-salinity"
+        );
+
+        if (media.matches) {
+            if (!host) {
+                host = document.createElement("div");
+                host.id = "sondi-gr-unified-salinity";
+                layers.appendChild(host);
+            }
+
+            host.hidden = false;
+
+            if (module.parentElement !== host) {
+                if (!originalParent) {
+                    originalParent = module.parentElement;
+                    originalNext = module.nextSibling;
+                }
+
+                host.appendChild(module);
+            }
+
+            const button = document.querySelector(
+                ".mobile-panel-button"
+            );
+
+            if (button && !button.dataset.grUnifiedLabel) {
+                button.dataset.grUnifiedLabel = "1";
+                button.textContent = "\u2630 \u03a3\u03c4\u03c1\u03ce\u03bc\u03b1\u03c4\u03b1 \u03ba\u03b1\u03b9 \u03b1\u03bd\u03ac\u03bb\u03c5\u03c3\u03b7";
+            }
+
+        } else if (host) {
+            if (module.parentElement === host &&
+                originalParent &&
+                originalParent.isConnected) {
+
+                originalParent.insertBefore(
+                    module,
+                    originalNext &&
+                    originalNext.parentNode === originalParent
+                        ? originalNext
+                        : null
+                );
+            }
+
+            host.hidden = true;
+        }
+    }
+
+    const observer = new MutationObserver(sync);
+
+    observer.observe(document.body, {
+        childList:true,
+        subtree:true
+    });
+
+    media.addEventListener("change", sync);
+
+    sync();
+    setTimeout(sync, 500);
+    setTimeout(sync, 1500);
+})();
+
+
+
+/* SONDI_GR_MOBILE_MENU_V5 */
+(function () {
+    const media = window.matchMedia("(max-width:700px)");
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+        #sondi-gr-menu-v5,
+        #sondi-gr-menu-close-v5 {
+            display:none;
+        }
+
+        @media(max-width:700px) {
+            .mobile-panel-button {
+                display:none !important;
+            }
+
+            #sondi-gr-menu-v5 {
+                display:flex;
+                position:fixed;
+                top:10px;
+                left:10px;
+                z-index:9999;
+                align-items:center;
+                justify-content:center;
+                width:auto;
+                min-height:42px;
+                padding:9px 16px;
+                border:1px solid #b5cfd6;
+                border-radius:12px;
+                background:#e6f4f7;
+                color:#173f49;
+                font-size:15px;
+                font-weight:700;
+                box-shadow:0 2px 8px #0002;
+                cursor:pointer;
+            }
+
+            #sondi-gr-menu-v5[hidden] {
+                display:none !important;
+            }
+
+            .panel.sondi-gr-menu-open {
+                display:block !important;
+                position:fixed !important;
+                inset:8px !important;
+                width:auto !important;
+                height:auto !important;
+                max-height:calc(100dvh - 16px) !important;
+                overflow-y:auto !important;
+                z-index:10000 !important;
+                background:#f4fafb !important;
+                box-sizing:border-box !important;
+            }
+
+            #sondi-gr-menu-close-v5 {
+                display:flex;
+                position:sticky;
+                top:0;
+                z-index:10001;
+                width:100%;
+                min-height:42px;
+                align-items:center;
+                justify-content:center;
+                margin-bottom:12px;
+                border:0;
+                border-radius:10px;
+                background:#237782;
+                color:white;
+                font-size:15px;
+                font-weight:700;
+                cursor:pointer;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    function install() {
+        const layers = document.getElementById(
+            "sondi-gr-native-layers"
+        );
+
+        const panel = layers?.closest(".panel") ||
+                      document.querySelector(".panel");
+
+        if (!panel) return false;
+
+        if (document.getElementById("sondi-gr-menu-v5")) {
+            return true;
+        }
+
+        const button = document.createElement("button");
+        button.id = "sondi-gr-menu-v5";
+        button.type = "button";
+        button.textContent = "\u2630 \u039c\u03b5\u03bd\u03bf\u03cd";
+        button.setAttribute("aria-expanded", "false");
+
+        const close = document.createElement("button");
+        close.id = "sondi-gr-menu-close-v5";
+        close.type = "button";
+        close.textContent = "\u2715 \u039a\u03bb\u03b5\u03af\u03c3\u03b9\u03bc\u03bf";
+
+        document.body.appendChild(button);
+        panel.prepend(close);
+
+        function setOpen(open) {
+            panel.classList.toggle(
+                "sondi-gr-menu-open", open
+            );
+
+            panel.classList.toggle(
+                "mobile-open", open
+            );
+
+            button.hidden = open;
+            button.setAttribute(
+                "aria-expanded", String(open)
+            );
+        }
+
+        button.addEventListener("click", function(e) {
+            e.stopPropagation();
+            setOpen(true);
+        });
+
+        close.addEventListener("click", function(e) {
+            e.stopPropagation();
+            setOpen(false);
+        });
+
+        media.addEventListener("change", function() {
+            if (media.matches) {
+                setOpen(false);
+            } else {
+                panel.classList.remove(
+                    "sondi-gr-menu-open",
+                    "mobile-open"
+                );
+                button.hidden = false;
+            }
+        });
+
+        if (media.matches) setOpen(false);
+
+        console.info("SONDI_GR_MOBILE_MENU_READY");
+
+        return true;
+    }
+
+    if (!install()) {
+        const observer = new MutationObserver(function() {
+            if (install()) observer.disconnect();
+        });
+
+        observer.observe(document.body, {
+            childList:true,
+            subtree:true
+        });
+    }
+})();
+
+
+
+/* SONDI_GR_MOBILE_AUTO_CLOSE_V1 */
+(function () {
+    const media = window.matchMedia("(max-width:700px)");
+
+    function closeMenu() {
+        if (!media.matches) return;
+
+        const panel = document.querySelector(
+            ".panel.sondi-gr-menu-open"
+        );
+
+        if (!panel) return;
+
+        const close = document.getElementById(
+            "sondi-gr-menu-close-v5"
+        );
+
+        if (close) close.click();
+
+        const map = window.__sondiGreekActiveMap;
+
+        if (map) {
+            requestAnimationFrame(function () {
+                map.invalidateSize({pan:false});
+            });
+        }
+    }
+
+    document.addEventListener("change", function (event) {
+        if (!media.matches) return;
+
+        const target = event.target;
+
+        if (!(target instanceof Element)) return;
+
+        const layerHost = target.closest(
+            "#sondi-gr-native-layers, " +
+            "#sondi-gr-unified-salinity"
+        );
+
+        if (!layerHost) return;
+
+        if (
+            target.matches('input[type="checkbox"]') ||
+            target.matches('input[type="radio"]') ||
+            target.matches("select")
+        ) {
+            setTimeout(closeMenu, 100);
+        }
+    });
+
+    console.info("SONDI_GR_MOBILE_AUTO_CLOSE_READY");
+})();
+
+
+
+/* SONDI_GR_MOBILE_DISCOVERY_V1 */
+(function () {
+    const media = window.matchMedia("(max-width:700px)");
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+      #sondi-gr-discovery-v1 {
+          display:none;
+      }
+
+      @media(max-width:700px) {
+          #sondi-gr-discovery-v1 {
+              display:block;
+              background:#e4f2f5;
+              border:1px solid #a7cbd3;
+              border-radius:12px;
+              padding:12px;
+              margin:10px 0;
+              color:#173f49;
+          }
+
+          #sondi-gr-discovery-v1 select {
+              display:block !important;
+              width:100%;
+              min-height:44px;
+              margin:7px 0 12px;
+              padding:8px;
+              border:1px solid #9bbfc8;
+              border-radius:8px;
+              background:white;
+              color:#173f49;
+              font-size:16px;
+              box-sizing:border-box;
+          }
+
+          #sondi-gr-discovery-v1 button {
+              width:100%;
+              min-height:42px;
+              padding:9px;
+              margin-top:5px;
+              background:#176d80;
+              color:white;
+              border:0;
+              border-radius:8px;
+              font-weight:600;
+          }
+
+          #sondi-gr-discovery-v1 label {
+              font-weight:600;
+              font-size:13px;
+          }
+      }
+    `;
+
+    document.head.appendChild(style);
+
+    let installed = false;
+    let installing = false;
+
+    async function install() {
+        if (installed || installing || !media.matches) return;
+
+        const map = window.__sondiGreekLiveMap;
+        const host = document.getElementById(
+            "sondi-gr-native-layers"
+        );
+
+        if (!map || !host || !window.L) return;
+
+        installing = true;
+
+        try {
+            const response = await fetch(
+                "/geology-map/gr-discovery.json"
+            );
+
+            if (!response.ok) throw new Error("CATALOG_HTTP");
+
+            const data = await response.json();
+
+            if (data.country !== "GR") {
+                throw new Error("CATALOG_COUNTRY");
+            }
+
+            const box = document.createElement("section");
+            box.id = "sondi-gr-discovery-v1";
+
+            const title = document.createElement("strong");
+            title.textContent = "Εξερεύνηση περιοχών";
+            box.appendChild(title);
+
+            function select(labelText) {
+                const label = document.createElement("label");
+                label.textContent = labelText;
+
+                const el = document.createElement("select");
+                label.appendChild(el);
+                box.appendChild(label);
+
+                return el;
+            }
+
+            function option(el,value,text) {
+                const o = document.createElement("option");
+                o.value = value;
+                o.textContent = text;
+                el.appendChild(o);
+            }
+
+            function closeMenu() {
+                document.getElementById(
+                    "sondi-gr-menu-close-v5"
+                )?.click();
+            }
+
+            function focus(bounds,maxZoom=12) {
+                closeMenu();
+
+                requestAnimationFrame(() => {
+                    map.invalidateSize({pan:false});
+
+                    map.fitBounds(bounds,{
+                        padding:[28,28],
+                        maxZoom,
+                        animate:false
+                    });
+                });
+            }
+
+            const region = select("Περιφέρεια");
+            const unit = select("Περιφερειακή ενότητα");
+            const field = select("Γεωθερμικό πεδίο");
+
+            option(region,"","Όλη η Ελλάδα");
+
+            data.regions.forEach(r => {
+                option(region,r.id,r.name);
+            });
+
+            const overview = L.layerGroup();
+
+            const thermalInput = host.querySelector(
+                '[data-gr-native-layer="thermal_fields"]'
+            ) || document.querySelector(
+                '[data-gr-layer="thermal_fields"]'
+            );
+
+            function filteredFields() {
+                return data.fields.filter(f =>
+                    (!region.value ||
+                        f.region_ids.includes(region.value)) &&
+                    (!unit.value ||
+                        f.unit_ids.includes(unit.value))
+                );
+            }
+
+            function updateFields() {
+                field.replaceChildren();
+
+                const fields = filteredFields();
+
+                option(
+                    field,"",
+                    fields.length
+                      ? "Επιλέξτε πεδίο (" + fields.length + ")"
+                      : "Δεν υπάρχουν καταγεγραμμένα πεδία"
+                );
+
+                fields.forEach(f => {
+                    option(field,f.id,f.name);
+                });
+
+                field.disabled = !fields.length;
+                renderOverview();
+            }
+
+            function updateUnits() {
+                unit.replaceChildren();
+
+                option(unit,"","Όλες οι ενότητες");
+
+                data.regional_units
+                    .filter(u =>
+                        !region.value ||
+                        u.region_id === region.value
+                    )
+                    .forEach(u => {
+                        option(unit,u.id,u.name);
+                    });
+
+                updateFields();
+            }
+
+            function renderOverview() {
+                overview.clearLayers();
+
+                if (!media.matches ||
+                    !thermalInput?.checked ||
+                    map.getZoom() >= 11) {
+                    if (map.hasLayer(overview)) {
+                        map.removeLayer(overview);
+                    }
+                    return;
+                }
+
+                if (!map.hasLayer(overview)) {
+                    overview.addTo(map);
+                }
+
+                filteredFields().forEach(f => {
+                    const marker = L.circleMarker(
+                        [f.latitude,f.longitude],
+                        {
+                            radius:map.getZoom() <= 7 ? 7 : 6,
+                            color:"#ffffff",
+                            weight:2,
+                            fillColor:"#ea580c",
+                            fillOpacity:0.95
+                        }
+                    );
+
+                    const label = document.createElement("span");
+                    label.textContent = f.name;
+
+                    marker.bindTooltip(label);
+
+                    marker.on("click", e => {
+                        if (e.originalEvent) {
+                            L.DomEvent.stopPropagation(
+                                e.originalEvent
+                            );
+                        }
+
+                        focus(f.bounds,13);
+                    });
+
+                    overview.addLayer(marker);
+                });
+            }
+
+            region.addEventListener("change",updateUnits);
+            unit.addEventListener("change",updateFields);
+
+            const showRegion = document.createElement("button");
+            showRegion.type = "button";
+            showRegion.textContent = "Προβολή περιοχής στον χάρτη";
+
+            showRegion.addEventListener("click",() => {
+                const selectedUnit = data.regional_units.find(
+                    u => u.id === unit.value
+                );
+
+                const selectedRegion = data.regions.find(
+                    r => r.id === region.value
+                );
+
+                focus(
+                    selectedUnit?.bounds ||
+                    selectedRegion?.bounds ||
+                    [[34.802,19.3736],[41.7492,29.6431]],
+                    11
+                );
+            });
+
+            box.appendChild(showRegion);
+
+            const showField = document.createElement("button");
+            showField.type = "button";
+            showField.textContent = "Προβολή γεωθερμικού πεδίου";
+
+            showField.addEventListener("click",() => {
+                const selected = data.fields.find(
+                    f => f.id === field.value
+                );
+
+                if (!selected) return;
+
+                if (thermalInput && !thermalInput.checked) {
+                    thermalInput.checked = true;
+
+                    thermalInput.dispatchEvent(
+                        new Event("change",{bubbles:true})
+                    );
+                }
+
+                focus(selected.bounds,13);
+            });
+
+            box.appendChild(showField);
+
+            host.parentElement.insertBefore(box,host);
+
+            thermalInput?.addEventListener(
+                "change",renderOverview
+            );
+
+            map.on("zoomend",renderOverview);
+
+            media.addEventListener(
+                "change",renderOverview
+            );
+
+            updateUnits();
+
+            installed = true;
+
+            console.info(
+                "SONDI_GR_MOBILE_DISCOVERY_READY",
+                data.regions.length,
+                data.regional_units.length,
+                data.fields.length,
+                Boolean(thermalInput)
+            );
+
+        } catch(error) {
+            console.error(
+                "SONDI_GR_MOBILE_DISCOVERY_ERROR",
+                error
+            );
+        } finally {
+            installing = false;
+        }
+    }
+
+    const timer = setInterval(() => {
+        if (installed) {
+            clearInterval(timer);
+            return;
+        }
+
+        install();
+    },500);
+
+    setTimeout(() => clearInterval(timer),30000);
+
+    media.addEventListener("change",install);
+
+    install();
 })();
