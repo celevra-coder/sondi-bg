@@ -7,6 +7,67 @@ import {
 } from "react";
 import { createClient } from "@/lib/supabase-browser";
 
+import { isSafeSondiAuthReturn } from "@/lib/sondi-safe-auth-return";
+
+function adminReturnTarget(): string {
+  const origin = window.location.origin;
+
+  function valid(value: unknown): string | null {
+    if (!isSafeSondiAuthReturn(value)) return null;
+
+    try {
+      const url = new URL(value, origin);
+
+      if (url.origin !== origin) return null;
+
+      const normalized = new URL(
+        decodeURIComponent(url.pathname),
+        origin
+      );
+
+      if (normalized.origin !== origin) return null;
+
+      const path = normalized.pathname.replace(/\/+$/, "");
+
+      if (
+        path !== "/admin" &&
+        !path.startsWith("/admin/")
+      ) return null;
+
+      if (
+        path === "/admin/login" ||
+        path.startsWith("/admin/login/")
+      ) return null;
+
+      return url.pathname + url.search + url.hash;
+    } catch {
+      return null;
+    }
+  }
+
+  const explicit = valid(
+    new URLSearchParams(window.location.search).get("next")
+  );
+
+  if (explicit) return explicit;
+
+  try {
+    const referrer = new URL(document.referrer);
+
+    if (referrer.origin === origin) {
+      const previous = valid(
+        referrer.pathname + referrer.search + referrer.hash
+      );
+
+      if (previous) return previous;
+    }
+  } catch {
+    // No usable referrer.
+  }
+
+  return "/admin";
+}
+
 const T = {
   eyebrow:
     "\u0410\u0414\u041c\u0418\u041d\u0418\u0421\u0422\u0420\u0410\u0426\u0418\u042f",
@@ -83,8 +144,12 @@ export default function AdminLoginPage() {
       return;
     }
 
-    window.location.href =
-      "/admin";
+    const target = adminReturnTarget();
+
+    document.cookie =
+      "sondi_auth_next=; path=/; max-age=0; samesite=lax";
+
+    window.location.href = target;
   }
 
   return (

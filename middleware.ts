@@ -211,6 +211,13 @@ export async function middleware(request: NextRequest) {
       !sondiIsPublicMapAsset
     );
 
+  const requiresAdminSession =
+    (
+      pathname === "/admin" ||
+      pathname.startsWith("/admin/")
+    ) &&
+    pathname.replace(/\/+$/, "") !== "/admin/login";
+
   const isEnglishPath = pathname === "/en" || pathname.startsWith("/en/");
 
   const isPublicPath =
@@ -267,8 +274,7 @@ export async function middleware(request: NextRequest) {
 let user = null;
 
 try {
-  const res = requiresSondiRegistration
-    ? await supabase.auth.getUser()
+  const res = (requiresSondiRegistration || requiresAdminSession) ? await supabase.auth.getUser()
     : await Promise.race([
     supabase.auth.getUser(),
     new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
@@ -280,13 +286,17 @@ try {
 } catch (e) {
   console.error("Middleware auth error:", e);
 }
-if (requiresSondiRegistration && !user) {
+if ((requiresSondiRegistration || requiresAdminSession) && !user) {
   const destination = request.nextUrl.clone();
-  destination.pathname = "/login";
+  destination.pathname = requiresAdminSession
+    ? "/admin/login"
+    : "/login";
   destination.search = "";
 
   const returnPath =
     request.nextUrl.pathname + request.nextUrl.search;
+
+  destination.searchParams.set("next", returnPath);
 
   const loginResponse = NextResponse.redirect(destination);
 
@@ -335,6 +345,12 @@ if (
   url.pathname = request.nextUrl.pathname.startsWith("/en")
     ? "/en/login"
     : "/login";
+
+  url.searchParams.set(
+    "next",
+    request.nextUrl.pathname + request.nextUrl.search
+  );
+
   return NextResponse.redirect(url);
 }
 // ако е логнат и отива към login → пращаме го в dashboard

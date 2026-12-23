@@ -1,6 +1,7 @@
 "use client";
 
 import { createClient } from "@/lib/supabase-browser";
+import { isSafeSondiAuthReturn } from "@/lib/sondi-safe-auth-return";
 
 type AndroidAuthBridge = {
   open: (url: string, state: string) => void;
@@ -15,7 +16,7 @@ function nativeBridge(): AndroidAuthBridge | undefined {
   ).SondiAndroidAuth;
 }
 
-export async function startAndroidGoogleLogin(): Promise<boolean> {
+export async function startAndroidGoogleLogin(returnTo = "/mobile?tab=profile"): Promise<boolean> {
 
   const bridge = nativeBridge();
 
@@ -61,7 +62,7 @@ export async function startAndroidGoogleLogin(): Promise<boolean> {
 
   document.cookie =
     "sondi_auth_next=" +
-    encodeURIComponent("/mobile?tab=profile") +
+    encodeURIComponent(isSafeSondiAuthReturn(returnTo) ? returnTo : "/mobile?tab=profile") +
     "; path=/; max-age=600; secure; samesite=lax";
 
   bridge.open(data.url, state);

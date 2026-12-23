@@ -75,6 +75,22 @@ const map = L.map("map", {
   preferCanvas:true
 }).setView([42.75,25.25],7);
 
+function reportSondiAgroView() {
+  const center = map.getCenter();
+
+  window.parent.postMessage({
+    type: "SONDI_AGRO_MAP_VIEW",
+    view: {
+      lat: center.lat,
+      lon: center.lng,
+      zoom: map.getZoom()
+    }
+  }, window.location.origin);
+}
+
+map.on("moveend zoomend", reportSondiAgroView);
+
+
 const standardMap = L.tileLayer(
   "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   {
@@ -346,7 +362,33 @@ window.addEventListener("message", function(event) {
     event.source !== window.parent
   ) return;
 
+  if (event.data?.type === "SONDI_AGRO_RESTORE_VIEW") {
+    const view = event.data.view;
+
+    if (
+      view &&
+      Number.isFinite(view.lat) &&
+      Number.isFinite(view.lon) &&
+      Number.isFinite(view.zoom) &&
+      Math.abs(view.lat) <= 90 &&
+      Math.abs(view.lon) <= 180 &&
+      view.zoom >= 1 &&
+      view.zoom <= 22
+    ) {
+      map.setView(
+        [view.lat, view.lon],
+        view.zoom,
+        {animate:false}
+      );
+
+      reportSondiAgroView();
+    }
+
+    return;
+  }
+
   if (event.data?.type === "SONDI_AGRO_PING") {
+    reportSondiAgroView();
     window.parent.postMessage(
       {type:"SONDI_AGRO_MAP_READY"},
       window.location.origin
@@ -403,12 +445,42 @@ window.addEventListener("message", function(event) {
 
   map.invalidateSize();
 
-  map.fitBounds(selected.getBounds(),{
-    padding:[40,40],
-    maxZoom:18
-  });
+  const restoredView = event.data.view;
 
-  selected.openPopup();
+  const validView =
+    restoredView &&
+    Number.isFinite(restoredView.lat) &&
+    Number.isFinite(restoredView.lon) &&
+    Number.isFinite(restoredView.zoom) &&
+    Math.abs(restoredView.lat) <= 90 &&
+    Math.abs(restoredView.lon) <= 180 &&
+    restoredView.zoom >= 1 &&
+    restoredView.zoom <= 22;
+
+  if (validView) {
+    map.setView(
+      [restoredView.lat, restoredView.lon],
+      restoredView.zoom,
+      {animate:false}
+    );
+
+    selected.openPopup();
+
+    map.setView(
+      [restoredView.lat, restoredView.lon],
+      restoredView.zoom,
+      {animate:false}
+    );
+  } else {
+    map.fitBounds(selected.getBounds(),{
+      padding:[40,40],
+      maxZoom:18
+    });
+
+    selected.openPopup();
+  }
+
+  reportSondiAgroView();
 
   window.parent.postMessage({
     type:"SONDI_AGRO_PARCEL_RENDERED",

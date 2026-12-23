@@ -1,6 +1,5 @@
 import {
   isSafeSondiAuthReturn,
-  isPrivateForumChatReturn,
   decodeSondiAuthReturnCookie
 } from "@/lib/sondi-safe-auth-return";
 
@@ -94,22 +93,36 @@ export async function GET(request: NextRequest) {
       "sondi_account_type"
     )?.value;
 
-  const next =
-    androidMode === "complete"
-      ? "/mobile?tab=profile"
-      :
-    (
-      isSafeSondiAuthReturn(nextParam)
-        ? nextParam
-        : decodeSondiAuthReturnCookie(nextCookie)
-    ) ||
-    "/explore";
+  function validReturn(value: unknown): value is string {
+    if (!isSafeSondiAuthReturn(value)) return false;
+
+    try {
+      const path = new URL(
+        decodeURIComponent(new URL(value, request.url).pathname),
+        request.url
+      ).pathname.replace(/\/+$/, "") || "/";
+
+      return !(
+        path === "/login" ||
+        path === "/register" ||
+        path === "/forgot-password" ||
+        path === "/reset-password" ||
+        path === "/admin/login" ||
+        path === "/auth" ||
+        path.startsWith("/auth/")
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  const cookieReturn = decodeSondiAuthReturnCookie(nextCookie);
 
   const safeNext =
-    isSafeSondiAuthReturn(next)
-      ? next
-      : "/explore";
-
+    [nextParam, cookieReturn].find(validReturn) ||
+    (androidMode === "complete"
+      ? "/mobile?tab=profile"
+      : "/explore");
   let response =
     NextResponse.redirect(
       new URL(
@@ -195,30 +208,7 @@ export async function GET(request: NextRequest) {
       } = await supabase.auth.getUser();
 
       if (user) {
-        const { data: adminRow } =
-          await supabase
-            .from("admin_users")
-            .select("user_id")
-            .eq("user_id", user.id)
-            .maybeSingle();
 
-        const mobileReturn =
-          safeNext === "/mobile" ||
-          safeNext.startsWith("/mobile?");
-
-        if (
-          adminRow &&
-          !mobileReturn &&
-          !isPrivateForumChatReturn(safeNext)
-        ) {
-          response.headers.set(
-            "location",
-            new URL(
-              "/admin/services",
-              request.url
-            ).toString()
-          );
-        }
 
         await supabase
           .from("user_profiles")

@@ -209,13 +209,39 @@ function DirectIrrigation633({cadnum}:{cadnum:string}){
 
 
 export default function AgroAnalysisBook({
-  cadnum,selected,selectionKey
+  cadnum,selected,selectionKey,authorizeAnalysis
 }:{
   cadnum:string;
   selected:boolean;
   selectionKey:string;
+  authorizeAnalysis?:()=>Promise<boolean>;
 }) {
   const [opened,setOpened]=useState(false);
+  const [checkingAuth,setCheckingAuth]=useState(false);
+  const activeSelection=useRef(selectionKey);
+  activeSelection.current=selectionKey;
+
+  async function openAnalysis(){
+    if(checkingAuth)return;
+
+    const requestedSelection=selectionKey;
+    setCheckingAuth(true);
+
+    try{
+      const allowed=authorizeAnalysis
+        ? await authorizeAnalysis()
+        : true;
+
+      if(
+        allowed &&
+        activeSelection.current===requestedSelection
+      ){
+        setOpened(true);
+      }
+    }finally{
+      setCheckingAuth(false);
+    }
+  }
   const [page,setPage]=useState(0);
   const body=useRef<HTMLDivElement>(null);
 
@@ -250,7 +276,9 @@ export default function AgroAnalysisBook({
 
       {!opened&&selected&&(
         <button
-          onClick={()=>setOpened(true)}
+          onClick={()=>void openAnalysis()}
+          disabled={checkingAuth}
+          aria-busy={checkingAuth}
           className="pointer-events-auto absolute bottom-6 left-1/2 flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-xl bg-[#247d87] px-5 py-3 font-semibold text-white shadow-xl"
         >
           <BookOpen size={20}/>

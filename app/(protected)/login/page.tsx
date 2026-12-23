@@ -3,8 +3,7 @@
 import SondiAuthBackground from "@/components/SondiAuthBackground";
 
 import {
-  isSafeSondiAuthReturn,
-  isPrivateForumChatReturn
+  isSafeSondiAuthReturn
 } from "@/lib/sondi-safe-auth-return";
 
 import {
@@ -72,51 +71,55 @@ export default function LoginPage() {
       }
     }
 
-    const explicitNext =
-      new URLSearchParams(
-        window.location.search
-      ).get("next");
+    function validReturn(value: unknown): value is string {
+      if (!isSafeSondiAuthReturn(value)) return false;
 
-    let target =
-      isPrivateForumChatReturn(explicitNext)
-        ? explicitNext
-        : readReturnCookie();
+      try {
+        const path = new URL(
+          value,
+          window.location.origin
+        ).pathname.replace(/\/+$/, "") || "/";
+
+        return !(
+          path === "/login" ||
+          path === "/register" ||
+          path === "/forgot-password" ||
+          path === "/reset-password" ||
+          path === "/admin/login" ||
+          path === "/auth" ||
+          path.startsWith("/auth/")
+        );
+      } catch {
+        return false;
+      }
+    }
+
+    const explicitNext = new URLSearchParams(
+      window.location.search
+    ).get("next");
+
+    const cookieNext = readReturnCookie();
+
+    let referrerNext = "";
 
     try {
-      if (!target && document.referrer) {
-        const referrer =
-          new URL(document.referrer);
+      if (document.referrer) {
+        const referrer = new URL(document.referrer);
 
-        if (
-          referrer.origin ===
-            window.location.origin &&
-          referrer.pathname !== "/login" &&
-          referrer.pathname !== "/register" &&
-          referrer.pathname !== "/forgot-password" &&
-          referrer.pathname !== "/reset-password" &&
-          referrer.pathname !== "/auth/callback"
-        ) {
-          target =
+        if (referrer.origin === window.location.origin) {
+          referrerNext =
             referrer.pathname +
             referrer.search +
             referrer.hash;
         }
       }
     } catch {
-      // Keep the previously stored destination.
+      // Ignore invalid referrers.
     }
 
-    if (
-      !isSafeSondiAuthReturn(target) ||
-      target === "/login" ||
-      target === "/register" ||
-      target === "/forgot-password" ||
-      target === "/reset-password" ||
-      target.startsWith("/auth/callback")
-    ) {
-      target = "/explore";
-    }
-
+    const target =
+      [explicitNext, cookieNext, referrerNext]
+        .find(validReturn) || "/explore";
     setReturnTo(target);
 
     document.cookie =
@@ -196,22 +199,13 @@ export default function LoginPage() {
     document.cookie =
       "sondi_auth_next=; path=/; max-age=0; samesite=lax";
 
-    const mobileReturn =
-      returnTo === "/mobile" ||
-      returnTo.startsWith("/mobile?");
-
-    window.location.href =
-      isAdmin &&
-      !mobileReturn &&
-      !isPrivateForumChatReturn(returnTo)
-        ? "/admin"
-        : returnTo;
+    window.location.href = returnTo;
   }
 
   async function loginWithGoogle() {
 
     try {
-      if (await startAndroidGoogleLogin()) {
+      if (await startAndroidGoogleLogin(returnTo)) {
         return;
       }
     } catch {
@@ -402,12 +396,7 @@ export default function LoginPage() {
           {T.newUser}
           {" "}
           <a
-            href={
-              isPrivateForumChatReturn(returnTo)
-                ? "/register?next=" +
-                  encodeURIComponent(returnTo)
-                : "/register"
-            }
+            href={"/register?next=" + encodeURIComponent(returnTo)}
             className="font-bold text-[#167454]"
           >
             {T.register}
