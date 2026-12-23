@@ -1,4 +1,6 @@
 "use client";
+import { agroReference, agroReferenceLabel } from "@/lib/agro/parcel-reference";
+
 import {useEffect,useRef,useState} from "react";
 import AgroIrrigationPanel from "./AgroIrrigationPanel";
 import AgroAlertsPanel from "./AgroAlertsPanel";
@@ -8,8 +10,8 @@ type Field={id:string,name:string,cadnum:string|null,feature_id:number|null,geom
 type Signal={count:number,start:string,end:string,cycle:string};
 const fmt=(x:number)=>x.toLocaleString("bg-BG",{maximumFractionDigits:2});
 const date=(v:string)=>v.split("-").reverse().join(".");
-const cad=(f:Field)=>f.geometry_source==="CADASTRE"&&f.cadnum?f.cadnum:"";
-const key=(f:Field)=>cad(f)?"c"+cad(f):f.feature_id?"f"+f.feature_id:"i"+f.id;
+const cad=(f:Field)=>agroReference(f);
+const key=(f:Field)=>f.geometry_source==="CADASTRE"&&f.cadnum?"c"+f.cadnum:f.feature_id?"f"+f.feature_id:"i"+f.id;
 const btn="rounded-lg border border-[#98cbd0] bg-white px-3 py-2 text-sm text-[#176b76] disabled:opacity-50";
 const today=()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Sofia"});
 
@@ -172,13 +174,13 @@ export default function AgroFarm62<T extends Field>({select}:{select:(f:T)=>void
  {active?<><button type="button" className={btn} onClick={()=>choose(null)}>← Всички имоти</button>
  {cad(active)?<><div className="flex flex-wrap gap-2">{["Обобщение","Напояване","Предупреждения"].map((t,i)=><button type="button" key={t} className={btn} disabled={tab===[9,6,8][i]} onClick={()=>show([9,6,8][i])}>{t}</button>)}</div>
  {tab===6?<PlanContext.Provider value={p=>remember(active,p)}><p>Настройте културата и режима. Запазете избрания разчет при резултатите.</p><FarmDefaults634.Provider value={plans[active.id]??null}><AgroIrrigationPanel key={active.id} cadnum={cad(active)}/></FarmDefaults634.Provider></PlanContext.Provider>:tab===8?<AgroAlertsPanel key={active.id} cadnum={cad(active)}/>:<AgroSummary56 cadnum={cad(active)} go={n=>{if(n===6||n===8)show(n);else{select(active);close()}}}/>}</>:<>
- <p>За тази площ няма кадастрален номер. Можете да запишете култура и фаза без автоматична прогноза.</p>
+ <p>За ръчно очертана площ можете да запишете култура и фаза. Автоматичната прогноза за такива площи предстои.</p>
  <label className="block">Култура <input className={btn} maxLength={70} value={crop} onChange={e=>setCrop(e.target.value)}/></label>
  <label className="block">Фаза <input className={btn} maxLength={70} value={stage} onChange={e=>setStage(e.target.value)}/></label>
  <button className={btn} type="button" disabled={!crop.trim()||!stage.trim()} onClick={()=>remember(active,{crop,stage,water:null,start:"",end:"",cycle:""})}>Запази</button></>}</>:owner&&<>
  <div className="grid gap-3 sm:grid-cols-3">{[["Отделни площи",unique.length],["Сбор на площите",fmt(unique.reduce((a,f)=>a+f.area_m2,0)/1000)+" дка"],["Със сигнали",valid.length?valid.filter(s=>s.count>0).length+" от "+valid.length:"Без проверка"]].map(([k,v])=><div key={k} className="rounded-xl bg-[#e6f4f2] p-4">{k}<strong className="block text-xl text-[#176b76]">{v}</strong></div>)}</div>
  <p className="text-xs">Повторен номер или идентификатор се брои веднъж. Очертаните площи се сумират поотделно. Припокриванията не са извадени.</p>
- <section className="rounded-xl border p-3"><strong>Планирана вода за изпомпване · {planned} от {cadastral.length} кадастрални имота</strong>
+ <section className="rounded-xl border p-3"><strong>Планирана вода за изпомпване · {planned} от {cadastral.length} имота и земеделски площи</strong>
  {[...groups].map(([id,g])=><p key={id}>{id} · {g.n} бр. · <strong>{fmt(g.sum)} м³</strong></p>)}
  <p className="mt-2 text-xs text-slate-600">
  Плановете се съхраняват в личния ви профил.
@@ -194,7 +196,7 @@ export default function AgroFarm62<T extends Field>({select}:{select:(f:T)=>void
  const c=cad(f),p=plans[f.id],s=signals[c];
  return <article className="space-y-2 rounded-xl border border-[#c9dce0] p-4" key={f.id}>
  <strong className="text-base text-[#176b76]">{f.name} · {fmt(f.area_m2/1000)} дка</strong>
- <p>{c||"Без кадастрален номер"} {p?" · "+p.crop+" · "+p.stage:" · Няма записана култура"}</p>
+ <p>{agroReferenceLabel(c)||"Ръчно очертана площ"} {p?" · "+p.crop+" · "+p.stage:" · Няма записана култура"}</p>
  {p&&p.water!==null&&(
  <div className="mt-3 space-y-2 rounded-xl bg-[#edf8f5] p-4">
 

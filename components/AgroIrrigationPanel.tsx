@@ -1,4 +1,6 @@
 "use client";
+import { agroReference } from "@/lib/agro/parcel-reference";
+
 import {SavePlan62,FarmDefaults634,type Plan} from "./FarmPlan62";
 import {AgroCropPublisher493} from "./AgroCropSummary493";
 
@@ -137,8 +139,7 @@ function RestorePlan634({
 
        for(const item of obj.items){
          if(
-           item.geometry_source==="CADASTRE"&&
-           item.cadnum===cadnum
+           agroReference(item)===cadnum
          ){
            matches++;
            found=obj.farmPlans?.[item.id]??null;
@@ -2547,7 +2548,7 @@ export default function AgroIrrigationPanel({cadnum}:{
 
       {!cadnum&&(
         <p className="text-sm text-slate-500">
-          Изберете кадастрален имот.
+          Изберете земеделска площ или кадастрален имот.
         </p>
       )}
 

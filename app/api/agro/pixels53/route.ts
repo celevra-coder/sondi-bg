@@ -1,3 +1,4 @@
+import { validAgroReference } from "@/lib/agro/parcel-reference";
 import {
   agroBackendFetch,
   agroProductionEnabled,
@@ -18,7 +19,7 @@ export async function GET(req:Request){
      req.headers.get("x-sondi-map")!=="53"||req.headers.get("sec-fetch-site")!=="same-origin")
     return reply({error:"LOCAL_ONLY"},403);
   const id=u.searchParams.get("id")||"",date=u.searchParams.get("date")||"";
-  if(!/^\d{5}(?:\.\d{1,10}){2}$/.test(id)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return reply({error:"INPUT"},400);
+  if(!validAgroReference(id)||!/^\d{4}-\d{2}-\d{2}$/.test(date))return reply({error:"INPUT"},400);
   
   if (agroProductionEnabled()) {
     if (!(await agroUserAuthorized())) {

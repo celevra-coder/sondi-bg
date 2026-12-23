@@ -1,3 +1,4 @@
+import { validAgroReference } from "@/lib/agro/parcel-reference";
 import {
   agroBackendFetch,
   agroProductionEnabled,
@@ -14,7 +15,7 @@ export async function GET(req:Request){
  if((!agroProductionEnabled() &&
       (process.env.NODE_ENV!=="development" ||
        !["localhost","127.0.0.1"].includes(u.hostname))) ||req.headers.get("sec-fetch-site")!=="same-origin"||req.headers.get("x-sondi-summary")!=="56")return reply(403);
- if(!/^\d{5}(?:\.\d{1,10}){2}$/.test(cadnum))return reply(400);
+ if(!validAgroReference(cadnum))return reply(400);
  try{
  
  let history;

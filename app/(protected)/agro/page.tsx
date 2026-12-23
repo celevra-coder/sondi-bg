@@ -1,4 +1,6 @@
 "use client";
+import { agroReference } from "@/lib/agro/parcel-reference";
+
 
 import { useState, useRef, useEffect } from "react";
 import AgroSavedParcels from "@/components/AgroSavedParcels";
@@ -370,11 +372,7 @@ export default function AgroPage() {
               className="h-[65vh] min-h-[480px] w-full border-0 lg:sticky lg:top-4 lg:h-[80vh]"
             />
             <AgroAnalysisBook
-              cadnum={
-                parcel && parcel.is_cadastral_parcel !== false
-                  ? parcel.cadnum
-                  : ""
-              }
+              cadnum={agroReference(parcel)}
               selected={Boolean(parcel)}
               selectionKey={parcel ? JSON.stringify(parcel.geometry) : ""}
             />

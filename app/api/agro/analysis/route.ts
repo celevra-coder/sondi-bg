@@ -1,3 +1,4 @@
+import { validAgroReference } from "@/lib/agro/parcel-reference";
 import {
   agroBackendFetch,
   agroProductionEnabled,
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
   const section =
     request.nextUrl.searchParams.get("section") ?? "";
 
-  if (!/^\d{5}(?:\.\d{1,10}){2}$/.test(cadnum)) {
+  if (!validAgroReference(cadnum)) {
     return reply({status:"INVALID_CADNUM"},400);
   }
 

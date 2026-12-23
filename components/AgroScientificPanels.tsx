@@ -1,4 +1,6 @@
 "use client";
+import { agroReferenceLabel } from "@/lib/agro/parcel-reference";
+
 
 import { useState, useRef, useEffect } from "react";
 import type { ReactNode } from "react";
@@ -1351,7 +1353,7 @@ function ScientificCard({
       {data && expanded && (
         <div className="mt-4 space-y-3">
           <div className="text-xs font-medium text-[#176b76]">
-            Анализ за кадастрален имот {cadnum}
+            {"Анализ за "+(cadnum.startsWith("AGRO2025_") ? agroReferenceLabel(cadnum) : "кадастрален имот "+cadnum)}
           </div>
 
           {section==="soil"

@@ -1,4 +1,6 @@
 "use client";
+import { agroReferenceLabel, agroReference } from "@/lib/agro/parcel-reference";
+
 import {PlanContext,type Plan} from "./FarmPlan62";
 import AgroSummary56 from "./AgroSummary56";
 
@@ -44,7 +46,7 @@ function DirectIrrigation633({cadnum}:{cadnum:string}){
 
   try{
    if(!cadnum){
-    throw Error("Изберете кадастрален имот.");
+    throw Error("Изберете земеделска площ или кадастрален имот.");
    }
 
    let page=0;
@@ -90,8 +92,7 @@ function DirectIrrigation633({cadnum}:{cadnum:string}){
 
      seen.add(item.id);
 
-     if(item.cadnum===cadnum&&
-        item.geometry_source==="CADASTRE"){
+     if(agroReference(item)===cadnum){
       matches.push({
        id:item.id,
        name:item.name,
@@ -268,7 +269,7 @@ export default function AgroAnalysisBook({
                     SONDI AGRO
                   </div>
                   <div className="text-xs text-slate-500">
-                    {cadnum||"Избрана земеделска площ"}
+                    {agroReferenceLabel(cadnum)||"Избрана земеделска площ"}
                   </div>
                 </div>
 

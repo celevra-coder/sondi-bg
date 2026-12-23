@@ -1,4 +1,6 @@
 "use client";
+import { validAgroReference } from "@/lib/agro/parcel-reference";
+
 import {useEffect,useState} from "react";
 type Row=Record<string,unknown>;
 const obj=(x:unknown):Row=>x&&typeof x==="object"&&!Array.isArray(x)?x as Row:{};
@@ -23,7 +25,7 @@ export default function AgroSummary56({cadnum,go}:{cadnum:string,go:(page:number
  const [results,save]=useState<Record<string,Row|null>>({});
  const [version,refresh]=useState(0);
  const [today,setDay]=useState(()=>new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Sofia"}));
- const valid=/^\d{5}(?:\.\d{1,10}){2}$/.test(cadnum);
+ const valid=validAgroReference(cadnum);
  useEffect(()=>{
    if(!valid)return;
    const ctrl=new AbortController();
@@ -54,7 +56,7 @@ export default function AgroSummary56({cadnum,go}:{cadnum:string,go:(page:number
    const timer=window.setTimeout(()=>{void load("snapshot");void (async()=>{for(const k of sections.slice(0,3)){if(ctrl.signal.aborted)return;await load(k)}})()},50);
    return ()=>{ctrl.abort();clearTimeout(timer);clearInterval(clock)};
  },[cadnum,version,valid]);
- if(!valid)return <p>Изберете имот с кадастрален номер за обобщен анализ.</p>;
+ if(!valid)return <p>Изберете земеделска площ от картата или имот по кадастрален номер.</p>;
  const w=weather(obj(results.operational),today);
  const profiles=obj(results.soil?.aggregate_profiles);
  const caps=["0-30cm","0-60cm","0-100cm"].map(k=>obj(obj(obj(profiles[k]).water_capacity).awc_33_mm));
