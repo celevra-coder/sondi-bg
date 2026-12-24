@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import fs from "node:fs";
 import path from "node:path";
+import { getPublicBoreholeSlugs } from "@/lib/sondi-public-boreholes";
 
 const BASE_URL = "https://www.sondi.bg";
 
@@ -110,6 +111,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Forum categories and topics use /forum/sitemap.xml.
 
   return [
+    ...getPublicBoreholeSlugs().map((slug) => ({
+      url: `${BASE_URL}/boreholes/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     ...staticEntries.filter((entry) => {
       const path = new URL(entry.url).pathname;
       return path !== "/forum" && !path.startsWith("/forum/");

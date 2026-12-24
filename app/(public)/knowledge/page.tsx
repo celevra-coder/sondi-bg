@@ -7,6 +7,7 @@ export const metadata = withSondiPageMetadata({
 }, "/knowledge");
 
 import Link from "next/link";
+import { getPublicBoreholes } from "@/lib/sondi-public-boreholes";
 
 const sections = [
   {
@@ -61,6 +62,7 @@ const sections = [
 ];
 
 export default function KnowledgePage() {
+  const boreholeCount = getPublicBoreholes().length;
   return (
     <main className="min-h-screen bg-white">
       <section className="bg-[#e5f5f8]">
@@ -123,6 +125,45 @@ export default function KnowledgePage() {
               </div>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-[1320px] px-7 pb-20 lg:px-10">
+        <div className="mb-10">
+          <div className="text-xs uppercase tracking-[0.24em] text-[#6595a0]">
+            Научни данни
+          </div>
+
+          <h2 className="mt-3 text-3xl font-semibold tracking-[-0.035em] text-[#153943]">
+            Научни регистри
+          </h2>
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <Link
+            href="/boreholes"
+            className="group min-h-[230px] border border-[#dce9ec] bg-white p-7 transition hover:-translate-y-1 hover:border-[#9fcbd5] hover:shadow-[0_18px_50px_rgba(28,85,99,.08)]"
+          >
+            <div className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#6b9aa5]">
+              {boreholeCount.toLocaleString("bg-BG")} документални профила
+            </div>
+
+            <h3 className="mt-5 text-2xl font-semibold tracking-[-0.03em] text-[#173d47]">
+              Документални сондажи
+            </h3>
+
+            <p className="mt-4 text-sm leading-6 text-[#6b8187]">
+              Реални сондажни профили, литоложки колонки,
+              геоложки характеристики и първични документални източници.
+            </p>
+
+            <div className="mt-7 text-sm font-medium text-[#257589]">
+              Отвори регистъра
+              <span className="ml-2 inline-block transition group-hover:translate-x-1">
+                →
+              </span>
+            </div>
+          </Link>
         </div>
       </section>
 
