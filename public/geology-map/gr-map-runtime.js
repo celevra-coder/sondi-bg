@@ -61151,6 +61151,9 @@ function render(data) {
 
 
       if (!selected || busy) return;
+const analyzedLocation = {
+    ...selected
+};
 
 
 
@@ -64825,7 +64828,7 @@ function render(data) {
 
 
 
-            body: JSON.stringify({ ...selected, analysis_focus: focus })
+            body: JSON.stringify({ ...analyzedLocation, analysis_focus: focus })
 
 
 
@@ -68122,7 +68125,36 @@ if (data.analysis_focus === "THERMAL") {
 
 
 
-        status.textContent = data.assessment
+        /* SONDI_GR_REPORT_NEARBY_V1 */
+if (data.assessment &&
+    window.SondiGreekNearbyDropdown?.mount) {
+    try {
+        const nearby = window.SondiGreekNearbyDropdown.mount(
+            result,
+            map,
+            analyzedLocation.latitude,
+            analyzedLocation.longitude
+        );
+
+        if (nearby) {
+            const description = document.createElement("small");
+            description.style.cssText =
+                "display:block;margin:6px 0;color:#526777;";
+            description.textContent =
+                "Καταγεγραμμένες γεωτρήσεις γύρω από " +
+                "το σημείο της ανάλυσης. " +
+                "Επιλέξτε μία γεώτρηση για το τεχνικό δελτίο " +
+                "και τη θέση της στον χάρτη.";
+            nearby.insertBefore(
+                description,
+                nearby.children[1] || null
+            );
+        }
+    } catch (error) {
+        console.error("SONDI_GR_REPORT_NEARBY", error);
+    }
+}
+status.textContent = data.assessment
 
 
 
@@ -144368,592 +144400,13 @@ window.SondiGreekPassport = {
 
 
 
-            const depthField = [
 
+value.textContent =
+    window.SondiGreekTechnicalUnits.format(
+        field, referenceId
+    );
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-              "depth_m",
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-              "welldrilingdepth",
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-              "depth"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ].includes(field.key);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            value.textContent =
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-              depthField && Number(field.value) <= 0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                ? "\u2014"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-                : String(field.value);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            if (
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-              depthField &&
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-              Number(field.value) > 0
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            ) value.textContent += " m";
-            const technicalKey =
-                String(field.key || "").toLowerCase();
-
-            if ([
-                "supplyofwater",
-                "yield",
-                "borediameter",
-                "pipediameter"
-            ].includes(technicalKey)) {
-                if (field.unit &&
-                    String(field.unit).trim()) {
-                    value.textContent +=
-                        " " + String(field.unit);
-                } else {
-                    value.textContent +=
-                        " (μη επιβεβαιωμένη μονάδα)";
-                }
-            }
-
-            if (depthField &&
-                Number(field.value) <= 0) {
-                value.textContent =
-                    "Μη διαθέσιμο";
-            }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-            label.style.cssText =
+label.style.cssText =
 
 
 
@@ -145339,6 +144792,18 @@ window.SondiGreekPassport = {
 
 
           result.append(table);
+
+const unitNote = document.createElement("small");
+unitNote.style.cssText =
+    "display:block;margin:10px 0;color:#526777;";
+unitNote.textContent =
+    "* Ενδεικτικές μονάδες βάσει τεχνικών " +
+    "και στατιστικών στοιχείων. " +
+    "Οι αρχικές αριθμητικές τιμές διατηρούνται.";
+if (table.textContent.includes("*")) {
+    result.append(unitNote);
+}
+
 
 
 
@@ -299068,10 +298533,14 @@ const rightLayerControl = L.control.layers(
                                   Number(f.value) > 0
                               );
 
-                              job.yieldLine.textContent = field
-                                  ? "Παροχή: " + String(field.value) +
-                                    " (μη επιβεβαιωμένη μονάδα)"
-                                  : "Παροχή: Δεν υπάρχουν στοιχεία";
+
+job.yieldLine.textContent = field
+    ? "Παροχή: " +
+        window.SondiGreekTechnicalUnits.format(
+            field, job.id
+        )
+    : "Παροχή: Δεν υπάρχουν στοιχεία";
+
 
                           } catch (error) {
                               if (!active()) break;
@@ -490672,6 +490141,25 @@ window.SondiGreekWaterbodyResult = {
         L.DomEvent.disableClickPropagation(box);
         L.DomEvent.disableScrollPropagation(box);
 
+        /* SONDI_GR_SELECTION_NEARBY_V1 */
+        if (window.SondiGreekNearbyDropdown?.mount) {
+            const nearby = window.SondiGreekNearbyDropdown.mount(
+                box, map, point.lat, point.lng
+            );
+
+            if (nearby) {
+                nearby.addEventListener("toggle", () => {
+                    requestAnimationFrame(() => {
+                        const popup = map._popup;
+
+                        if (popup?.getContent() === box) {
+                            popup.update();
+                        }
+                    });
+                });
+            }
+        }
+
         return box;
     }
 
@@ -493647,4 +493135,520 @@ window.SondiGreekWaterbodyResult = {
     }
 
     ready();
+})();
+
+
+/* SONDI_GR_TECHNICAL_UNITS_V1 */
+window.SondiGreekTechnicalUnits = {
+    format(field, referenceId) {
+        const key = String(field.key || "").toLowerCase();
+        const raw = field.value;
+        const text = String(raw ?? "").trim();
+        const n = Number(raw);
+        const samy = String(referenceId || "").startsWith("GR:SAMY:");
+        const unknown = " (μη επιβεβαιωμένη μονάδα)";
+        const inferred = "*";
+
+        if (!text) return "Μη διαθέσιμο";
+
+        if (["depth_m", "welldrilingdepth", "depth"].includes(key)) {
+            if (!Number.isFinite(n) || n <= 0) {
+                return "Μη διαθέσιμο";
+            }
+            return text + " " + (field.unit || "m");
+        }
+
+        if (field.unit && String(field.unit).trim()) {
+            return text + " " + String(field.unit);
+        }
+
+        if (key === "temperature_c") {
+            return text + " °C";
+        }
+
+        /* SONDI_GR_SOURCE_UNITS_V2 */
+        const emges = String(referenceId || "")
+            .startsWith("GR:EMGES:");
+
+        if (emges) {
+            if (key === "averageprovision") {
+                return text + unknown;
+            }
+
+            if (["tempexit","tempmaxdepth"].includes(key)) {
+                return Number.isFinite(n)
+                    ? text + " °C" + inferred
+                    : text + unknown;
+            }
+
+            if (key === "pipediameter") {
+                if (/^\d+(?:[.,]\d+)?(?:\s+\d+\/\d+)?\s*["″]$/.test(text)) {
+                    return text;
+                }
+
+                if (Number.isFinite(n) && n > 0 && n <= 48) {
+                    return text + " in" + inferred;
+                }
+
+                return text + " (έλεγχος αρχικής τιμής)";
+            }
+
+            if (key === "elevation") {
+                return Number.isFinite(n)
+                    ? text + " m" + inferred
+                    : text + unknown;
+            }
+        }
+        if (key === "ph") {
+            return text;
+        }
+
+        if (samy) {
+            if (key === "supplyofwater") {
+                if (!Number.isFinite(n) || n <= 0) {
+                    return text + unknown;
+                }
+                return text + " m³/h" + inferred;
+            }
+
+            if (["borediameter", "pipediameter"].includes(key)) {
+                if (!Number.isFinite(n) || n <= 0 || n > 48) {
+                    return text + " (έλεγχος αρχικής τιμής)";
+                }
+                return text + " in" + inferred;
+            }
+
+            if (key === "watertemperature") {
+                return text + " °C" + inferred;
+            }
+
+            if (key === "pumpinghoursday") {
+                return n >= 0 && n <= 24
+                    ? text + " h/ημέρα"
+                    : text + " (έλεγχος αρχικής τιμής)";
+            }
+
+            if (key === "pumpingmonthsyear") {
+                return n >= 0 && n <= 12
+                    ? text + " μήνες/έτος"
+                    : text + " (έλεγχος αρχικής τιμής)";
+            }
+        }
+
+        if ([
+            "supplyofwater", "yield",
+            "borediameter", "pipediameter",
+            "watertemperature", "tempwater",
+            "groundwaterlevel", "waterlevel",
+            "calmlevel", "dynamiclevel",
+            "dynamicwaterlevel", "conductivity",
+            "horsepower", "placementdepth"
+        ].includes(key)) {
+            return text + unknown;
+        }
+
+        return text;
+    }
+};
+
+/* SONDI_GR_NEARBY_DROPDOWN_V1 */
+(function () {
+    "use strict";
+
+    const highlights = new WeakMap();
+
+    function openPassport(map, record) {
+        const lat = Number(record.latitude);
+        const lon = Number(record.longitude);
+
+        if (!Number.isFinite(lat) ||
+            !Number.isFinite(lon) ||
+            lat < 32 || lat > 44 ||
+            lon < 18 || lon > 31) {
+            throw new Error("INVALID_BOREHOLE_COORDINATES");
+        }
+
+        if (!window.SondiGreekPassport?.attach) {
+            throw new Error("PASSPORT_MODULE_UNAVAILABLE");
+        }
+
+        const point = L.circleMarker([lat, lon], {
+            radius:10,
+            color:"#ffffff",
+            weight:3,
+            fillColor:"#008cff",
+            fillOpacity:1,
+            bubblingMouseEvents:false
+        });
+
+        window.SondiGreekPassport.attach(
+            point, record.reference_id
+        );
+
+        if (!point._sondiPassportAttached) {
+            throw new Error("PASSPORT_ATTACH_FAILED");
+        }
+
+        const previous = highlights.get(map);
+        if (previous) map.removeLayer(previous);
+
+        document.getElementById(
+            "sondi-gr-close-analysis"
+        )?.click();
+
+        const menu = document.querySelector(
+            ".panel.sondi-gr-menu-open"
+        );
+
+        if (menu) {
+            document.getElementById(
+                "sondi-gr-menu-close-v5"
+            )?.click();
+        }
+
+        map.closePopup();
+
+        point.addTo(map);
+        point.bringToFront();
+        highlights.set(map, point);
+
+        requestAnimationFrame(() => {
+            map.invalidateSize({pan:false});
+
+            map.setView(
+                [lat, lon],
+                Math.max(map.getZoom(), 16),
+                {animate:false}
+            );
+
+            point.fire("click", {
+                latlng:point.getLatLng()
+            }, false);
+        });
+    }
+
+    function mount(parent, map, latitude, longitude) {
+        if (!parent || !map) return;
+
+        const lat = Number(latitude);
+        const lon = Number(longitude);
+
+        if (!Number.isFinite(lat) ||
+            !Number.isFinite(lon)) return;
+
+        const previous = parent.querySelector(
+            ":scope > [data-gr-nearby-dropdown]"
+        );
+
+        const key = lat.toFixed(7) + "," + lon.toFixed(7);
+
+        if (previous?.dataset.grNearbyDropdown === key) {
+            return previous;
+        }
+
+        previous?.remove();
+
+        const details = document.createElement("details");
+        details.dataset.grNearbyDropdown = key;
+
+        details.style.cssText =
+            "margin:12px 0;padding:10px;" +
+            "border:1px solid #438d9e;" +
+            "border-radius:10px;background:#f0f9fc;" +
+            "color:#123e5b;box-sizing:border-box;";
+
+        const title = document.createElement("summary");
+        title.textContent = "Κοντινές γεωτρήσεις";
+        title.style.cssText =
+            "cursor:pointer;font-weight:700;" +
+            "min-height:36px;padding:8px 0;";
+
+        const body = document.createElement("div");
+        body.style.cssText =
+            "display:grid;gap:8px;" +
+            "max-height:320px;overflow-y:auto;";
+
+        details.append(title, body);
+        parent.append(details);
+
+        L.DomEvent.disableClickPropagation(details);
+        L.DomEvent.disableScrollPropagation(details);
+
+        let loaded = false;
+        let loading = false;
+
+        /* SONDI_GR_DROPDOWN_YIELD_V1 */
+        const jobs = new Map();
+        let processing = false;
+
+        async function processYields() {
+            if (processing) return;
+            processing = true;
+
+            try {
+                while (details.isConnected && details.open) {
+                    const job = [...jobs.values()].find(
+                        j => j.visible && !j.started
+                    );
+
+                    if (!job) break;
+
+                    job.started = true;
+
+                    const controller = new AbortController();
+                    const timeout = setTimeout(
+                        () => controller.abort(), 20000
+                    );
+
+                    try {
+                        const response = await fetch(
+                            "/api/gr/passport?id=" +
+                            encodeURIComponent(job.id),
+                            {
+                                cache:"no-store",
+                                signal:controller.signal
+                            }
+                        );
+
+                        if (!response.ok) {
+                            throw new Error("PASSPORT_HTTP_ERROR");
+                        }
+
+                        const data = await response.json();
+
+                        if (data.country !== "GR" ||
+                            data.reference_id !== job.id ||
+                            !Array.isArray(data.fields)) {
+                            throw new Error("INVALID_PASSPORT");
+                        }
+
+                        if (!details.isConnected) break;
+
+                        const field = data.fields.find(f =>
+                            ["supplyofwater","yield","averageprovision"].includes(
+                                String(f.key || "").toLowerCase()
+                            ) &&
+                            Number.isFinite(Number(f.value)) &&
+                            Number(f.value) > 0
+                        );
+
+                        job.line.textContent = field
+                            ? "Παροχή: " +
+                                window.SondiGreekTechnicalUnits.format(
+                                    field, job.id
+                                )
+                            : "Παροχή: Δεν υπάρχουν στοιχεία";
+
+                    } catch (error) {
+                        job.line.textContent =
+                            "Παροχή: Μη διαθέσιμη";
+                    } finally {
+                        clearTimeout(timeout);
+                    }
+                }
+            } finally {
+                processing = false;
+            }
+        }
+
+        const observer =
+            typeof IntersectionObserver === "function"
+            ? new IntersectionObserver(entries => {
+                if (!details.isConnected) {
+                    observer.disconnect();
+                    return;
+                }
+
+                for (const entry of entries) {
+                    const job = jobs.get(entry.target);
+                    if (job) job.visible = entry.isIntersecting;
+                }
+
+                processYields();
+            }, {
+                root:body,
+                rootMargin:"80px",
+                threshold:0
+            })
+            : null;
+
+        details.addEventListener("toggle", () => {
+            if (details.open) processYields();
+        });
+
+
+        async function load() {
+            if (!details.open || loaded || loading) return;
+
+            loading = true;
+            body.textContent = "Αναζήτηση γεωτρήσεων...";
+
+            try {
+                const query = new URLSearchParams({
+                    lat:String(lat),
+                    lon:String(lon),
+                    mode:"nearby"
+                });
+
+                const response = await fetch(
+                    "/api/gr/context?" + query,
+                    {cache:"no-store"}
+                );
+
+                if (!response.ok) {
+                    throw new Error("NEARBY_HTTP_ERROR");
+                }
+
+                const data = await response.json();
+
+                if (data.status !== "OK" ||
+                    data.country !== "GR" ||
+                    !Array.isArray(data.references)) {
+                    throw new Error("INVALID_NEARBY_RESPONSE");
+                }
+
+                if (!details.isConnected) return;
+
+                const seen = new Set();
+
+                const records = data.references
+                    .filter(r =>
+                        /^GR:(SAMY|G_KPS|EMGES|DIPYN|MINERAL_SPRINGS):[0-9]+$/
+                            .test(r.reference_id || "") &&
+                        r.country === "GR" &&
+                        ["BOREHOLE","BOREHOLE_CANDIDATE"]
+                            .includes(r.point_category) &&
+                        r.latitude != null &&
+                        r.longitude != null &&
+                        Number.isFinite(Number(r.latitude)) &&
+                        Number.isFinite(Number(r.longitude)) &&
+                        r.distance_m != null &&
+                        Number.isFinite(Number(r.distance_m)) &&
+                        Number(r.distance_m) >= 0
+                    )
+                    .sort((a,b) =>
+                        Number(a.distance_m) -
+                        Number(b.distance_m)
+                    )
+                    .filter(r => {
+                        if (seen.has(r.reference_id)) return false;
+                        seen.add(r.reference_id);
+                        return true;
+                    })
+                    .slice(0,30);
+
+                title.textContent =
+                    "Κοντινές γεωτρήσεις (" +
+                    records.length + ")";
+
+                body.replaceChildren();
+
+                const note = document.createElement("small");
+                note.textContent =
+                    "Ακτίνα 10 km. Ταξινόμηση κατά απόσταση.";
+                body.append(note);
+
+                if (!records.length) {
+                    body.append(
+                        "Δεν βρέθηκαν καταγεγραμμένες γεωτρήσεις."
+                    );
+                }
+
+                records.forEach((record,index) => {
+                    const button = document.createElement("button");
+                    button.type = "button";
+
+                    button.style.cssText =
+                        "display:block;width:100%;" +
+                        "min-height:58px;padding:10px;" +
+                        "text-align:left;background:#fff;" +
+                        "color:#123e5b;border:1px solid #9cc6d4;" +
+                        "border-radius:8px;cursor:pointer;";
+
+                    const distance = Number(record.distance_m);
+                    const depth = Number(record.total_depth_raw);
+
+                    const heading = document.createElement("strong");
+                    heading.textContent =
+                        (index + 1) + ". " + record.reference_id;
+
+                    const info = document.createElement("div");
+
+                    info.textContent =
+                        "Απόσταση: " +
+                        (distance < 1000
+                            ? Math.round(distance) + " m"
+                            : (distance/1000).toFixed(2) + " km") +
+                        " | Βάθος: " +
+                        (Number.isFinite(depth) && depth > 0
+                            ? depth + " m"
+                            : "Μη διαθέσιμο");
+
+                    const yieldLine = document.createElement("div");
+
+                    yieldLine.textContent =
+                        "Παροχή: Αναμονή...";
+
+                    yieldLine.style.cssText =
+                        "font-size:12px;margin-top:4px;" +
+                        "color:#087e94;font-weight:600;";
+
+                    button.append(heading,info,yieldLine);
+
+                    button.addEventListener("click", event => {
+                        event.preventDefault();
+                        event.stopPropagation();
+
+                        try {
+                            openPassport(map,record);
+                        } catch (error) {
+                            console.error("SONDI_GR_NEARBY_OPEN",error);
+                            button.textContent =
+                                "Αδυναμία ανοίγματος τεχνικού δελτίου";
+                        }
+                    });
+
+                    body.append(button);
+
+                    jobs.set(button, {
+                        id:record.reference_id,
+                        line:yieldLine,
+                        visible:!observer,
+                        started:false
+                    });
+
+                    if (observer) observer.observe(button);
+                });
+
+                const unitsNote = document.createElement("small");
+                unitsNote.textContent =
+                    "* Ενδεικτικές μονάδες. " +
+                    "Οι παροχές αφορούν καταγεγραμμένες γεωτρήσεις " +
+                    "και όχι πρόβλεψη για το επιλεγμένο σημείο.";
+
+                unitsNote.style.cssText =
+                    "color:#526777;font-size:11px;";
+
+                body.append(unitsNote);
+
+                loaded = true;
+                processYields();
+
+            } catch (error) {
+                body.textContent =
+                    "Αδυναμία ανάκτησης. Κλείστε και ανοίξτε ξανά.";
+                console.error("SONDI_GR_NEARBY_DROPDOWN",error);
+            } finally {
+                loading = false;
+            }
+        }
+
+        details.addEventListener("toggle",load);
+        return details;
+    }
+
+    window.SondiGreekNearbyDropdown = {
+        mount,
+        openPassport
+    };
 })();
