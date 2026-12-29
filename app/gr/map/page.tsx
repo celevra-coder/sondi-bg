@@ -214,7 +214,7 @@ export default function GreecePage() {
         allow="geolocation"
 
 
-        src="/geology-map/gr-preview.html"
+        src="/geology-map/gr-preview.html?v=20261229210846"
 
 
         title="Υδρογεωλογικός χάρτης Ελλάδας"
@@ -247,7 +247,7 @@ export default function GreecePage() {
 
       <style>{`
         /* SONDI_GR_MOBILE_LAYOUT_V3 */
-        @media (max-width: 700px) {
+        @media (max-width:1100px), (pointer:coarse) {
           .sondi-gr-map-page {
             overflow: hidden;
           }
