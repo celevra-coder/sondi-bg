@@ -56,13 +56,56 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    /* SONDI_GR_NEARBY_QUERY_V1 */
+    const nearby = params.get("mode") === "nearby";
+
     const data = await getProvider().query({
       country: "GR",
       latitude,
       longitude,
       radius_m: 10000,
-      limit: 30
+      limit: 30,
+      ...(nearby ? {
+        categories: ["BOREHOLE", "BOREHOLE_CANDIDATE"],
+        domains: []
+      } : {})
     });
+
+    if (nearby) {
+      const references = data.references
+        .filter(record =>
+          record.country === "GR" &&
+          ["BOREHOLE", "BOREHOLE_CANDIDATE"].includes(
+            String(record.point_category)
+          ) &&
+          typeof record.distance_m === "number" &&
+          Number.isFinite(record.distance_m) &&
+          record.distance_m >= 0
+        )
+        .sort((a, b) =>
+          Number(a.distance_m) - Number(b.distance_m)
+        )
+        .map(record => ({
+          country: record.country,
+          reference_id: record.reference_id,
+          source: record.source,
+          point_category: record.point_category,
+          latitude: record.latitude,
+          longitude: record.longitude,
+          distance_m: record.distance_m,
+          total_depth_raw: record.total_depth_raw
+        }));
+
+      return NextResponse.json({
+        status: data.status,
+        country: data.country,
+        radius_m: 10000,
+        limit: 30,
+        reference_count: references.length,
+        references,
+        analysis_performed: false
+      }, { headers });
+    }
 
     return NextResponse.json(data, { headers });
   } catch {

@@ -141431,6 +141431,9 @@ window.SondiGreekPassport = {
 
 
     layer._sondiPassportAttached = true;
+    layer._sondiTouchReferenceId = referenceId;
+    layer.options.bubblingMouseEvents = false;
+
 
 
 
@@ -143845,7 +143848,49 @@ window.SondiGreekPassport = {
 
 
 
-          for (const field of data.fields) {
+
+          /* SONDI_GR_PASSPORT_PRIORITY_V1 */
+          const priority = [
+              "welldrilingdepth",
+              "depth_m",
+              "depth",
+              "supplyofwater",
+              "yield",
+              "watertemperature",
+              "tempwater",
+              "temperature_c",
+              "groundwaterlevel",
+              "waterlevel",
+              "calmlevel",
+              "dynamiclevel",
+              "dynamicwaterlevel",
+              "borediameter",
+              "pipediameter",
+              "aquifertype",
+              "conductivity",
+              "ph",
+              "pump",
+              "horsepower",
+              "placementdepth",
+              "pumpinghoursday",
+              "pumpingmonthsyear",
+              "mainuse",
+              "workingcondition"
+          ];
+
+          const rank = key => {
+              const index = priority.indexOf(
+                  String(key || "").toLowerCase()
+              );
+              return index < 0 ? 1000 : index;
+          };
+
+          const orderedFields = [...data.fields].sort(
+              (a, b) => rank(a.key) - rank(b.key)
+          );
+
+          for (const field of orderedFields) {
+
 
 
 
@@ -144231,6 +144276,11 @@ window.SondiGreekPassport = {
 
 
             label.textContent = field.label || field.key;
+            if (rank(field.key) < 14) {
+                label.style.fontWeight = "700";
+                label.style.color = "#087e94";
+            }
+
 
 
 
@@ -144791,6 +144841,31 @@ window.SondiGreekPassport = {
 
 
             ) value.textContent += " m";
+            const technicalKey =
+                String(field.key || "").toLowerCase();
+
+            if ([
+                "supplyofwater",
+                "yield",
+                "borediameter",
+                "pipediameter"
+            ].includes(technicalKey)) {
+                if (field.unit &&
+                    String(field.unit).trim()) {
+                    value.textContent +=
+                        " " + String(field.unit);
+                } else {
+                    value.textContent +=
+                        " (μη επιβεβαιωμένη μονάδα)";
+                }
+            }
+
+            if (depthField &&
+                Number(field.value) <= 0) {
+                value.textContent =
+                    "Μη διαθέσιμο";
+            }
+
 
 
 
@@ -267752,353 +267827,13 @@ const rightLayerControl = L.control.layers(
 
     marker.bindPopup(popup);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+    /* SONDI_GR_CONTEXT_PASSPORT_V1 */
+    if (window.SondiGreekPassport?.attach) {
+        marker.options.bubblingMouseEvents = false;
+        window.SondiGreekPassport.attach(
+            marker, record.reference_id
+        );
+    }
 
     references.addLayer(marker);
 
@@ -299075,7 +298810,360 @@ const rightLayerControl = L.control.layers(
 
 
 
-  async function selectPoint(lat, lon) {
+
+  /* SONDI_GR_NEARBY_INTERFACE_V1 */
+  function installNearbyButton(lat, lon, selectionId) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Κοντινές γεωτρήσεις";
+      button.style.cssText =
+          "width:100%;min-height:48px;margin:12px 0;" +
+          "background:#087e94;color:white;border:0;" +
+          "border-radius:9px;font-weight:700;cursor:pointer;";
+
+      button.onclick = async function () {
+          if (selectionId !== requestId) return;
+
+          document.getElementById(
+              "sondi-gr-nearby-panel"
+          )?.remove();
+
+          const panel = document.createElement("section");
+          panel.id = "sondi-gr-nearby-panel";
+          panel.setAttribute("role", "dialog");
+          panel.setAttribute(
+              "aria-label", "Κοντινές γεωτρήσεις"
+          );
+
+          panel.style.cssText =
+              "position:fixed;top:12px;right:12px;" +
+              "width:min(440px,calc(100vw - 24px));" +
+              "max-height:calc(100dvh - 24px);" +
+              "overflow:auto;box-sizing:border-box;" +
+              "padding:16px;background:#fff;color:#17374a;" +
+              "border:1px solid #087e94;border-radius:14px;" +
+              "box-shadow:0 12px 40px #0005;z-index:100002;";
+
+          const controller = new AbortController();
+
+          function active() {
+              return panel.isConnected &&
+                  selectionId === requestId &&
+                  !controller.signal.aborted;
+          }
+
+          function close() {
+              controller.abort();
+              panel.remove();
+          }
+
+          const header = document.createElement("div");
+          header.style.cssText =
+              "display:flex;align-items:center;" +
+              "justify-content:space-between;gap:12px;";
+
+          const title = document.createElement("h3");
+          title.textContent = "Κοντινές γεωτρήσεις";
+          title.style.color = "#087e94";
+
+          const closeButton = document.createElement("button");
+          closeButton.type = "button";
+          closeButton.textContent = "×";
+          closeButton.setAttribute("aria-label", "Κλείσιμο");
+          closeButton.style.cssText =
+              "min-width:44px;min-height:44px;" +
+              "font-size:26px;cursor:pointer;";
+
+          closeButton.onclick = close;
+          header.append(title, closeButton);
+          panel.append(header);
+
+          const body = document.createElement("div");
+          body.textContent = "Αναζήτηση γεωτρήσεων...";
+          panel.append(body);
+
+          document.body.append(panel);
+
+          L.DomEvent.disableClickPropagation(panel);
+          L.DomEvent.disableScrollPropagation(panel);
+
+          try {
+              const params = new URLSearchParams({
+                  lat: String(lat),
+                  lon: String(lon),
+                  mode: "nearby"
+              });
+
+              const response = await fetch(
+                  "/api/gr/context?" + params,
+                  {
+                      cache: "no-store",
+                      signal: AbortSignal.any([
+                          controller.signal,
+                          AbortSignal.timeout(60000)
+                      ])
+                  }
+              );
+
+              if (!response.ok) {
+                  throw new Error("NEARBY_HTTP_ERROR");
+              }
+
+              const data = await response.json();
+
+              if (!active()) return;
+
+              if (data.status === "OUTSIDE_MAPPED_GR") {
+                  body.textContent =
+                      "Η θέση βρίσκεται εκτός Ελλάδας.";
+                  return;
+              }
+
+              if (
+                  data.country !== "GR" ||
+                  data.status !== "OK" ||
+                  !Array.isArray(data.references)
+              ) {
+                  throw new Error("INVALID_NEARBY_RESPONSE");
+              }
+
+              const seen = new Set();
+
+              const records = data.references.filter(record => {
+                  const ref = String(record.reference_id || "");
+
+                  if (
+                      record.country !== "GR" ||
+                      !/^GR:(SAMY|G_KPS|EMGES|DIPYN|MINERAL_SPRINGS):[0-9]+$/.test(ref) ||
+                      !["BOREHOLE", "BOREHOLE_CANDIDATE"]
+                          .includes(record.point_category) ||
+                      seen.has(ref) ||
+                      !Number.isFinite(record.distance_m) ||
+                      record.distance_m < 0
+                  ) return false;
+
+                  seen.add(ref);
+                  return true;
+              }).sort(
+                  (a,b) => a.distance_m - b.distance_m
+              );
+
+              body.replaceChildren();
+
+              const info = document.createElement("p");
+              info.textContent =
+                  records.length +
+                  " εγγραφές · Ακτίνα 10 km · Έως 30 εγγραφές";
+
+              body.append(info);
+
+              if (!records.length) {
+                  body.append(
+                      "Δεν βρέθηκαν καταγεγραμμένες γεωτρήσεις."
+                  );
+                  return;
+              }
+
+              const note = document.createElement("p");
+              note.style.cssText =
+                  "font-size:12px;color:#526b75;";
+              note.textContent =
+                  "Ιστορικά στοιχεία μητρώων. " +
+                  "Δεν αποτελούν πρόβλεψη βάθους ή παροχής.";
+
+              body.append(note);
+
+              const jobs = [];
+              const list = document.createElement("div");
+              body.append(list);
+
+              const observer = new IntersectionObserver(
+                  entries => {
+                      for (const entry of entries) {
+                          if (!entry.isIntersecting) continue;
+                          const job = jobs.find(
+                              item => item.card === entry.target
+                          );
+                          if (job) job.visible = true;
+                          observer.unobserve(entry.target);
+                      }
+                      void processQueue();
+                  },
+                  {root: panel, rootMargin: "100px"}
+              );
+
+              controller.signal.addEventListener(
+                  "abort", () => observer.disconnect(),
+                  {once:true}
+              );
+
+              let running = false;
+
+              async function processQueue() {
+                  if (running || !active()) return;
+                  running = true;
+
+                  try {
+                      while (active()) {
+                          const job = jobs.find(
+                              item => item.visible && !item.started
+                          );
+
+                          if (!job) break;
+
+                          job.started = true;
+
+                          try {
+                              const response = await fetch(
+                                  "/api/gr/passport?id=" +
+                                  encodeURIComponent(job.id),
+                                  {
+                                      cache: "no-store",
+                                      signal: AbortSignal.any([
+                                          controller.signal,
+                                          AbortSignal.timeout(20000)
+                                      ])
+                                  }
+                              );
+
+                              if (!response.ok) {
+                                  throw new Error("PASSPORT_HTTP_ERROR");
+                              }
+
+                              const data = await response.json();
+
+                              if (!active()) break;
+
+                              if (
+                                  data.country !== "GR" ||
+                                  data.reference_id !== job.id ||
+                                  !Array.isArray(data.fields)
+                              ) {
+                                  throw new Error("INVALID_PASSPORT");
+                              }
+
+                              const field = data.fields.find(f =>
+                                  ["supplyofwater", "yield"]
+                                      .includes(f.key) &&
+                                  f.value != null &&
+                                  Number.isFinite(Number(f.value)) &&
+                                  Number(f.value) > 0
+                              );
+
+                              job.yieldLine.textContent = field
+                                  ? "Παροχή: " + String(field.value) +
+                                    " (μη επιβεβαιωμένη μονάδα)"
+                                  : "Παροχή: Δεν υπάρχουν στοιχεία";
+
+                          } catch (error) {
+                              if (!active()) break;
+
+                              job.yieldLine.textContent =
+                                  "Παροχή: Μη διαθέσιμη";
+                          }
+                      }
+                  } finally {
+                      running = false;
+                      if (!active()) observer.disconnect();
+                  }
+              }
+
+              for (const record of records) {
+                  const card = document.createElement("div");
+
+                  card.style.cssText =
+                      "padding:12px;margin:8px 0;" +
+                      "background:#edf7f9;border-radius:10px;" +
+                      "border:1px solid #c9e2e8;";
+
+                  const heading = document.createElement("strong");
+
+                  heading.textContent =
+                      (record.point_category === "BOREHOLE"
+                          ? "Γεώτρηση"
+                          : "Πιθανή γεώτρηση") +
+                      " · " + record.reference_id;
+
+                  card.append(heading);
+
+                  line(
+                      card, "Απόσταση",
+                      record.distance_m < 1000
+                          ? Math.round(record.distance_m) + " m"
+                          : (record.distance_m / 1000)
+                              .toFixed(2) + " km"
+                  );
+
+                  const depth = Number(record.total_depth_raw);
+
+                  line(
+                      card, "Καταγεγραμμένο βάθος",
+                      Number.isFinite(depth) && depth > 0
+                          ? depth + " m"
+                          : "Δεν υπάρχουν στοιχεία"
+                  );
+
+                  const yieldLine = document.createElement("p");
+                  yieldLine.className = "small";
+                  yieldLine.textContent = "Παροχή: Φόρτωση...";
+                  card.append(yieldLine);
+
+                  const open = document.createElement("button");
+                  open.type = "button";
+                  open.textContent = "Πλήρες τεχνικό δελτίο";
+                  open.style.cssText =
+                      "width:100%;min-height:44px;" +
+                      "background:#087e94;color:white;" +
+                      "border:0;border-radius:8px;cursor:pointer;";
+
+                  open.onclick = function () {
+                      if (!active()) return;
+
+                      const point = L.circleMarker(
+                          [Number(record.latitude),
+                           Number(record.longitude)],
+                          {bubblingMouseEvents:false}
+                      );
+
+                      window.SondiGreekPassport.attach(
+                          point, record.reference_id
+                      );
+
+                      close();
+                      map.closePopup();
+
+                      point.fire("click", {
+                          latlng:point.getLatLng()
+                      }, false);
+                  };
+
+                  card.append(open);
+                  list.append(card);
+
+                  jobs.push({
+                      card,
+                      id:record.reference_id,
+                      yieldLine,
+                      visible:false,
+                      started:false
+                  });
+
+                  observer.observe(card);
+              }
+
+          } catch (error) {
+              if (!active()) return;
+
+              body.textContent =
+                  "Δεν ήταν δυνατή η ανάκτηση των γεωτρήσεων.";
+              console.error("SONDI_GR_NEARBY", error);
+          }
+      };
+
+      summary.append(button);
+  }
+
+async function selectPoint(lat, lon) {
 
 
 
@@ -303626,6 +303714,15 @@ const rightLayerControl = L.control.layers(
 
 
     if (activeRequest) activeRequest.abort();
+      const nearbyPanel = document.getElementById(
+          "sondi-gr-nearby-panel"
+      );
+      if (nearbyPanel) {
+          nearbyPanel.querySelector(
+              'button[aria-label="Κλείσιμο"]'
+          )?.click();
+      }
+
 
 
 
@@ -322526,6 +322623,7 @@ const rightLayerControl = L.control.layers(
 
 
       data.references.forEach(renderReference);
+      installNearbyButton(lat, lon, id);
 
 
 
@@ -493934,4 +494032,271 @@ window.SondiGreekWaterbodyResult = {
     media.addEventListener("change",install);
 
     install();
+})();
+
+/* SONDI_GR_TOUCH_PASSPORT_V1 */
+(function () {
+    "use strict";
+
+    const radius = 24;
+    const installed = new WeakSet();
+
+    function closeChooser() {
+        document.getElementById(
+            "sondi-gr-touch-chooser"
+        )?.remove();
+    }
+
+    function openPassport(map, item) {
+        closeChooser();
+
+        if (!map.hasLayer(item.layer)) return;
+
+        map.closePopup();
+
+        item.layer.fire("click", {
+            latlng: item.layer.getLatLng(),
+            containerPoint: map.latLngToContainerPoint(
+                item.layer.getLatLng()
+            ),
+            layerPoint: map.latLngToLayerPoint(
+                item.layer.getLatLng()
+            )
+        }, false);
+    }
+
+    function choose(map, items) {
+        closeChooser();
+
+        if (items.length === 1) {
+            openPassport(map, items[0]);
+            return;
+        }
+
+        const panel = document.createElement("section");
+
+        panel.id = "sondi-gr-touch-chooser";
+        panel.setAttribute("role", "dialog");
+        panel.setAttribute(
+            "aria-label",
+            "Επιλογή υδροσημείου"
+        );
+
+        panel.style.cssText =
+            "position:fixed;left:50%;top:50%;" +
+            "transform:translate(-50%,-50%);" +
+            "width:min(420px,calc(100vw - 24px));" +
+            "max-height:70dvh;overflow:auto;" +
+            "box-sizing:border-box;padding:16px;" +
+            "background:#fff;color:#12333c;" +
+            "border:1px solid #087e94;" +
+            "border-radius:14px;z-index:20000;" +
+            "box-shadow:0 12px 40px #0005;";
+
+        const title = document.createElement("h3");
+        title.textContent = "Επιλογή υδροσημείου";
+        title.style.margin = "0 0 12px";
+        panel.append(title);
+
+        const description = document.createElement("p");
+        description.textContent =
+            "Επιλέξτε το σημείο για προβολή των στοιχείων του.";
+        panel.append(description);
+
+        for (const item of items) {
+            const button = document.createElement("button");
+            button.type = "button";
+
+            const props = item.layer.feature?.properties || {};
+
+            const depth = Number(props.depth_raw);
+
+            button.textContent =
+                item.id +
+                (depth > 0
+                    ? " | Βάθος: " + depth + " m"
+                    : "");
+
+            button.style.cssText =
+                "display:block;width:100%;min-height:48px;" +
+                "margin:6px 0;padding:10px;" +
+                "text-align:left;background:#edf7f9;" +
+                "color:#12333c;border:1px solid #a9d2db;" +
+                "border-radius:8px;cursor:pointer;";
+
+            button.addEventListener("click", () => {
+                openPassport(map, item);
+            });
+
+            panel.append(button);
+        }
+
+        const close = document.createElement("button");
+        close.type = "button";
+        close.textContent = "Κλείσιμο";
+
+        close.style.cssText =
+            "width:100%;min-height:48px;margin-top:12px;" +
+            "background:#087e94;color:white;" +
+            "border:0;border-radius:8px;";
+
+        close.addEventListener("click", closeChooser);
+
+        panel.append(close);
+        document.body.append(panel);
+        close.focus();
+    }
+
+    function install(map) {
+        if (!map || installed.has(map)) return;
+
+        installed.add(map);
+
+        const container = map.getContainer();
+
+        let start = null;
+        let touchTap = null;
+
+        container.addEventListener("pointerdown", event => {
+            touchTap = null;
+
+            if (
+                event.pointerType !== "touch" &&
+                event.pointerType !== "pen"
+            ) {
+                start = null;
+                return;
+            }
+
+            if (!event.isPrimary) {
+                start = null;
+                return;
+            }
+
+            start = {
+                id: event.pointerId,
+                x: event.clientX,
+                y: event.clientY
+            };
+        }, true);
+
+        container.addEventListener("pointermove", event => {
+            if (!start || start.id !== event.pointerId) return;
+
+            if (
+                Math.hypot(
+                    event.clientX - start.x,
+                    event.clientY - start.y
+                ) > 10
+            ) {
+                start = null;
+            }
+        }, true);
+
+        container.addEventListener("pointercancel", () => {
+            start = null;
+            touchTap = null;
+        }, true);
+
+        container.addEventListener("pointerup", event => {
+            if (start && start.id === event.pointerId) {
+                touchTap = {
+                    time: Date.now(),
+                    x: event.clientX,
+                    y: event.clientY
+                };
+            }
+
+            start = null;
+        }, true);
+
+        container.addEventListener("click", event => {
+            if (!touchTap) return;
+
+            const tap = touchTap;
+            touchTap = null;
+
+            if (Date.now() - tap.time > 800) return;
+
+            if (
+                Math.hypot(
+                    event.clientX - tap.x,
+                    event.clientY - tap.y
+                ) > 12
+            ) return;
+
+            if (
+                event.target?.closest?.(
+                    ".leaflet-control,.leaflet-popup," +
+                    ".leaflet-tooltip,button,input,select," +
+                    "textarea,a,.panel"
+                )
+            ) return;
+
+            if (map.dragging?.moved()) return;
+
+            const point = map.mouseEventToContainerPoint(event);
+            const found = new Map();
+
+            map.eachLayer(layer => {
+                const id = layer._sondiTouchReferenceId;
+
+                if (!id || !layer.getLatLng) return;
+                if (!map.hasLayer(layer)) return;
+                if (layer.options?.interactive === false) return;
+
+                const position = map.latLngToContainerPoint(
+                    layer.getLatLng()
+                );
+
+                const size = map.getSize();
+
+                if (
+                    position.x < 0 || position.y < 0 ||
+                    position.x > size.x || position.y > size.y
+                ) return;
+
+                const distance = position.distanceTo(point);
+
+                if (distance > radius) return;
+
+                const previous = found.get(id);
+
+                if (!previous || distance < previous.distance) {
+                    found.set(id, {id, layer, distance});
+                }
+            });
+
+            const items = Array.from(found.values())
+                .sort((a,b) => a.distance - b.distance);
+
+            if (!items.length) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+
+            choose(map, items);
+
+        }, true);
+
+        map.on("movestart zoomstart", closeChooser);
+
+        console.info(
+            "SONDI_GR_TOUCH_PASSPORT_READY",
+            "diameter=48"
+        );
+    }
+
+    function ready() {
+        const map = window.__sondiGreekLiveMap;
+
+        if (map) {
+            install(map);
+            return;
+        }
+
+        setTimeout(ready, 250);
+    }
+
+    ready();
 })();
