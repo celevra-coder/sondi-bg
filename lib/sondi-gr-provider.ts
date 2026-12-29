@@ -242,9 +242,7 @@ export class SondiGreekProvider {
       throw new Error("GR_PROVIDER_CLOSED");
     }
 
-    if (this.remote && (params.categories || params.domains)) {
-      throw new Error("GR_REMOTE_FILTERS_UNSUPPORTED");
-    }
+
 
     const result = (
       this.remote
@@ -253,7 +251,9 @@ export class SondiGreekProvider {
             longitude: params.longitude,
             latitude: params.latitude,
             radius_m: params.radius_m,
-            limit: params.limit
+            limit: params.limit,
+            categories: params.categories,
+            domains: params.domains
           })
         : await this.send("query", params)
     ) as GreekProviderResult;
