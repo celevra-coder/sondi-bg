@@ -42374,6 +42374,24 @@ let selected = null;
 
       status.textContent = "Το σημείο επιλέχθηκε.";
 
+    /* SONDI_GR_SELECTION_ZOOM_V1 */
+    if (
+        window.matchMedia("(max-width:1100px), (pointer:coarse)").matches
+    ) {
+        const close = document.getElementById("sondi-gr-menu-close-v5");
+        const panel = document.querySelector(".panel.sondi-gr-menu-open");
+        if (close && panel) close.click();
+
+        requestAnimationFrame(() => {
+            map.invalidateSize({pan:false});
+            map.setView(
+                [selected.latitude, selected.longitude],
+                Math.max(map.getZoom(), 14),
+                {animate:false}
+            );
+        });
+    }
+
 
 
 
@@ -492784,7 +492802,7 @@ window.SondiGreekWaterbodyResult = {
 
         function sync() {
 
-            if (window.matchMedia("(max-width:700px)").matches) return;
+            if (window.matchMedia("(max-width:1100px), (pointer:coarse)").matches) return;
             const useMobilePanel = !hostVisible();
 
             if (useMobilePanel) {
@@ -493324,12 +493342,12 @@ window.SondiGreekWaterbodyResult = {
 
 /* SONDI_GR_MOBILE_UNIFIED_LAYERS_V1 */
 (function () {
-    const media = window.matchMedia("(max-width:700px)");
+    const media = window.matchMedia("(max-width:1100px), (pointer:coarse)");
 
     const style = document.createElement("style");
 
     style.textContent = `
-        @media(max-width:700px) {
+        @media(max-width:1100px), (pointer:coarse) {
             #sondi-gr-salinity-mobile-button,
             #sondi-gr-salinity-mobile-panel {
                 display:none !important;
@@ -493475,7 +493493,7 @@ window.SondiGreekWaterbodyResult = {
 
 /* SONDI_GR_MOBILE_MENU_V5 */
 (function () {
-    const media = window.matchMedia("(max-width:700px)");
+    const media = window.matchMedia("(max-width:1100px), (pointer:coarse)");
 
     const style = document.createElement("style");
 
@@ -493485,7 +493503,7 @@ window.SondiGreekWaterbodyResult = {
             display:none;
         }
 
-        @media(max-width:700px) {
+        @media(max-width:1100px), (pointer:coarse) {
             .mobile-panel-button {
                 display:none !important;
             }
@@ -493637,15 +493655,17 @@ window.SondiGreekWaterbodyResult = {
 
 
 
-/* SONDI_GR_MOBILE_AUTO_CLOSE_V1 */
+/* SONDI_GR_MOBILE_AUTO_CLOSE_V2 */
 (function () {
-    const media = window.matchMedia("(max-width:700px)");
+    const media = window.matchMedia(
+        "(max-width:1100px), (pointer:coarse)"
+    );
 
     function closeMenu() {
         if (!media.matches) return;
 
         const panel = document.querySelector(
-            ".panel.sondi-gr-menu-open"
+            ".panel.sondi-gr-menu-open, .panel.mobile-open"
         );
 
         if (!panel) return;
@@ -493656,7 +493676,7 @@ window.SondiGreekWaterbodyResult = {
 
         if (close) close.click();
 
-        const map = window.__sondiGreekActiveMap;
+        const map = window.__sondiGreekLiveMap;
 
         if (map) {
             requestAnimationFrame(function () {
@@ -493667,17 +493687,26 @@ window.SondiGreekWaterbodyResult = {
 
     document.addEventListener("change", function (event) {
         if (!media.matches) return;
+        if (!event.isTrusted) return;
 
         const target = event.target;
 
         if (!(target instanceof Element)) return;
 
-        const layerHost = target.closest(
-            "#sondi-gr-native-layers, " +
-            "#sondi-gr-unified-salinity"
+        const isLayer = target.matches(
+            "input[data-gr-point-layer], " +
+            "input[data-gr-native-layer], " +
+            "input[data-gr-layer]"
         );
 
-        if (!layerHost) return;
+        const isLayerHost = target.closest(
+            "#sondi-gr-native-layers, " +
+            "#sondi-gr-unified-salinity, " +
+            "#sondi-gr-salinity-module, " +
+            ".leaflet-control-layers"
+        );
+
+        if (!isLayer && !isLayerHost) return;
 
         if (
             target.matches('input[type="checkbox"]') ||
@@ -493688,14 +493717,12 @@ window.SondiGreekWaterbodyResult = {
         }
     });
 
-    console.info("SONDI_GR_MOBILE_AUTO_CLOSE_READY");
+    console.info("SONDI_GR_MOBILE_AUTO_CLOSE_V2_READY");
 })();
-
-
 
 /* SONDI_GR_MOBILE_DISCOVERY_V1 */
 (function () {
-    const media = window.matchMedia("(max-width:700px)");
+    const media = window.matchMedia("(max-width:1100px), (pointer:coarse)");
 
     const style = document.createElement("style");
 
@@ -493704,7 +493731,7 @@ window.SondiGreekWaterbodyResult = {
           display:none;
       }
 
-      @media(max-width:700px) {
+      @media(max-width:1100px), (pointer:coarse) {
           #sondi-gr-discovery-v1 {
               display:block;
               background:#e4f2f5;
