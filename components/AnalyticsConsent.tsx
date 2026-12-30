@@ -302,6 +302,75 @@ function syncAnalyticsConsentCookie(
 
 export default function AnalyticsConsent() {
   const pathname = usePathname();
+  const [greek, setGreek] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    function updateLocale() {
+      const path = pathname || "";
+      const params = new URLSearchParams(location.search);
+
+      if (
+        path === "/gr" ||
+        path.startsWith("/gr/") ||
+        ["/terms/el", "/privacy/el", "/delete-account/el", "/cookies/el"].includes(path)
+      ) {
+        setGreek(true);
+        return;
+      }
+
+      if (path === "/mobile" || path.startsWith("/mobile/")) {
+        const active =
+          document.documentElement.dataset.sondiMobileCountry;
+
+        let saved = "";
+
+        try {
+          saved = localStorage.getItem("sondi_mobile_country") || "";
+        } catch {}
+
+        const value = active ||
+          params.get("country") ||
+          saved;
+
+        setGreek(value === "GR" ||
+          (value !== "BG" &&
+            navigator.language.toLowerCase().startsWith("el")));
+        return;
+      }
+
+      if ([
+        "/login", "/register", "/forgot-password", "/reset-password"
+      ].includes(path)) {
+        const lang = params.get("lang");
+
+        if (lang === "el" || lang === "bg") {
+          setGreek(lang === "el");
+          return;
+        }
+
+        let saved = "";
+
+        try {
+          saved = localStorage.getItem("sondi_mobile_country") || "";
+        } catch {}
+
+        setGreek(saved === "GR" ||
+          (saved !== "BG" &&
+            navigator.language.toLowerCase().startsWith("el")));
+        return;
+      }
+
+      setGreek(false);
+    }
+
+    updateLocale();
+
+    window.addEventListener("sondi-mobile-country", updateLocale);
+
+    return () => {
+      window.removeEventListener("sondi-mobile-country", updateLocale);
+    };
+  }, [pathname]);
   const [choice, setChoice] =
     useState<"granted" | "denied" | null>(null);
 
@@ -525,44 +594,42 @@ export default function AnalyticsConsent() {
     );
   }
 
-  if (!pathname || isSensitiveAnalyticsPath(pathname)) {
+  if (greek === null || !pathname || isSensitiveAnalyticsPath(pathname)) {
     return null;
   }
 
-  if (pathname === "/cookies" && choice !== null) {
+  if ((pathname === "/cookies" || pathname === "/cookies/el") && choice !== null) {
     return (
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[9999] p-4">
         <div className="pointer-events-auto mx-auto max-w-3xl rounded-2xl border border-[#cfe0e3] bg-white p-4 shadow-xl">
           <div className="text-sm font-bold text-[#173f48]">
-            Настройки за аналитична статистика
+            {greek ? "Ρυθμίσεις αναλυτικών στατιστικών" : "Настройки за аналитична статистика"}
           </div>
           <p className="mt-2 text-xs">
-            Аналитичната статистика включва използването
-            на платформата, посещаемостта, общите източници
-            на трафик и оценката на рекламните кампании.
-            Не се съхраняват постоянни идентификатори
-            на посетителите в собствения модул за посещаемост.
+            {greek
+              ? "Τα αναλυτικά στατιστικά περιλαμβάνουν τη χρήση της πλατφόρμας, τις επισκέψεις, τις γενικές πηγές επισκεψιμότητας και την αξιολόγηση διαφημιστικών καμπανιών. Η εσωτερική λειτουργία στατιστικών δεν αποθηκεύει μόνιμα αναγνωριστικά επισκεπτών."
+              : "Аналитичната статистика включва използването на платформата, посещаемостта, общите източници на трафик и оценката на рекламните кампании. Не се съхраняват постоянни идентификатори на посетителите в собствения модул за посещаемост."}
           </p>
           <p className="mt-2 text-xs">
-            Текущ избор: {choice === "granted"
-              ? "Разрешена статистика"
-              : "Само необходими технологии"}
+            {greek ? "Τρέχουσα επιλογή:" : "Текущ избор:"} {choice === "granted"
+              ? (greek ? "Επιτρεπόμενα στατιστικά" : "Разрешена статистика")
+              : (greek ? "Μόνο απαραίτητες τεχνολογίες" : "Само необходими технологии")}
           </p>
           {consentError && (
             <p role="alert" className="mt-2 text-sm text-red-700">
-              {consentError}
+              {greek ? (consentError.startsWith("Браузърът") ? "Το πρόγραμμα περιήγησης περιορίζει την αποθήκευση των ρυθμίσεων." : "Η επιλογή δεν μπορεί να αποθηκευτεί. Ελέγξτε τις ρυθμίσεις του προγράμματος περιήγησης και δοκιμάστε ξανά.") : consentError}
             </p>
           )}
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button"
               onClick={() => saveChoice("denied")}
               className="rounded-xl border px-4 py-2 text-sm">
-              Отказвам аналитичната статистика
+              {greek ? "Απόρριψη αναλυτικών στατιστικών" : "Отказвам аналитичната статистика"}
             </button>
             <button type="button"
               onClick={() => saveChoice("granted")}
               className="rounded-xl bg-[#173f48] px-4 py-2 text-sm text-white">
-              Разрешавам статистиката
+              {greek ? "Αποδοχή στατιστικών" : "Разрешавам статистиката"}
             </button>
           </div>
         </div>
@@ -587,24 +654,24 @@ export default function AnalyticsConsent() {
       <div className="pointer-events-auto mx-auto max-w-4xl rounded-2xl border border-[#cfe0e3] bg-white p-5 shadow-[0_18px_60px_rgba(13,50,60,.22)] sm:flex sm:items-center sm:justify-between sm:gap-6 [@media(max-height:450px)]:max-h-[36dvh] [@media(max-height:450px)]:overflow-y-auto [@media(max-height:450px)]:overscroll-contain [@media(max-height:450px)]:p-3 [@media(max-height:450px)]:items-start [@media(max-height:450px)]:gap-3">
         <div>
           <div className="text-sm font-bold text-[#173f48]">
-            {"\u0411\u0438\u0441\u043a\u0432\u0438\u0442\u043a\u0438 \u0438 \u0430\u043d\u0430\u043b\u0438\u0437"}
+            {greek ? "Cookies και ανάλυση" : "\u0411\u0438\u0441\u043a\u0432\u0438\u0442\u043a\u0438 \u0438 \u0430\u043d\u0430\u043b\u0438\u0437"}
           </div>
 
           <p className="mt-1 max-w-2xl text-xs leading-5 text-[#617a81]">
-            {"SONDI.BG използва технически необходими технологии. С ваше съгласие отчитаме статистически събития за използването на картите, анализите, Луна и форума. Със същото аналитично съгласие можем да отчитаме посещенията на публични раздели, общия източник на трафика и ефективността на рекламните кампании. Собствената статистика не включва текстове на разговори, точни координати или имейл адреси. Microsoft Clarity може да се използва за анализ на посещенията и потребителските взаимодействия след съгласие и активиране на услугата. Можете да промените избора си от страницата за бисквитки."}
+            {greek ? "Το SONDI.BG χρησιμοποιεί τεχνικά απαραίτητες τεχνολογίες. Με τη συγκατάθεσή σας καταγράφουμε στατιστικά συμβάντα σχετικά με τη χρήση χαρτών, αναλύσεων, της Luna και του φόρουμ. Με την ίδια συγκατάθεση μπορούμε να καταγράφουμε επισκέψεις δημόσιων ενοτήτων, τη γενική πηγή επισκεψιμότητας και την αποτελεσματικότητα διαφημιστικών καμπανιών. Τα εσωτερικά στατιστικά δεν περιλαμβάνουν κείμενα συνομιλιών, ακριβείς συντεταγμένες ή διευθύνσεις email. Το Microsoft Clarity μπορεί να χρησιμοποιείται μετά από συγκατάθεση και ενεργοποίηση της υπηρεσίας. Μπορείτε να αλλάξετε την επιλογή σας στη σελίδα cookies." : "SONDI.BG използва технически необходими технологии. С ваше съгласие отчитаме статистически събития за използването на картите, анализите, Луна и форума. Със същото аналитично съгласие можем да отчитаме посещенията на публични раздели, общия източник на трафика и ефективността на рекламните кампании. Собствената статистика не включва текстове на разговори, точни координати или имейл адреси. Microsoft Clarity може да се използва за анализ на посещенията и потребителските взаимодействия след съгласие и активиране на услугата. Можете да промените избора си от страницата за бисквитки."}
             {" "}
             <a
-              href="/cookies"
+              href={greek ? "/cookies/el" : "/cookies"}
               className="font-semibold text-[#177f98] underline"
             >
-              {"\u041d\u0430\u0443\u0447\u0435\u0442\u0435 \u043f\u043e\u0432\u0435\u0447\u0435"}
+              {greek ? "Μάθετε περισσότερα" : "\u041d\u0430\u0443\u0447\u0435\u0442\u0435 \u043f\u043e\u0432\u0435\u0447\u0435"}
             </a>
           </p>
         </div>
 
         {consentError && (
           <p role="alert" className="mt-2 text-xs text-red-700">
-            {consentError}
+            {greek ? (consentError.startsWith("Браузърът") ? "Το πρόγραμμα περιήγησης περιορίζει την αποθήκευση των ρυθμίσεων." : "Η επιλογή δεν μπορεί να αποθηκευτεί. Ελέγξτε τις ρυθμίσεις του προγράμματος περιήγησης και δοκιμάστε ξανά.") : consentError}
           </p>
         )}
 
@@ -614,7 +681,7 @@ export default function AnalyticsConsent() {
             onClick={() => saveChoice("denied")}
             className="rounded-xl border border-[#bfd3d7] bg-white px-4 py-2.5 text-xs font-bold text-[#365d66]"
           >
-            {"\u0421\u0430\u043c\u043e \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u0438"}
+            {greek ? "Μόνο τα απαραίτητα" : "\u0421\u0430\u043c\u043e \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u0438"}
           </button>
 
           <button
@@ -622,7 +689,7 @@ export default function AnalyticsConsent() {
             onClick={() => saveChoice("granted")}
             className="rounded-xl bg-[#173f48] px-4 py-2.5 text-xs font-bold text-white"
           >
-            {"\u041f\u0440\u0438\u0435\u043c\u0430\u043c \u0430\u043d\u0430\u043b\u0438\u0442\u0438\u0447\u043d\u0438"}
+            {greek ? "Αποδοχή αναλυτικών cookies" : "\u041f\u0440\u0438\u0435\u043c\u0430\u043c \u0430\u043d\u0430\u043b\u0438\u0442\u0438\u0447\u043d\u0438"}
           </button>
         </div>
       </div>

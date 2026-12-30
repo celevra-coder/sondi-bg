@@ -8,7 +8,7 @@ type RequestStatus = {
   status: string;
 };
 
-export default function DeletionRequest() {
+export default function DeletionRequest({ greek = false }: { greek?: boolean }) {
   const supabase = useMemo(() => createClient(), []);
   const [loading, setLoading] = useState(true);
   const [signedIn, setSignedIn] = useState(false);
@@ -49,7 +49,7 @@ export default function DeletionRequest() {
         if (active && data) setRequest(data);
 
       } catch {
-        if (active) setError("Не успяхме да проверим заявките Ви.");
+        if (active) setError(greek ? "Δεν ήταν δυνατός ο έλεγχος των αιτημάτων σας." : "Не успяхме да проверим заявките Ви.");
       } finally {
         if (active) setLoading(false);
       }
@@ -59,7 +59,7 @@ export default function DeletionRequest() {
 
     return () => { active = false; };
 
-  }, [supabase]);
+  }, [supabase, greek]);
 
   async function submitRequest() {
     if (!confirmed || busy || request || !signedIn) return;
@@ -78,7 +78,7 @@ export default function DeletionRequest() {
       setRequest({ id: data, status: "pending" });
 
     } catch {
-      setError("Заявката не беше изпратена. Опитайте отново или се свържете с info@sondi.bg.");
+      setError(greek ? "Το αίτημα δεν υποβλήθηκε. Δοκιμάστε ξανά ή επικοινωνήστε με το info@sondi.bg." : "Заявката не беше изпратена. Опитайте отново или се свържете с info@sondi.bg.");
     } finally {
       setBusy(false);
     }
@@ -90,24 +90,25 @@ export default function DeletionRequest() {
       className="mt-8 rounded-2xl border border-[#d8e8ea] bg-[#f7fbfb] p-5"
     >
       <h2 className="text-xl font-bold text-[#173f48]">
-        Заявка за изтриване
+        {greek ? "Αίτημα διαγραφής" : "Заявка за изтриване"}
       </h2>
 
       {loading ? (
-        <p className="mt-4">Зареждане...</p>
+        <p className="mt-4">{greek ? "Φόρτωση..." : "Зареждане..."}</p>
       ) : !signedIn ? (
         <a
-          href="/login"
+          href={greek ? "/login?lang=el" : "/login"}
           className="mt-4 inline-block rounded-xl bg-[#173f48] px-5 py-3 font-bold text-white"
         >
-          Вход в акаунта
+          {greek ? "Σύνδεση στον λογαριασμό" : "Вход в акаунта"}
         </a>
       ) : request ? (
         <div role="status" className="mt-4 rounded-xl bg-[#e8f8f0] p-4 text-[#17634f]">
-          Вашата заявка за изтриване е регистрирана.
-          Тя предстои да бъде обработена от екипа на SONDI.BG.
+          {greek
+            ? "Το αίτημα διαγραφής σας καταχωρίστηκε και θα εξεταστεί από την ομάδα του SONDI.BG."
+            : "Вашата заявка за изтриване е регистрирана. Тя предстои да бъде обработена от екипа на SONDI.BG."}
           <div className="mt-2 break-all text-xs">
-            Номер: {request.id}
+            {greek ? "Αριθμός:" : "Номер:"} {request.id}
           </div>
         </div>
       ) : (
@@ -119,8 +120,9 @@ export default function DeletionRequest() {
               checked={confirmed}
               onChange={event => setConfirmed(event.target.checked)}
             />
-            Потвърждавам, че желая окончателно изтриване на
-            моя акаунт и свързаните с него лични данни.
+            {greek
+              ? "Επιβεβαιώνω ότι επιθυμώ την οριστική διαγραφή του λογαριασμού μου και των σχετικών προσωπικών δεδομένων."
+              : "Потвърждавам, че желая окончателно изтриване на моя акаунт и свързаните с него лични данни."}
           </label>
 
           <button
@@ -129,7 +131,7 @@ export default function DeletionRequest() {
             onClick={() => void submitRequest()}
             className="mt-5 rounded-xl bg-[#a43a3a] px-5 py-3 font-bold text-white disabled:opacity-40"
           >
-            {busy ? "Изпращане..." : "Заяви изтриване на акаунта"}
+            {busy ? (greek ? "Υποβολή..." : "Изпращане...") : (greek ? "Υποβολή αιτήματος διαγραφής" : "Заяви изтриване на акаунта")}
           </button>
         </>
       )}

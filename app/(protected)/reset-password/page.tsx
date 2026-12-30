@@ -2,6 +2,7 @@
 
 import {
   useState,
+  useEffect,
   type FormEvent,
 } from "react";
 
@@ -9,6 +10,43 @@ import { createClient } from "@/lib/supabase-browser";
 
 export default function ResetPasswordPage() {
   const supabase = createClient();
+
+  const [greek, setGreek] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const lang = new URLSearchParams(
+      window.location.search
+    ).get("lang");
+
+    let locale = false;
+
+    if (lang === "el" || lang === "bg") {
+      locale = lang === "el";
+    } else {
+      let preferred = "";
+
+      try {
+        preferred =
+          localStorage.getItem("sondi_mobile_country") || "";
+      } catch {}
+
+      if (!preferred) {
+        preferred = document.cookie.match(
+          /(?:^|;\s*)sondi_mobile_country=([^;]*)/
+        )?.[1] || "";
+      }
+
+      locale = preferred === "GR" ||
+        (preferred !== "BG" &&
+          navigator.language.toLowerCase().startsWith("el"));
+    }
+
+    setGreek(locale);
+  }, []);
+
+  const t = (bg: string, el: string) =>
+    greek ? el : bg;
+
 
   const [loading, setLoading] =
     useState(false);
@@ -48,7 +86,7 @@ async function submit(
     if (password.length < 6) {
       setMessageType("error");
       setMessage(
-        "\u041f\u0430\u0440\u043e\u043b\u0430\u0442\u0430 \u0442\u0440\u044f\u0431\u0432\u0430 \u0434\u0430 \u0435 \u043f\u043e\u043d\u0435 6 \u0441\u0438\u043c\u0432\u043e\u043b\u0430."
+        t("\u041f\u0430\u0440\u043e\u043b\u0430\u0442\u0430 \u0442\u0440\u044f\u0431\u0432\u0430 \u0434\u0430 \u0435 \u043f\u043e\u043d\u0435 6 \u0441\u0438\u043c\u0432\u043e\u043b\u0430.", "Ο κωδικός πρέπει να περιέχει τουλάχιστον 6 χαρακτήρες.")
       );
       return;
     }
@@ -56,7 +94,7 @@ async function submit(
     if (password !== repeatPassword) {
       setMessageType("error");
       setMessage(
-        "\u0414\u0432\u0435\u0442\u0435 \u043f\u0430\u0440\u043e\u043b\u0438 \u043d\u0435 \u0441\u044a\u0432\u043f\u0430\u0434\u0430\u0442."
+        t("\u0414\u0432\u0435\u0442\u0435 \u043f\u0430\u0440\u043e\u043b\u0438 \u043d\u0435 \u0441\u044a\u0432\u043f\u0430\u0434\u0430\u0442.", "Οι κωδικοί πρόσβασης δεν ταιριάζουν.")
       );
       return;
     }
@@ -75,23 +113,25 @@ async function submit(
     if (error) {
       setMessageType("error");
       setMessage(
-        "\u041b\u0438\u043d\u043a\u044a\u0442 \u0437\u0430 \u0432\u044a\u0437\u0441\u0442\u0430\u043d\u043e\u0432\u044f\u0432\u0430\u043d\u0435 \u0435 \u043d\u0435\u0432\u0430\u043b\u0438\u0434\u0435\u043d \u0438\u043b\u0438 \u0435 \u0438\u0437\u0442\u0435\u043a\u044a\u043b."
+        t("\u041b\u0438\u043d\u043a\u044a\u0442 \u0437\u0430 \u0432\u044a\u0437\u0441\u0442\u0430\u043d\u043e\u0432\u044f\u0432\u0430\u043d\u0435 \u0435 \u043d\u0435\u0432\u0430\u043b\u0438\u0434\u0435\u043d \u0438\u043b\u0438 \u0435 \u0438\u0437\u0442\u0435\u043a\u044a\u043b.", "Ο σύνδεσμος ανάκτησης δεν είναι έγκυρος ή έχει λήξει.")
       );
       return;
     }
 
     setMessageType("success");
     setMessage(
-      "\u041f\u0430\u0440\u043e\u043b\u0430\u0442\u0430 \u0435 \u0441\u043c\u0435\u043d\u0435\u043d\u0430 \u0443\u0441\u043f\u0435\u0448\u043d\u043e. \u041f\u0440\u0435\u043d\u0430\u0441\u043e\u0447\u0432\u0430\u043d\u0435 \u043a\u044a\u043c \u0432\u0445\u043e\u0434..."
+      t("\u041f\u0430\u0440\u043e\u043b\u0430\u0442\u0430 \u0435 \u0441\u043c\u0435\u043d\u0435\u043d\u0430 \u0443\u0441\u043f\u0435\u0448\u043d\u043e. \u041f\u0440\u0435\u043d\u0430\u0441\u043e\u0447\u0432\u0430\u043d\u0435 \u043a\u044a\u043c \u0432\u0445\u043e\u0434...", "Ο κωδικός άλλαξε με επιτυχία. Μετάβαση στη σύνδεση...")
     );
 
     setTimeout(() => {
-      window.location.href = "/login";
+      window.location.href = greek ? "/login?lang=el" : "/login";
     }, 1200);
   }
 
+  if (greek === null) return <main className="min-h-screen bg-black" />;
+
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 py-12">
+    <main lang={greek ? "el" : "bg"} className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 py-12">
       <video
         className="absolute inset-0 h-full w-full object-cover object-[52%_center] sm:object-center"
         autoPlay
@@ -111,15 +151,15 @@ async function submit(
 
       <section className="relative z-10 w-full max-w-md rounded-[30px] border border-white/70 bg-white/95 p-7 shadow-[0_28px_90px_rgba(0,0,0,.30)] backdrop-blur-sm sm:p-9">
         <div className="text-xs font-extrabold uppercase tracking-[0.22em] text-[#56858e]">
-          {"\u041d\u041e\u0412\u0410 \u041f\u0410\u0420\u041e\u041b\u0410"}
+          {t("\u041d\u041e\u0412\u0410 \u041f\u0410\u0420\u041e\u041b\u0410", "ΝΕΟΣ ΚΩΔΙΚΟΣ")}
         </div>
 
         <h1 className="mt-3 text-3xl font-bold tracking-[-0.03em] text-[#173f48]">
-          {"\u0421\u044a\u0437\u0434\u0430\u0439\u0442\u0435 \u043d\u043e\u0432\u0430 \u043f\u0430\u0440\u043e\u043b\u0430"}
+          {t("\u0421\u044a\u0437\u0434\u0430\u0439\u0442\u0435 \u043d\u043e\u0432\u0430 \u043f\u0430\u0440\u043e\u043b\u0430", "Δημιουργήστε νέο κωδικό πρόσβασης")}
         </h1>
 
         <p className="mt-3 text-sm leading-6 text-[#667f86]">
-          {"\u0412\u044a\u0432\u0435\u0434\u0435\u0442\u0435 \u043d\u043e\u0432\u0430\u0442\u0430 \u0441\u0438 \u043f\u0430\u0440\u043e\u043b\u0430 \u0434\u0432\u0430 \u043f\u044a\u0442\u0438."}
+          {t("\u0412\u044a\u0432\u0435\u0434\u0435\u0442\u0435 \u043d\u043e\u0432\u0430\u0442\u0430 \u0441\u0438 \u043f\u0430\u0440\u043e\u043b\u0430 \u0434\u0432\u0430 \u043f\u044a\u0442\u0438.", "Εισαγάγετε τον νέο κωδικό πρόσβασης δύο φορές.")}
         </p>
 
         {message && (
@@ -141,7 +181,7 @@ async function submit(
         >
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#294a53]">
-              {"\u041d\u043e\u0432\u0430 \u043f\u0430\u0440\u043e\u043b\u0430"}
+              {t("\u041d\u043e\u0432\u0430 \u043f\u0430\u0440\u043e\u043b\u0430", "Νέος κωδικός πρόσβασης")}
             </label>
 
             <div className="relative"><input
@@ -161,8 +201,8 @@ async function submit(
                   }
                   aria-label={
                     showPassword
-                      ? "\u0421\u043a\u0440\u0438\u0439 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430"
-                      : "\u041f\u043e\u043a\u0430\u0436\u0438 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430"
+                      ? t("\u0421\u043a\u0440\u0438\u0439 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430", "Απόκρυψη κωδικού")
+                      : t("\u041f\u043e\u043a\u0430\u0436\u0438 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430", "Εμφάνιση κωδικού")
                   }
                   className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#6f858b] transition hover:text-[#173f48]"
                 >
@@ -201,7 +241,7 @@ async function submit(
 
           <div>
             <label className="mb-2 block text-sm font-semibold text-[#294a53]">
-              {"\u041f\u043e\u0432\u0442\u043e\u0440\u0435\u0442\u0435 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430"}
+              {t("\u041f\u043e\u0432\u0442\u043e\u0440\u0435\u0442\u0435 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430", "Επαναλάβετε τον κωδικό")}
             </label>
 
             <div className="relative"><input
@@ -221,8 +261,8 @@ async function submit(
                   }
                   aria-label={
                     showConfirmPassword
-                      ? "\u0421\u043a\u0440\u0438\u0439 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430"
-                      : "\u041f\u043e\u043a\u0430\u0436\u0438 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430"
+                      ? t("\u0421\u043a\u0440\u0438\u0439 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430", "Απόκρυψη κωδικού")
+                      : t("\u041f\u043e\u043a\u0430\u0436\u0438 \u043f\u0430\u0440\u043e\u043b\u0430\u0442\u0430", "Εμφάνιση κωδικού")
                   }
                   className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#6f858b] transition hover:text-[#173f48]"
                 >
@@ -265,8 +305,8 @@ async function submit(
             className="w-full rounded-2xl bg-[#173f48] px-6 py-3.5 font-bold text-white transition hover:bg-[#102f36] disabled:opacity-60"
           >
             {loading
-              ? "\u0417\u0430\u043f\u0430\u0437\u0432\u0430\u043d\u0435..."
-              : "\u0417\u0430\u043f\u0430\u0437\u0438 \u043d\u043e\u0432\u0430\u0442\u0430 \u043f\u0430\u0440\u043e\u043b\u0430"}
+              ? t("\u0417\u0430\u043f\u0430\u0437\u0432\u0430\u043d\u0435...", "Αποθήκευση...")
+              : t("\u0417\u0430\u043f\u0430\u0437\u0438 \u043d\u043e\u0432\u0430\u0442\u0430 \u043f\u0430\u0440\u043e\u043b\u0430", "Αποθήκευση νέου κωδικού")}
           </button>
         </form>
       </section>

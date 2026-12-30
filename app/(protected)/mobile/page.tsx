@@ -20,5 +20,12 @@ export const metadata: Metadata = withSondiPageMetadata(
 );
 
 export default function MobilePage() {
-  return <MobileApp />;
+  const greeceEnabled =
+    process.env.SONDI_GR_ENABLED === "1" ||
+    (
+      process.env.NODE_ENV === "development" &&
+      process.env.SONDI_GR_PREVIEW === "1"
+    );
+
+  return <MobileApp greeceEnabled={greeceEnabled} />;
 }

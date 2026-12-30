@@ -57,13 +57,16 @@
                     );
 
                     if (proceed) {
+                        const mobileApp = new URLSearchParams(location.search).get("mobile_app") === "1";
+                        const returnTarget = mobileApp ? "/mobile?country=GR" : "/gr/map";
+
                         document.cookie =
                             "sondi_auth_next=" +
-                            encodeURIComponent("/gr/map") +
+                            encodeURIComponent(returnTarget) +
                             "; Path=/; Max-Age=3600; SameSite=Lax" +
                             (location.protocol === "https:" ? "; Secure" : "");
 
-                        window.top.location.href = "/login";
+                        window.top.location.href = "/login?lang=el&next=" + encodeURIComponent(returnTarget);
                     }
                 }
             }

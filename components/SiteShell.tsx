@@ -119,7 +119,7 @@ export default function SiteShell({
   useEffect(() => {
     const embedded =
       window.parent !== window &&
-      ["sondi_mobile_community", "sondi_mobile_admin"].includes(window.name);
+      ["sondi_mobile_community", "sondi_mobile_admin", "sondi_mobile_agro"].includes(window.name);
 
     setMobileCommunityFrame(embedded);
 
@@ -317,6 +317,10 @@ const [authReady, setAuthReady] = useState(false);
   const keepHeaderVisible = pathname === "/" || pathname === "/explore";
 
   const shellFreeRoutes = [
+    "/privacy/el",
+    "/terms/el",
+    "/delete-account/el",
+    "/cookies/el",
     "/login",
     "/register",
     "/forgot-password",

@@ -1,20 +1,94 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Map, UserRound, ArrowLeft, MessagesSquare } from "lucide-react";
+import { Map, UserRound, ArrowLeft, MessagesSquare, Sprout } from "lucide-react";
 import LunaAssistant from "@/components/luna/LunaAssistant";
 import MobileProfile from "./MobileProfile";
+import AgroPage from "../agro/page";
 import MobileSocialNotifications from "./MobileSocialNotifications";
 
-type Tab = "map" | "forum" | "profile";
+type Tab = "map" | "forum" | "profile" | "agro";
 
 type Point = {
   latitude: number;
   longitude: number;
 };
 
-export default function MobileApp() {
+type MobileCountry = "BG" | "GR";
+
+export default function MobileApp({
+  greeceEnabled = false
+}: {
+  greeceEnabled?: boolean;
+}) {
+  // SONDI_MOBILE_INTERNATIONAL_V1
+  const [country, setCountry] =
+    useState<MobileCountry | null>(null);
   const [tab, setTab] = useState<Tab>("map");
+
+  useEffect(() => {
+    if (!country) return;
+
+    document.documentElement.dataset.sondiMobileCountry = country;
+
+    window.dispatchEvent(new CustomEvent(
+      "sondi-mobile-country",
+      { detail: country }
+    ));
+
+    return () => {
+      delete document.documentElement.dataset.sondiMobileCountry;
+    };
+  }, [country]);
+
+  function rememberCountry(value: MobileCountry) {
+    try {
+      localStorage.setItem("sondi_mobile_country", value);
+    } catch {}
+
+    document.cookie =
+      "sondi_mobile_country=" + value +
+      "; Path=/; Max-Age=31536000; SameSite=Lax" +
+      (location.protocol === "https:" ? "; Secure" : "");
+  }
+
+  useEffect(() => {
+    if (!greeceEnabled) {
+      setCountry("BG");
+      return;
+    }
+
+    const requested = new URLSearchParams(
+      window.location.search
+    ).get("country")?.toUpperCase();
+
+    let saved: string | null = null;
+
+    try {
+      saved = localStorage.getItem("sondi_mobile_country");
+    } catch {}
+
+    const greekDevice =
+      (navigator.language || "").toLowerCase().startsWith("el");
+
+    const next: MobileCountry =
+      requested === "GR" || requested === "BG"
+        ? requested
+        : saved === "GR" || saved === "BG"
+          ? saved
+          : greekDevice ? "GR" : "BG";
+
+    setCountry(next);
+    rememberCountry(next);
+  }, [greeceEnabled]);
+
+  useEffect(() => {
+    if (country === "GR" && tab === "agro") {
+      setTab("map");
+    }
+  }, [country, tab]);
+  // SONDI_MOBILE_AGRO_V1
+  const [agroOpened, setAgroOpened] = useState(false);
   const [socialCount, setSocialCount] = useState(0);
   const [forumUrl, setForumUrl] = useState("/forum");
   const [forumOpened, setForumOpened] = useState(false);
@@ -46,6 +120,11 @@ export default function MobileApp() {
     }
 
     
+
+    if (params.get("tab") === "agro") {
+      setAgroOpened(true);
+      setTab("agro");
+    }
 
     const view = params.get("view");
 
@@ -172,14 +251,39 @@ export default function MobileApp() {
     };
   }, []);
 
-  const tabs = [
-    { id: "map", label: "Карта", icon: Map },
+  function switchCountry(value: MobileCountry) {
+    if (value === "GR" && !greeceEnabled) return;
 
-    { id: "profile", label: "Профил", icon: UserRound }
-  ] as const;
+    rememberCountry(value);
+    setCountry(value);
+    setAnalysisUrl(null);
+    setAdminOpen(false);
+    setDeletionOpen(false);
+    setPoint(null);
+    setTab("map");
+  }
+
+  const tabs = country === "GR"
+    ? ([
+        { id: "map", label: "Χάρτης", icon: Map },
+        { id: "profile", label: "Προφίλ", icon: UserRound }
+      ] as const)
+    : ([
+        { id: "map", label: "Карта", icon: Map },
+        { id: "profile", label: "Профил", icon: UserRound },
+        { id: "agro", label: "SONDI AGRO", icon: Sprout }
+      ] as const);
+
+  if (country === null) {
+    return (
+      <div className="fixed inset-0 flex items-center justify-center bg-[#f0f8fa] text-xl font-bold text-[#177f98]">
+        SONDI.BG
+      </div>
+    );
+  }
 
   return (
-    <div data-sondi-mobile-app="1"
+    <div data-sondi-mobile-app="1" lang={country === "GR" ? "el" : "bg"}
       className="fixed inset-0 z-[200] flex flex-col overflow-hidden bg-[#f0f8fa] text-[#173c48]"
       style={{
         position: "fixed",
@@ -191,6 +295,46 @@ export default function MobileApp() {
       }}>
 
       <style>{`
+        [data-sondi-mobile-agro] {
+          container-type: size;
+        }
+
+        [data-sondi-mobile-agro] [data-sondi-agro-map-section] {
+          height: max(200px, calc(100cqh - 52px)) !important;
+          min-height: 0 !important;
+        }
+
+        [data-sondi-mobile-agro] [data-sondi-agro-map-section] > iframe {
+          display: block;
+          height: 100% !important;
+          min-height: 0 !important;
+          position: static !important;
+        }
+
+        [data-sondi-mobile-agro] [data-sondi-agro-book] {
+          height: 100% !important;
+          min-height: 0 !important;
+        }
+
+        [data-sondi-mobile-agro] [data-sondi-agro-book] > div {
+          inset: 2px;
+        }
+
+        [data-sondi-mobile-agro] [data-sondi-agro-book-launch] {
+          display: none !important;
+        }
+
+        [data-sondi-mobile-agro] [data-sondi-agro-mobile-action] {
+          display: flex !important;
+          position: sticky;
+          bottom: 0;
+          height: 52px;
+          padding: 5px;
+          align-items: center;
+          z-index: 40;
+          background: #f0f7f8;
+        }
+
         [data-sondi-mobile-app] button,
         [data-sondi-mobile-app] a {
           touch-action: manipulation;
@@ -220,13 +364,30 @@ export default function MobileApp() {
             Sondi<span className="text-[#19839c]">.bg</span>
           </div>
           <div className="text-[10px] text-[#648894]">
-            Подземни и минерални води
+            {country === "GR" ? "Υπόγεια και ιαματικά ύδατα" : "Подземни и минерални води"}
           </div>
         </div>
-        <MobileSocialNotifications
-          onOpen={openForum}
-          onCounts={setSocialCount}
-        />
+        <div className="ml-auto flex items-center">
+          {greeceEnabled && (
+            <select
+              aria-label={country === "GR" ? "Χώρα" : "Държава"}
+              value={country}
+              onChange={event => switchCountry(
+                event.target.value as MobileCountry
+              )}
+              className="max-w-[130px] rounded-lg border border-[#cde5eb] bg-white px-2 py-2 text-sm font-semibold text-[#177f98]"
+            >
+              <option value="BG">🇧🇬 България</option>
+              <option value="GR">🇬🇷 Ελλάδα</option>
+            </select>
+          )}
+          {country === "BG" && (
+            <MobileSocialNotifications
+              onOpen={openForum}
+              onCounts={setSocialCount}
+            />
+          )}
+        </div>
       </header>
 
       <main
@@ -248,14 +409,31 @@ export default function MobileApp() {
         >
           <iframe
             ref={iframe}
-            src="/geology-map/index.html?mobile_app=1"
-            title="Геоложка карта"
+            key={country}
+            src={country === "GR"
+              ? "/geology-map/gr-preview.html?mobile_app=1&v=20261230-mobile1"
+              : "/geology-map/index.html?mobile_app=1"}
+            title={country === "GR" ? "Υδρογεωλογικός χάρτης" : "Геоложка карта"}
             allow="geolocation"
             className="h-full w-full border-0"
           />
         </div>
 
         
+
+        {agroOpened && (
+          <div
+            data-sondi-mobile-agro="1" className="absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain bg-[#f0f7f8]"
+            aria-hidden={tab !== "agro"}
+            style={{
+              visibility: tab === "agro" ? "visible" : "hidden",
+              WebkitOverflowScrolling: "touch",
+              pointerEvents: tab === "agro" ? "auto" : "none"
+            }}
+          >
+            <AgroPage />
+          </div>
+        )}
 
         {tab === "profile" && (
           <div
@@ -283,6 +461,7 @@ export default function MobileApp() {
             }}
           >
             <MobileProfile
+              country={country}
               point={point}
               onOpenDeletion={() => {
                 setAnalysisUrl(null);
@@ -309,16 +488,16 @@ export default function MobileApp() {
                 onClick={() => setDeletionOpen(false)}
                 className="flex items-center gap-2 rounded-xl bg-[#e5f5f8] px-3 py-2 font-semibold text-[#177f98]"
               >
-                <ArrowLeft size={19} /> Назад
+                <ArrowLeft size={19} /> {country === "GR" ? "Πίσω" : "Назад"}
               </button>
               <span className="ml-auto text-sm font-semibold">
-                Изтриване на акаунт
+                {country === "GR" ? "Διαγραφή λογαριασμού" : "Изтриване на акаунт"}
               </span>
             </div>
             <iframe
               name="sondi_mobile_community"
-              src="/delete-account"
-              title="Изтриване на акаунт"
+              src={country === "GR" ? "/delete-account/el" : "/delete-account"}
+              title={country === "GR" ? "Διαγραφή λογαριασμού" : "Изтриване на акаунт"}
               className="min-h-0 w-full flex-1 border-0"
             />
           </section>
@@ -332,7 +511,7 @@ export default function MobileApp() {
                 onClick={() => setAdminOpen(false)}
                 className="flex items-center gap-2 rounded-xl bg-[#e5f5f8] px-3 py-2 text-sm font-semibold text-[#177f98]"
               >
-                <ArrowLeft size={19} /> Назад
+                <ArrowLeft size={19} /> {country === "GR" ? "Πίσω" : "Назад"}
               </button>
               <span className="ml-auto text-sm font-semibold">
                 Административен център
@@ -386,17 +565,27 @@ export default function MobileApp() {
           </section>
         )}
 
+        {agroOpened && (
+          <div
+            data-sondi-agro-action-host="1"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[80]"
+            style={{
+              visibility: tab === "agro" ? "visible" : "hidden"
+            }}
+          />
+        )}
+
       </main>
 
       <div style={{
         display: tab === "map" && !analysisUrl ? "block" : "none"
       }}>
-        <LunaAssistant
+        {country === "BG" && (<LunaAssistant
           mobileMode
           latitude={point?.latitude ?? null}
           longitude={point?.longitude ?? null}
           analysisId={null}
-        />
+        />)}
       </div>
 
       <nav
@@ -407,7 +596,7 @@ export default function MobileApp() {
           position: "relative", flexShrink: 0,
           touchAction: "manipulation",
           display: "grid",
-          gridTemplateColumns: "1fr 1fr 1fr",
+          gridTemplateColumns: country === "GR" ? "1fr 1fr" : "1fr 1fr 1fr",
           minHeight: 64,
           zIndex: 1600,
           visibility: "visible",
@@ -426,6 +615,9 @@ export default function MobileApp() {
               setAdminOpen(false);
               setDeletionOpen(false);
               
+              if (id === "agro") {
+                setAgroOpened(true);
+              }
               setTab(id);
             }}
             aria-pressed={tab === id}

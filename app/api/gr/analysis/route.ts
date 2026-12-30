@@ -132,10 +132,21 @@ export async function POST(request: NextRequest) {
 
       validOrigin =
         (
-          process.env.SONDI_GR_ENABLED === "1"
-            ? ["www.sondi.bg", "sondi.bg"].includes(parsed.hostname)
-              && parsed.protocol === "https:"
-            : ["localhost", "127.0.0.1"].includes(parsed.hostname)
+          (
+            process.env.SONDI_GR_ENABLED === "1" &&
+            ["www.sondi.bg", "sondi.bg"].includes(parsed.hostname) &&
+            parsed.protocol === "https:"
+          ) ||
+          (
+            process.env.NODE_ENV === "development" &&
+            (
+              process.env.SONDI_GR_ENABLED === "1" ||
+              process.env.SONDI_GR_PREVIEW === "1"
+            ) &&
+            ["localhost", "127.0.0.1"].includes(parsed.hostname) &&
+            ["localhost", "127.0.0.1"].includes(request.nextUrl.hostname) &&
+            parsed.protocol === "http:"
+          )
         ) &&
 
         parsed.protocol === request.nextUrl.protocol &&

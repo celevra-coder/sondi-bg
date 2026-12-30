@@ -88,3 +88,21 @@ export function decodeSondiAuthReturnCookie(
   }
 
 }
+
+export function resolveSondiAndroidReturn(
+  value: string | null | undefined
+): string {
+  const target = decodeSondiAuthReturnCookie(value);
+
+  const greekMobileTargets = [
+    "/mobile?country=GR",
+    "/mobile?country=GR&tab=profile",
+    "/mobile?tab=profile&country=GR",
+    "/mobile?country=GR&tab=map",
+    "/mobile?tab=map&country=GR"
+  ];
+
+  return greekMobileTargets.includes(target)
+    ? target
+    : "/mobile?tab=profile";
+}

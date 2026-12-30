@@ -16,7 +16,7 @@ import {
   clarityTag,
 } from "@/lib/clarity-client";
 
-const T = {
+const T_BG = {
   eyebrow:
     "\u0420\u0415\u0413\u0418\u0421\u0422\u0420\u0410\u0426\u0418\u042f",
   title:
@@ -51,7 +51,76 @@ const T = {
     "\u0420\u0435\u0433\u0438\u0441\u0442\u0440\u0430\u0446\u0438\u044f\u0442\u0430 \u0435 \u0443\u0441\u043f\u0435\u0448\u043d\u0430.",
 };
 
+function detectGreekAuth(): boolean {
+  const language = new URLSearchParams(location.search).get("lang");
+
+  if (language === "el") return true;
+  if (language === "bg") return false;
+
+  try {
+    const next = new URLSearchParams(location.search).get("next");
+
+    if (next && next.startsWith("/")) {
+      const target = new URL(next, location.origin);
+
+      if (
+        target.origin === location.origin &&
+        target.pathname === "/mobile"
+      ) {
+        const country = target.searchParams.get("country");
+
+        if (country === "GR") return true;
+        if (country === "BG") return false;
+      }
+    }
+  } catch {}
+
+  try {
+    const referrer = new URL(document.referrer);
+    if (
+      referrer.origin === location.origin &&
+      (referrer.pathname === "/gr" ||
+       referrer.pathname.startsWith("/gr/"))
+    ) return true;
+  } catch {}
+
+  try {
+    const saved = localStorage.getItem("sondi_mobile_country");
+    if (saved === "GR") return true;
+    if (saved === "BG") return false;
+  } catch {}
+
+  const preference = document.cookie.match(
+    /(?:^|;\s*)sondi_mobile_country=(BG|GR)(?:;|$)/
+  );
+
+  if (preference) return preference[1] === "GR";
+
+  return (navigator.language || "").toLowerCase().startsWith("el");
+}
+
+const T_GR = {
+  eyebrow: "ΕΓΓΡΑΦΗ",
+  title: "Δημιουργήστε λογαριασμό στο SONDI.BG",
+  help: "Με έναν λογαριασμό μπορείτε να διαχειρίζεστε αιτήματα και να χρησιμοποιείτε τις υπηρεσίες της πλατφόρμας.",
+  who: "Πώς θα χρησιμοποιήσετε το SONDI.BG;",
+  client: "Αναζητώ υπηρεσίες",
+  provider: "Προσφέρω υπηρεσίες",
+  email: "Email",
+  password: "Κωδικός πρόσβασης",
+  passwordHelp: "Τουλάχιστον 6 χαρακτήρες",
+  create: "Δημιουργία λογαριασμού",
+  creating: "Δημιουργία...",
+  google: "Συνέχεια με Google",
+  or: "ή",
+  existing: "Έχετε ήδη λογαριασμό;",
+  login: "Σύνδεση",
+  success: "Η εγγραφή ολοκληρώθηκε επιτυχώς.",
+};
+
 export default function RegisterPage() {
+  const [greek, setGreek] = useState<boolean | null>(null);
+  const T = greek ? T_GR : T_BG;
   const supabase = createClient();
 
   const [loading, setLoading] =
@@ -67,6 +136,7 @@ export default function RegisterPage() {
     useState("/explore");
 
   useEffect(() => {
+    setGreek(detectGreekAuth());
     function readReturnCookie() {
       const match =
         document.cookie.match(
@@ -130,7 +200,7 @@ export default function RegisterPage() {
 
     const target =
       [explicitNext, cookieNext, referrerNext]
-        .find(validReturn) || "/explore";
+        .find(validReturn) || (detectGreekAuth() ? "/mobile?country=GR&tab=profile" : "/explore");
     setReturnTo(target);
 
     document.cookie =
@@ -195,12 +265,10 @@ export default function RegisterPage() {
           "user already registered"
         )
       ) {
-        setMessage(
-          "\u0422\u043e\u0437\u0438 \u0438\u043c\u0435\u0439\u043b \u0432\u0435\u0447\u0435 \u0435 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0430\u043d. " +
-          "\u0412\u043b\u0435\u0437\u0442\u0435 \u0432 \u043f\u0440\u043e\u0444\u0438\u043b\u0430 \u0441\u0438."
-        );
+        setMessage(greek ? "Αυτό το email είναι ήδη καταχωρισμένο. Συνδεθείτε στον λογαριασμό σας." : "\u0422\u043e\u0437\u0438 \u0438\u043c\u0435\u0439\u043b \u0432\u0435\u0447\u0435 \u0435 \u0440\u0435\u0433\u0438\u0441\u0442\u0440\u0438\u0440\u0430\u043d. " +
+          "\u0412\u043b\u0435\u0437\u0442\u0435 \u0432 \u043f\u0440\u043e\u0444\u0438\u043b\u0430 \u0441\u0438.");
       } else {
-        setMessage(error.message);
+        setMessage(greek ? "Παρουσιάστηκε σφάλμα. Δοκιμάστε ξανά." : error.message);
       }
 
       return;
@@ -232,7 +300,7 @@ export default function RegisterPage() {
     setMessage(
       T.success +
         " " +
-        "\u041f\u0440\u043e\u0432\u0435\u0440\u0435\u0442\u0435 \u0438\u043c\u0435\u0439\u043b\u0430 \u0441\u0438, \u0430\u043a\u043e \u0435 \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u043e \u043f\u043e\u0442\u0432\u044a\u0440\u0436\u0434\u0435\u043d\u0438\u0435."
+        (greek ? "Ελέγξτε το email σας εάν απαιτείται επιβεβαίωση." : "\u041f\u0440\u043e\u0432\u0435\u0440\u0435\u0442\u0435 \u0438\u043c\u0435\u0439\u043b\u0430 \u0441\u0438, \u0430\u043a\u043e \u0435 \u043d\u0435\u043e\u0431\u0445\u043e\u0434\u0438\u043c\u043e \u043f\u043e\u0442\u0432\u044a\u0440\u0436\u0434\u0435\u043d\u0438\u0435.")
     );
   }
 
@@ -243,7 +311,7 @@ export default function RegisterPage() {
         return;
       }
     } catch {
-      setMessage("Входът с Google в Android не може да бъде стартиран.");
+      setMessage(greek ? "Δεν ήταν δυνατή η σύνδεση με Google στο Android." : "Входът с Google в Android не може да бъде стартиран.");
       return;
     }
     setMessage("");
@@ -275,12 +343,20 @@ export default function RegisterPage() {
 
     if (error) {
       setMessageType("error");
-      setMessage(error.message);
+      setMessage(greek ? "Παρουσιάστηκε σφάλμα. Δοκιμάστε ξανά." : error.message);
     }
   }
 
+  if (greek === null) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f0f8fa] font-bold text-[#177f98]">
+        SONDI.BG
+      </div>
+    );
+  }
+
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 py-12">
+    <main lang={greek ? "el" : "bg"} className="relative flex min-h-screen items-center justify-center overflow-hidden bg-black px-4 py-12">
       <SondiAuthBackground />
 
       <div className="absolute inset-0 bg-black/45" />
@@ -388,8 +464,8 @@ export default function RegisterPage() {
                 }
                 aria-label={
                   showPassword
-                    ? "????? ????????"
-                    : "?????? ????????"
+                    ? (greek ? "Απόκρυψη κωδικού" : "Скрий паролата")
+                    : (greek ? "Εμφάνιση κωδικού" : "Покажи паролата")
                 }
                 className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-[#6f858b] transition hover:text-[#173f48]"
               >
@@ -442,7 +518,7 @@ export default function RegisterPage() {
           {T.existing}
           {" "}
           <a
-            href={"/login?next=" + encodeURIComponent(returnTo)}
+            href={(greek ? "/login?lang=el&next=" : "/login?next=") + encodeURIComponent(returnTo)}
             className="font-bold text-[#167454]"
           >
             {T.login}

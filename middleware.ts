@@ -299,6 +299,40 @@ if ((requiresSondiRegistration || requiresAdminSession) && !user) {
 
   destination.searchParams.set("next", returnPath);
 
+  // SONDI_MOBILE_FIRST_LAUNCH_LANGUAGE_V1
+  if (
+    pathname === "/mobile" &&
+    (
+      process.env.SONDI_GR_ENABLED === "1" ||
+      (
+        process.env.NODE_ENV === "development" &&
+        process.env.SONDI_GR_PREVIEW === "1"
+      )
+    )
+  ) {
+    const requestedCountry =
+      request.nextUrl.searchParams.get("country");
+
+    const savedCountry =
+      request.cookies.get("sondi_mobile_country")?.value;
+
+    const primaryLanguage = (
+      request.headers.get("accept-language") || ""
+    ).split(",")[0].split(";")[0].trim();
+
+    if (requestedCountry === "GR") {
+      destination.searchParams.set("lang", "el");
+    } else if (requestedCountry === "BG") {
+      destination.searchParams.set("lang", "bg");
+    } else if (savedCountry === "GR") {
+      destination.searchParams.set("lang", "el");
+    } else if (savedCountry === "BG") {
+      destination.searchParams.set("lang", "bg");
+    } else if (/^el(?:-|$)/i.test(primaryLanguage)) {
+      destination.searchParams.set("lang", "el");
+    }
+  }
+
   const loginResponse = NextResponse.redirect(destination);
 
   for (const cookie of response.cookies.getAll()) {
@@ -358,6 +392,27 @@ if (
 // register НЕ го пренасочваме автоматично, за да не влиза в quick mode насила
 if (user && request.nextUrl.pathname === "/login") {
   const url = request.nextUrl.clone();
+
+  const mobileNext = request.nextUrl.searchParams.get("next");
+
+  if (
+    mobileNext &&
+    (
+      mobileNext === "/mobile" ||
+      mobileNext.startsWith("/mobile?")
+    )
+  ) {
+    const target = new URL(mobileNext, request.nextUrl.origin);
+
+    if (
+      target.origin === request.nextUrl.origin &&
+      target.pathname === "/mobile"
+    ) {
+      url.pathname = "/mobile";
+      url.search = target.search;
+      return NextResponse.redirect(url);
+    }
+  }
   url.pathname = "/services";
   return NextResponse.redirect(url);
 }

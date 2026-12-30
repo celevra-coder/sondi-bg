@@ -44,6 +44,7 @@ type Account = {
 };
 
 type MobileProfileProps = {
+  country?: "BG" | "GR";
   point: { latitude: number; longitude: number } | null;
   onSelectPoint: () => void;
   onOpenAdmin: () => void;
@@ -51,11 +52,13 @@ type MobileProfileProps = {
 };
 
 export default function MobileProfile({
+  country = "BG",
   point,
   onSelectPoint,
   onOpenAdmin,
   onOpenDeletion
 }: MobileProfileProps) {
+  const greek = country === "GR";
   const [supabase] = useState(() => createClient());
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState("");
@@ -123,7 +126,7 @@ export default function MobileProfile({
         if (active) setAccount(data);
       } catch {
         if (active) {
-          setError("Профилът не можа да бъде зареден.");
+          setError(greek ? "Δεν ήταν δυνατή η φόρτωση του προφίλ." : "Профилът не можа да бъде зареден.");
         }
       } finally {
         if (active) setLoading(false);
@@ -151,10 +154,11 @@ export default function MobileProfile({
   function auth(path: string) {
     document.cookie =
       "sondi_auth_next=" +
-      encodeURIComponent("/mobile?tab=profile") +
+      encodeURIComponent(greek ? "/mobile?country=GR&tab=profile" : "/mobile?tab=profile") +
       "; path=/; max-age=3600; samesite=lax";
 
-    window.location.href = path;
+    const target = greek ? "/mobile?country=GR&tab=profile" : "/mobile?tab=profile";
+    window.location.href = path + (greek ? "?lang=el&next=" : "?next=") + encodeURIComponent(target);
   }
 
   async function logout() {
@@ -172,7 +176,7 @@ export default function MobileProfile({
 
       window.location.href = "/mobile";
     } catch {
-      setError("Неуспешен изход. Опитайте отново.");
+      setError(greek ? "Η αποσύνδεση απέτυχε. Δοκιμάστε ξανά." : "Неуспешен изход. Опитайте отново.");
       setLogoutBusy(false);
     }
   }
@@ -180,7 +184,7 @@ export default function MobileProfile({
   if (loading) {
     return (
       <div className="p-6 text-sm">
-        Зареждане на профила...
+        {greek ? "Φόρτωση προφίλ..." : "Зареждане на профила..."}
       </div>
     );
   }
@@ -196,7 +200,7 @@ export default function MobileProfile({
 
           <div className="min-w-0">
             <h1 className="text-xl font-semibold">
-              Моят профил
+              {greek ? "Το προφίλ μου" : "Моят профил"}
             </h1>
             <p className="break-all text-sm text-[#648894]">
               {email || "SONDI.BG"}
@@ -214,21 +218,21 @@ export default function MobileProfile({
           <div className="space-y-3 rounded-2xl border border-[#cde5eb] bg-white p-4">
 
             <p className="text-sm text-[#527682]">
-              Влезте със съществуващия си акаунт в SONDI.BG.
+              {greek ? "Συνδεθείτε με τον υπάρχοντα λογαριασμό σας στο SONDI.BG." : "Влезте със съществуващия си акаунт в SONDI.BG."}
             </p>
 
             <button
               onClick={() => auth("/login")}
               className="w-full rounded-xl bg-[#177f98] p-3 font-semibold text-white"
             >
-              Вход
+              {greek ? "Σύνδεση" : "Вход"}
             </button>
 
             <button
               onClick={() => auth("/register")}
               className="w-full rounded-xl border border-[#177f98] p-3 font-semibold text-[#177f98]"
             >
-              Регистрация
+              {greek ? "Εγγραφή" : "Регистрация"}
             </button>
 
           </div>
@@ -240,12 +244,12 @@ export default function MobileProfile({
             onClick={openNotificationSettings}
             className="flex w-full items-center justify-between rounded-2xl border border-[#cde5eb] bg-white p-4 text-left font-semibold text-[#177f98] active:bg-[#d9edf2]"
           >
-            <span>Системни известия – настройки</span>
+            <span>{greek ? "Ρυθμίσεις ειδοποιήσεων" : "Системни известия – настройки"}</span>
             <ChevronRight size={19} />
           </button>
         )}
 
-        {signedIn && account?.admin && (
+        {!greek && signedIn && account?.admin && (
           <button
             type="button"
             onClick={onOpenAdmin}
@@ -262,29 +266,29 @@ export default function MobileProfile({
             <div className="rounded-2xl border border-[#cde5eb] bg-white p-4">
               <h2 className="flex items-center gap-2 font-semibold">
                 <ShieldCheck size={19} color="#177f98" />
-                Моят достъп
+                {greek ? "Η πρόσβασή μου" : "Моят достъп"}
               </h2>
 
               {account.public_free_access ? (
                 <p className="mt-3 text-sm font-semibold text-[#177f98]">
-                  Безплатен достъп до всички геоложки анализи
+                  {greek ? "Δωρεάν πρόσβαση σε όλες τις γεωλογικές αναλύσεις" : "Безплатен достъп до всички геоложки анализи"}
                 </p>
               ) : account.unlimited ? (
                 <p className="mt-3 text-sm text-[#177f98]">
-                  Неограничен достъп
+                  {greek ? "Απεριόριστη πρόσβαση" : "Неограничен достъп"}
                 </p>
               ) : (
                 <div className="mt-3 space-y-2 text-sm">
                   <p>
-                    Безплатни анализи: {account.free_analyses_remaining}
+                    {greek ? "Δωρεάν αναλύσεις:" : "Безплатни анализи:"} {account.free_analyses_remaining}
                   </p>
                   <p>
-                    Налични платени анализи: {account.remaining_paid_analyses}
+                    {greek ? "Διαθέσιμες αναλύσεις επί πληρωμή:" : "Налични платени анализи:"} {account.remaining_paid_analyses}
                   </p>
                 </div>
               )}
 
-              {!account.google_play_subscription && account.subscription && (
+              {!greek && !account.google_play_subscription && account.subscription && (
                 <p className="mt-2 text-sm">
                   {account.public_free_access ? "Предходен абонамент: " : "Абонамент: "}{account.subscription.plan === "yearly"
                     ? "Годишен"
@@ -295,14 +299,14 @@ export default function MobileProfile({
             </div>
 
 
-            {account.google_play_subscription && (
+            {!greek && account.google_play_subscription && (
               <div className="rounded-2xl border border-[#cde5eb] bg-white p-4 text-sm">
                 <p className="font-semibold text-[#177f98]">
                   {account.public_free_access ? "Предходен абонамент в Google Play – " : "Google Play – "}
                   {account.google_play_subscription.plan === "yearly" ? "годишен" : "месечен"}
                 </p>
                 <p className="mt-2">
-                  Достъп до: {new Date(account.google_play_subscription.current_period_end).toLocaleDateString("bg-BG")}
+                  Достъп до: {new Date(account.google_play_subscription.current_period_end).toLocaleDateString(greek ? "el-GR" : "bg-BG")}
                 </p>
                 <p className="mt-1">
                   Автоматично подновяване: {account.google_play_subscription.auto_renew ? "Да" : "Не"}
@@ -310,7 +314,7 @@ export default function MobileProfile({
               </div>
             )}
 
-            {!account.admin && !account.public_free_access && (
+            {!greek && !account.admin && !account.public_free_access && (
               <MobileBilling
                 point={point}
                 unlimited={account.unlimited}
@@ -320,15 +324,15 @@ export default function MobileProfile({
             )}
 
 
-            <div className="rounded-2xl border border-[#cde5eb] bg-white p-4">
+            <div hidden={greek} className="rounded-2xl border border-[#cde5eb] bg-white p-4">
               <h2 className="flex items-center gap-2 font-semibold">
                 <FileText size={19} color="#177f98" />
-                Моите анализи
+                {greek ? "Οι αναλύσεις μου" : "Моите анализи"}
               </h2>
 
               {!account.analyses?.length ? (
                 <p className="mt-3 text-sm text-[#648894]">
-                  Няма показани записани анализи.
+                  {greek ? "Δεν υπάρχουν αποθηκευμένες αναλύσεις." : "Няма показани записани анализи."}
                 </p>
               ) : (
                 <div className="mt-3 space-y-2">
@@ -356,7 +360,7 @@ export default function MobileProfile({
                               `${Number(item.latitude).toFixed(5)}, ${Number(item.longitude).toFixed(5)}`}
                           </div>
                           <div className="mt-1 text-xs text-[#648894]">
-                            {new Date(item.created_at).toLocaleDateString("bg-BG")}
+                            {new Date(item.created_at).toLocaleDateString(greek ? "el-GR" : "bg-BG")}
                           </div>
                         </div>
                         <ChevronRight size={18} />
@@ -373,18 +377,18 @@ export default function MobileProfile({
         <div className="divide-y divide-[#dcecef] rounded-2xl border border-[#cde5eb] bg-white px-4 text-sm">
 
           <a
-            href="/privacy"
+            href={greek ? "/privacy/el" : "/privacy"}
             className="flex justify-between py-4"
           >
-            Политика за поверителност
+            {greek ? "Πολιτική απορρήτου" : "Политика за поверителност"}
             <ChevronRight size={17} />
           </a>
 
           <a
-            href="/terms"
+            href={greek ? "/terms/el" : "/terms"}
             className="flex justify-between py-4"
           >
-            Условия за ползване
+            {greek ? "Όροι χρήσης" : "Условия за ползване"}
             <ChevronRight size={17} />
           </a>
 
@@ -394,7 +398,7 @@ export default function MobileProfile({
               onClick={onOpenDeletion}
               className="flex w-full items-center justify-between py-4 text-left font-semibold text-[#a14545]"
             >
-              Изтриване на акаунт
+              {greek ? "Διαγραφή λογαριασμού" : "Изтриване на акаунт"}
               <ChevronRight size={17} />
             </button>
           )}
@@ -407,7 +411,7 @@ export default function MobileProfile({
               className="flex w-full items-center gap-2 py-4 text-left text-[#a14545]"
             >
               <LogOut size={18} />
-              {logoutBusy ? "Излизане..." : "Изход"}
+              {logoutBusy ? (greek ? "Αποσύνδεση..." : "Излизане...") : (greek ? "Αποσύνδεση" : "Изход")}
             </button>
           )}
 

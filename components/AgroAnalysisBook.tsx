@@ -209,12 +209,13 @@ function DirectIrrigation633({cadnum}:{cadnum:string}){
 
 
 export default function AgroAnalysisBook({
-  cadnum,selected,selectionKey,authorizeAnalysis
+  cadnum,selected,selectionKey,authorizeAnalysis,openRequest=0
 }:{
   cadnum:string;
   selected:boolean;
   selectionKey:string;
   authorizeAnalysis?:()=>Promise<boolean>;
+  openRequest?:number;
 }) {
   const [opened,setOpened]=useState(false);
   const [checkingAuth,setCheckingAuth]=useState(false);
@@ -251,6 +252,12 @@ export default function AgroAnalysisBook({
   },[selectionKey]);
 
   useEffect(()=>{
+    if(openRequest>0 && selected){
+      void openAnalysis();
+    }
+  },[openRequest]);
+
+  useEffect(()=>{
     body.current?.scrollTo({top:0});
   },[page]);
 
@@ -272,10 +279,11 @@ export default function AgroAnalysisBook({
   },[opened]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[65vh] min-h-[480px] lg:h-[80vh]">
+    <div data-sondi-agro-book="1" className="pointer-events-none absolute inset-x-0 top-0 z-30 h-[65vh] min-h-[480px] lg:h-[80vh]">
 
       {!opened&&selected&&(
         <button
+          data-sondi-agro-book-launch="1"
           onClick={()=>void openAnalysis()}
           disabled={checkingAuth}
           aria-busy={checkingAuth}

@@ -3,6 +3,7 @@ import { agroReference } from "@/lib/agro/parcel-reference";
 
 
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import AgroSavedParcels from "@/components/AgroSavedParcels";
 import AgroAnalysisBook from "@/components/AgroAnalysisBook";
 import { createClient } from "@/lib/supabase-browser";
@@ -441,11 +442,51 @@ export default function AgroPage() {
     }
   }, [parcel, mapReady]);
 
+  // SONDI_MOBILE_PARCEL_UX_V1
+  const [bookRequest, setBookRequest] = useState(0);
+  const [mobileActionHost, setMobileActionHost] =
+    useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const host = frame.current
+      ?.closest("[data-sondi-mobile-agro]")
+      ?.parentElement
+      ?.querySelector<HTMLElement>("[data-sondi-agro-action-host]");
+
+    setMobileActionHost(host ?? null);
+  }, []);
+
+  function scrollToMobileMap() {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        const section = frame.current?.closest(
+          "[data-sondi-agro-map-section]"
+        );
+        const container = section?.closest(
+          "[data-sondi-mobile-agro]"
+        );
+
+        if (!section || !container) return;
+
+        const top =
+          container.scrollTop +
+          section.getBoundingClientRect().top -
+          container.getBoundingClientRect().top;
+
+        container.scrollTo({
+          top,
+          behavior: "smooth"
+        });
+      });
+    });
+  }
+
   function chooseParcel(data: Parcel) {
     pendingAction.current = null;
     currentParcel.current = data;
     setParcel(data);
     setMatches([]);
+    scrollToMobileMap();
 
     // Rendering is handled by the parcel/mapReady effect.
   }
@@ -692,7 +733,7 @@ export default function AgroPage() {
             </section>
           </aside>
 
-          <section className="relative min-h-[480px] overflow-hidden rounded-xl border border-[#c9dce0]">
+          <section data-sondi-agro-map-section="1" className="relative min-h-[480px] overflow-hidden rounded-xl border border-[#c9dce0]">
             <iframe
               ref={frame}
               onLoad={() => {
@@ -705,7 +746,8 @@ export default function AgroPage() {
               className="h-[65vh] min-h-[480px] w-full border-0 lg:sticky lg:top-4 lg:h-[80vh]"
             />
             <AgroAnalysisBook
-            authorizeAnalysis={authorizeAnalysis}
+            openRequest={bookRequest}
+              authorizeAnalysis={authorizeAnalysis}
               cadnum={agroReference(parcel)}
               selected={Boolean(parcel)}
               selectionKey={parcel ? JSON.stringify(parcel.geometry) : ""}
@@ -713,6 +755,24 @@ export default function AgroPage() {
           </section>
 
         </div>
+        {parcel && mobileActionHost && createPortal(
+          <div
+            data-sondi-agro-mobile-fixed-action="1"
+            className="pointer-events-auto flex h-[52px] items-center border-t border-[#c9dce0] bg-white px-3 py-1"
+          >
+            <button
+              type="button"
+              onClick={() => {
+                scrollToMobileMap();
+                setBookRequest(value => value + 1);
+              }}
+              className="flex h-full w-full items-center justify-center rounded-xl bg-[#247d87] font-semibold text-white"
+            >
+              Анализ на имота
+            </button>
+          </div>,
+          mobileActionHost
+        )}
       </div>
       <dialog
         ref={authDialog}

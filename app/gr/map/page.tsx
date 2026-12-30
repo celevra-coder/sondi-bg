@@ -214,7 +214,7 @@ export default function GreecePage() {
         allow="geolocation"
 
 
-        src="/geology-map/gr-preview.html?v=20261229210846"
+        src="/geology-map/gr-preview.html?v=20261230-mobile1"
 
 
         title="Υδρογεωλογικός χάρτης Ελλάδας"
