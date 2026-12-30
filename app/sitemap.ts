@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import fs from "node:fs";
 import path from "node:path";
 import { getPublicBoreholeSlugs } from "@/lib/sondi-public-boreholes";
+import { getIndexableMineralDepositSlugs } from "@/lib/sondi-public-mineral-registry";
 
 const BASE_URL = "https://www.sondi.bg";
 
@@ -111,6 +112,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Forum categories and topics use /forum/sitemap.xml.
 
   return [
+    ...getIndexableMineralDepositSlugs().map(slug => ({
+      url: `${BASE_URL}/mineral-waters/${slug}`,
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
     ...getPublicBoreholeSlugs().map((slug) => ({
       url: `${BASE_URL}/boreholes/${slug}`,
       changeFrequency: "monthly" as const,

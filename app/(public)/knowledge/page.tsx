@@ -164,6 +164,19 @@ export default function KnowledgePage() {
               </span>
             </div>
           </Link>
+        <Link
+            href="/mineral-waters"
+            className="block rounded-xl border border-teal-500/30 p-5 hover:border-teal-500"
+        >
+            <span className="font-semibold">
+                Национален регистър на минералните води
+            </span>
+            <span className="mt-2 block text-sm opacity-80">
+                Находища, водоизточници, технически паспорти
+                и документални източници.
+            </span>
+        </Link>
+
         </div>
       </section>
 

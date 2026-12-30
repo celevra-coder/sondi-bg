@@ -12,17 +12,12 @@ function allowedPath(pathname: string) {
   const publicPages = [
     "/",
     "/explore",
-    "/map",
     "/about",
     "/geology",
     "/sources",
-    "/legal",
-    "/contact",
     "/grupa",
     "/knowledge",
     "/drilling",
-    "/services",
-
   ];
 
   const publicSections = [
