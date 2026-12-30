@@ -326,7 +326,24 @@ function extractFacts(input: unknown): PublicMineralFact[] {
 
     for (const [key,val] of Object.entries(object(value))) {
       const definition = factLabels[key];
-      const display = text(val);
+      let display = text(val);
+
+      // Preserve documented chemical detection/measurement limits.
+      if (definition?.[1] === "mg/l" &&
+          display !== null &&
+          /^\d+(?:[.,]\d+)?$/.test(display)) {
+        const noteKey = key.replace(/_mg_l$/, "_value_note");
+        const qualified = text(object(value)[noteKey]);
+        const match = qualified?.match(
+          /^(<=|>=|[<>≤≥])\s*(\d+(?:[.,]\d+)?)\s*(?:mg\s*\/\s*l)?$/i
+        );
+
+        if (match &&
+            Number(match[2].replace(",", ".")) ===
+            Number(display.replace(",", "."))) {
+          display = match[1] + match[2];
+        }
+      }
 
       if (definition && display !== null) {
         const signature =

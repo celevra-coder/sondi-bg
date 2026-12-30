@@ -9,15 +9,29 @@ const SCRIPT_ID = "sondi-adsense-script";
 const PUBLISHER = "ca-pub-9282527731238854";
 
 function allowedPath(pathname: string) {
+  // Navigation-only screens are not AdSense destinations.
+  const navigationOnly = [
+    "/knowledge",
+    "/knowledge/groundwater",
+    "/knowledge/geology",
+    "/knowledge/water-quality",
+    "/knowledge/monitoring",
+    "/knowledge/resources",
+    "/knowledge/exploration",
+    "/knowledge/practice",
+    "/drilling",
+    "/grupa",
+  ];
+
+  const normalizedPath = pathname.replace(/\/+$/, "") || "/";
+  if (navigationOnly.includes(normalizedPath)) return false;
+
   const publicPages = [
     "/",
     "/explore",
     "/about",
     "/geology",
     "/sources",
-    "/grupa",
-    "/knowledge",
-    "/drilling",
   ];
 
   const publicSections = [
